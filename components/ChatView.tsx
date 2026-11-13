@@ -763,9 +763,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   <Globe className="w-3.5 h-3.5 text-teal-400" />
                   <span>Public Community Room</span>
                 </h3>
-                <span className="text-[11px] text-teal-400 font-mono flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-teal-400 animate-pulse" />
-                  Live Discussion
+                <span className="text-[11px] text-slate-400 font-mono">
+                  Community Study Room
                 </span>
               </div>
 
@@ -783,9 +782,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
                         <h4 className="text-base sm:text-lg font-bold text-white group-hover:text-emerald-300 transition-colors">
                           Public Study Room
                         </h4>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
-                          All Scholars
-                        </span>
                       </div>
                       <p className="text-xs text-slate-300 mt-0.5">
                         Ask academic questions, share diagrams, and solve doubts collaboratively.
@@ -810,7 +806,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                         {lastPublicMsg.userName}:
                       </span>
                       <span className="text-slate-300 truncate">
-                        {lastPublicMsg.message || (lastPublicMsg.imageUrl ? '📷 [Image attachment]' : 'Active in room')}
+                        {lastPublicMsg.message || (lastPublicMsg.imageUrl ? '📷 [Image attachment]' : 'Community discussion')}
                       </span>
                     </div>
                     <span className="text-[10px] text-slate-400 font-mono shrink-0">
@@ -1077,10 +1073,9 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     <span className="font-semibold text-sm sm:text-base text-white truncate">
                       Public Study Room
                     </span>
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   </div>
                   <span className="text-[11px] text-slate-400 truncate">
-                    Live peer academic questions & discussion
+                    Peer academic questions & study discussion
                   </span>
                 </div>
               </div>
@@ -1417,7 +1412,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
               <div className="flex flex-col min-w-0">
                 <h2 className="font-bold text-sm sm:text-base text-white truncate flex items-center gap-1.5 sm:gap-2">
                   <span>Quiz AI Study Mentor</span>
-                  <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                 </h2>
                 <p className="text-[11px] sm:text-xs text-[#8696a0] truncate flex items-center gap-1.5 sm:gap-2">
                   <span className="text-emerald-400 font-mono">24/7 NCERT Doubt Solver</span>
@@ -1516,7 +1510,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                         <div className="flex flex-wrap items-center justify-between gap-3 mt-3 pt-2.5 border-t border-[#2a3942]/60 text-xs text-slate-400">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-mono text-slate-400 text-[11px]">NCERT Syllabus</span>
-                            {testable && (
+                            {testable && !maintenanceConfig?.features?.test_me_practice?.isUnderMaintenance && (
                               <button
                                 type="button"
                                 onClick={() => handleTestMeOnThis(msg)}
@@ -1611,7 +1605,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
               <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#00a884] to-[#25d366] flex items-center justify-center text-slate-950 shadow">
                 <Bot className="w-4.5 h-4.5 text-slate-950" />
               </div>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 border border-[#111b21] absolute -top-0.5 -right-0.5 animate-pulse" />
             </div>
 
             <div className="flex flex-col text-left">

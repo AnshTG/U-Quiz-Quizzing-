@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { QuizConfig, Question, AppState, UserProfile, SavedQuizRecord, QuizResultRecord } from '../types';
+import { QuizConfig, Question, AppState, UserProfile, SavedQuizRecord, QuizResultRecord, MaintenanceConfig } from '../types';
 import { MathText } from './MathText';
 import { ScorecardExportModal } from './ScorecardExportModal';
 import { RationaleExportModal } from './RationaleExportModal';
@@ -30,7 +30,9 @@ import {
   Database, 
   Bookmark, 
   ArrowLeft,
-  Bell
+  Bell,
+  Play,
+  FastForward
 } from 'lucide-react';
 
 interface ResultsViewProps {
@@ -40,6 +42,7 @@ interface ResultsViewProps {
   timeSpentSeconds: number;
   user: UserProfile | null;
   history?: QuizResultRecord[];
+  maintenanceConfig?: MaintenanceConfig;
   onRetakeSame: () => void;
   onRetakeMissed: (missedQuestions: Question[]) => void;
   onNewQuiz: () => void;
@@ -56,6 +59,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   timeSpentSeconds,
   user,
   history,
+  maintenanceConfig,
   onRetakeSame,
   onRetakeMissed,
   onNewQuiz,
@@ -96,21 +100,138 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   const percentage = Math.round((correctCount / questions.length) * 100);
   const avgTimePerQ = Math.round(timeSpentSeconds / questions.length);
 
-  // Trigger celebration confetti on great scores
+  // Check if score reveal animation is enabled or reduced motion is preferred
+  const isReducedMotion = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isAnimationDisabled = isReducedMotion || Boolean(maintenanceConfig?.features?.score_reveal_animation?.isUnderMaintenance);
+
+  // Animated counters for score reveal
+  const [displayScore, setDisplayScore] = useState<number>(() => (isAnimationDisabled ? correctCount : 0));
+  const [displayPercentage, setDisplayPercentage] = useState<number>(() => (isAnimationDisabled ? percentage : 0));
+  const [isRevealing, setIsRevealing] = useState<boolean>(() => !isAnimationDisabled);
+  const [revealComplete, setRevealComplete] = useState<boolean>(() => isAnimationDisabled);
+
+  // Score Reveal Animation
   useEffect(() => {
+    if (isAnimationDisabled) {
+      setDisplayScore(correctCount);
+      setDisplayPercentage(percentage);
+      setRevealComplete(true);
+      setIsRevealing(false);
+      if (percentage >= 70) {
+        try {
+          confetti({
+            particleCount: 80,
+            spread: 70,
+            origin: { y: 0.6 },
+            colors: ['#34d399', '#a3e635', '#38bdf8', '#fbbf24']
+          });
+        } catch {}
+      }
+      return;
+    }
+
+    setIsRevealing(true);
+    setRevealComplete(false);
+    setDisplayScore(0);
+    setDisplayPercentage(0);
+
+    let animationFrameId: number;
+    const duration = 1500; // ms
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // easeOutCubic curve
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      const currentScore = Math.round(correctCount * eased);
+      const currentPct = Math.round(percentage * eased);
+
+      setDisplayScore(currentScore);
+      setDisplayPercentage(currentPct);
+
+      if (progress < 1) {
+        animationFrameId = requestAnimationFrame(step);
+      } else {
+        setDisplayScore(correctCount);
+        setDisplayPercentage(percentage);
+        setRevealComplete(true);
+        setIsRevealing(false);
+
+        if (percentage >= 70) {
+          try {
+            confetti({
+              particleCount: 95,
+              spread: 75,
+              origin: { y: 0.6 },
+              colors: ['#34d399', '#a3e635', '#38bdf8', '#fbbf24']
+            });
+          } catch {}
+        }
+      }
+    };
+
+    animationFrameId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(animationFrameId);
+  }, [correctCount, percentage, isAnimationDisabled]);
+
+  const handleReplayReveal = () => {
+    setIsRevealing(true);
+    setRevealComplete(false);
+    setDisplayScore(0);
+    setDisplayPercentage(0);
+
+    const duration = 1400;
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      setDisplayScore(Math.round(correctCount * eased));
+      setDisplayPercentage(Math.round(percentage * eased));
+
+      if (progress < 1) {
+        requestAnimationFrame(step);
+      } else {
+        setDisplayScore(correctCount);
+        setDisplayPercentage(percentage);
+        setRevealComplete(true);
+        setIsRevealing(false);
+        if (percentage >= 70) {
+          try {
+            confetti({
+              particleCount: 80,
+              spread: 70,
+              origin: { y: 0.6 },
+              colors: ['#34d399', '#a3e635', '#38bdf8', '#fbbf24']
+            });
+          } catch {}
+        }
+      }
+    };
+
+    requestAnimationFrame(step);
+  };
+
+  const handleSkipReveal = () => {
+    setDisplayScore(correctCount);
+    setDisplayPercentage(percentage);
+    setRevealComplete(true);
+    setIsRevealing(false);
     if (percentage >= 70) {
       try {
         confetti({
-          particleCount: 80,
-          spread: 70,
+          particleCount: 60,
+          spread: 60,
           origin: { y: 0.6 },
           colors: ['#34d399', '#a3e635', '#38bdf8', '#fbbf24']
         });
-      } catch (e) {
-        // Safe fallback
-      }
+      } catch {}
     }
-  }, [percentage]);
+  };
 
   const formatTime = (secs: number) => {
     const m = Math.floor(secs / 60);
@@ -210,42 +331,136 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         </div>
       )}
 
-      {/* Hero Scorecard Banner */}
-      <div className="relative rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900 via-slate-900/90 to-slate-950 p-8 sm:p-10 shadow-2xl overflow-hidden text-center space-y-6">
+      {/* Hero Scorecard Banner with Animated Score Reveal Gauge */}
+      <div className="relative rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900 via-slate-900/90 to-slate-950 p-6 sm:p-10 shadow-2xl overflow-hidden text-center space-y-6 animate-score-card">
         <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none" />
 
         <div className="relative z-10 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold">
-            <Award className="w-3.5 h-3.5" />
-            <span>{assessment.badge}</span>
+          
+          {/* Animated Circular Gauge & Score Reveal Area */}
+          <div className="flex flex-col items-center justify-center py-2">
+            <div className="relative w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center">
+              {/* Ambient Glow Aura */}
+              <div 
+                className={`absolute inset-4 rounded-full blur-2xl transition-opacity duration-700 pointer-events-none ${
+                  displayPercentage >= 75
+                    ? 'bg-emerald-500/20'
+                    : displayPercentage >= 50
+                    ? 'bg-amber-500/20'
+                    : 'bg-rose-500/20'
+                } ${revealComplete ? 'opacity-100 animate-score-aura' : 'opacity-40'}`} 
+              />
+
+              {/* Circular Gauge SVG */}
+              <svg 
+                className="w-full h-full -rotate-90 transform drop-shadow-xl" 
+                viewBox="0 0 160 160"
+              >
+                <defs>
+                  <linearGradient id="scoreGaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    {displayPercentage >= 75 ? (
+                      <>
+                        <stop offset="0%" stopColor="#10b981" />
+                        <stop offset="100%" stopColor="#06b6d4" />
+                      </>
+                    ) : displayPercentage >= 50 ? (
+                      <>
+                        <stop offset="0%" stopColor="#f59e0b" />
+                        <stop offset="100%" stopColor="#fbbf24" />
+                      </>
+                    ) : (
+                      <>
+                        <stop offset="0%" stopColor="#f43f5e" />
+                        <stop offset="100%" stopColor="#fb7185" />
+                      </>
+                    )}
+                  </linearGradient>
+                </defs>
+                {/* Background Ring Track */}
+                <circle
+                  cx="80"
+                  cy="80"
+                  r="66"
+                  fill="transparent"
+                  stroke="#1e293b"
+                  strokeWidth="10"
+                />
+                {/* Animated Dynamic Foreground Arc */}
+                <circle
+                  cx="80"
+                  cy="80"
+                  r="66"
+                  fill="transparent"
+                  stroke="url(#scoreGaugeGrad)"
+                  strokeWidth="11"
+                  strokeDasharray="414.69"
+                  strokeDashoffset={414.69 - (414.69 * displayPercentage) / 100}
+                  strokeLinecap="round"
+                  className="transition-[stroke-dashoffset] duration-75 ease-out"
+                />
+              </svg>
+
+              {/* Center Content in Circular Gauge */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
+                <span className={`text-4xl sm:text-5xl font-black font-display tracking-tight ${
+                  displayPercentage >= 75 ? 'text-emerald-400' : displayPercentage >= 50 ? 'text-amber-400' : 'text-rose-400'
+                }`}>
+                  {displayPercentage}%
+                </span>
+                <span className="text-xs sm:text-sm font-bold text-slate-200 font-display mt-0.5">
+                  {displayScore} / {questions.length}
+                </span>
+                <span className="text-[10px] text-slate-400 font-mono uppercase tracking-wider mt-0.5">
+                  NCERT Score
+                </span>
+              </div>
+            </div>
+
+            {/* Animation Status & Replay/Skip Controls */}
+            <div className="flex items-center gap-3 mt-3">
+              {isRevealing ? (
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-xs text-slate-400 font-mono">Revealing score...</span>
+                  <button
+                    type="button"
+                    onClick={handleSkipReveal}
+                    className="ml-2 px-2.5 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white text-[11px] font-mono transition-colors cursor-pointer"
+                  >
+                    Skip
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleReplayReveal}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-emerald-400 text-xs font-semibold transition-all cursor-pointer shadow-sm active:scale-95"
+                  title="Replay the cinematic score reveal animation"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Replay Reveal Animation</span>
+                </button>
+              )}
+            </div>
           </div>
 
-          <h1 className={`text-3xl sm:text-4xl font-extrabold font-display ${assessment.color}`}>
-            {assessment.title}
-          </h1>
-
-          <p className="text-slate-300 text-sm max-w-lg mx-auto">
-            {assessment.desc}
-          </p>
-
-          {/* Big Score Display */}
-          <div className="flex items-center justify-center gap-6 pt-4">
-            <div className="text-center">
-              <div className="text-5xl sm:text-6xl font-black font-display text-white tracking-tight">
-                {correctCount}<span className="text-2xl text-slate-500 font-normal">/{questions.length}</span>
+          {/* Assessment Badge & Title with animated entrance */}
+          <div className="space-y-2 pt-2">
+            <div className={`transition-all duration-500 ${revealComplete ? 'opacity-100 scale-100 animate-badge-pop' : 'opacity-40 scale-95'}`}>
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold shadow-sm">
+                <Award className="w-3.5 h-3.5" />
+                <span>{assessment.badge}</span>
               </div>
-              <span className="text-xs text-slate-400 font-mono mt-1 block">Score Achieved</span>
             </div>
 
-            <div className="w-px h-16 bg-slate-800" />
+            <h1 className={`text-3xl sm:text-4xl font-extrabold font-display transition-all duration-300 ${assessment.color} ${revealComplete ? 'opacity-100' : 'opacity-60'}`}>
+              {revealComplete ? assessment.title : 'Calculating Mastery...'}
+            </h1>
 
-            <div className="text-center">
-              <div className="text-5xl sm:text-6xl font-black font-display text-emerald-400 tracking-tight">
-                {percentage}%
-              </div>
-              <span className="text-xs text-slate-400 font-mono mt-1 block">Accuracy</span>
-            </div>
+            <p className="text-slate-300 text-sm max-w-lg mx-auto transition-opacity duration-300">
+              {revealComplete ? assessment.desc : 'Synthesizing your assessment against 2026-27 NCERT standards...'}
+            </p>
           </div>
         </div>
 
@@ -461,7 +676,8 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
               return (
                 <div
                   key={idx}
-                  className={`rounded-2xl border p-6 space-y-4 transition-all ${
+                  style={{ animationDelay: `${Math.min(idx * 45, 450)}ms` }}
+                  className={`rounded-2xl border p-6 space-y-4 transition-all animate-fade-in-up ${
                     isCorrect
                       ? 'bg-emerald-950/10 border-emerald-900/40'
                       : isSkipped

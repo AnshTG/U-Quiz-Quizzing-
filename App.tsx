@@ -39,6 +39,7 @@ import { EditUsernameModal } from './components/EditUsernameModal';
 import { PRE_SAVED_BENCHMARK_QUIZZES } from './data/presavedQuizzes';
 import { AlertCircle, X, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { validateQuizSubmissionIntegrity } from './services/securityService';
+import { setClickAnimationsEnabled } from './services/clickEffects';
 
 const STORAGE_KEY = 'uquiz_ncert_history_v1';
 
@@ -147,6 +148,15 @@ export default function App() {
       window.removeEventListener('offline', handleOffline);
     };
   }, []);
+
+  // Synchronize global click animations with maintenance settings
+  useEffect(() => {
+    if (maintenanceConfig?.features?.interactive_animations?.isUnderMaintenance) {
+      setClickAnimationsEnabled(false);
+    } else {
+      setClickAnimationsEnabled(true);
+    }
+  }, [maintenanceConfig?.features?.interactive_animations?.isUnderMaintenance]);
 
   // Firebase Auth State Listener
   useEffect(() => {
@@ -786,6 +796,7 @@ export default function App() {
                   timeSpentSeconds={activeOrFallbackTimeSpent}
                   user={user}
                   history={history}
+                  maintenanceConfig={maintenanceConfig}
                   onRetakeSame={() => goToLogin()}
                   onRetakeMissed={() => goToLogin()}
                   onNewQuiz={() => goToLogin()}
@@ -859,6 +870,7 @@ export default function App() {
                     timeSpentSeconds={activeOrFallbackTimeSpent}
                     user={user}
                     history={history}
+                    maintenanceConfig={maintenanceConfig}
                     onRetakeSame={handleRetakeSame}
                     onRetakeMissed={handleRetakeMissed}
                     onNewQuiz={() => navigateTo(AppState.SETUP)}

@@ -3186,7 +3186,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                   </div>
                   <h3 className="text-lg font-bold text-white">Granular Feature & Button Maintenance</h3>
                   <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-800 border border-slate-700 text-slate-300">
-                    9 Controlled Features
+                    {PLATFORM_FEATURES.length} Controlled Features
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 max-w-2xl">

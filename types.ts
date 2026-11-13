@@ -231,7 +231,9 @@ export type FeatureKey =
   | 'public_chat'
   | 'shared_challenge'
   | 'chat_message_controls'
-  | 'scorecard_export';
+  | 'scorecard_export'
+  | 'score_reveal_animation'
+  | 'interactive_animations';
 
 export interface FeatureMaintenanceConfig {
   isUnderMaintenance: boolean;
@@ -369,6 +371,22 @@ export const PLATFORM_FEATURES: FeatureMetadata[] = [
     description: 'Real-time collaborative study discussions, doubts, and academic problem-solving.',
     affectedButtons: ['"Public Room"', '"Public Study Room"'],
     defaultMessage: 'The Public Study Room is currently in maintenance mode for routine optimization.'
+  },
+  {
+    key: 'score_reveal_animation',
+    name: 'Cinematic Score Reveal Gauge & Counter',
+    category: 'Study & Revision',
+    description: 'Animated circular progress gauge, counting accuracy roll-up, and celebratory tier badge bounce upon quiz completion.',
+    affectedButtons: ['"Reveal Score"', '"Replay Reveal"', '"Quiz Finish"'],
+    defaultMessage: 'Cinematic score reveal animations are temporarily paused; instant scorecard display remains active.'
+  },
+  {
+    key: 'interactive_animations',
+    name: 'Global Tactile Click Transitions & Ripple Effects',
+    category: 'Input & Media',
+    description: 'Fluid micro-interactions, responsive scale press, and radial click ripples across all interactive elements.',
+    affectedButtons: ['All Interactive Buttons', 'Quiz Options', 'Navigation Tabs'],
+    defaultMessage: 'Tactile click animations are in low-power maintenance mode.'
   }
 ];
 

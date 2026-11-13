@@ -708,9 +708,12 @@ app.post(['/api/chat', '/chat', '/api/gemini/chat', '/gemini/chat', '/api/ai/cha
       isTestable = testableMatch[1].toLowerCase() === 'true';
       cleanReply = rawText.replace(/<!--\s*TESTABLE:\s*(true|false)\s*-->/gi, '').trim();
     } else {
-      const isGreeting = /^(hi|hello|hey|welcome|good\s+(morning|afternoon|evening)|sure|you'?re\s+welcome|no\s+problem|thanks|thank\s+you)[\s!.]*$/i.test(cleanReply.trim());
-      const isClarification = cleanReply.length < 120 && /\?$/.test(cleanReply.trim()) && /(which|what)\s+(grade|class|subject|chapter|topic)/i.test(cleanReply);
-      isTestable = !isGreeting && !isClarification && cleanReply.length > 80;
+      const isGreeting = /^(hi|hello|hey|welcome|good\s+(morning|afternoon|evening)|sure|you'?re\s+welcome|no\s+problem|thanks|thank\s+you|glad\s+to\s+help|of\s+course)[\s!.,]/i.test(cleanReply.trim());
+      const isClarification = cleanReply.length < 250 && /\?[\s]*$/.test(cleanReply.trim()) && /(which|what|tell me|let me know|would you like)\s+(grade|class|subject|chapter|topic|concept|doubt)/i.test(cleanReply);
+      const hasAcademicContent = /(\b(formula|equation|theorem|definition|law|principle|property|reaction|force|energy|velocity|acceleration|current|voltage|resistance|acid|base|salt|cell|photosynthesis|fraction|geometry|trigonometry|calculus|mitosis|meiosis|osmosis|newton|pascal|ohm)\b|\\frac|\$|\bstep\s*1\b|\bdefinition\s*:|\bconcept\s*:)/i.test(cleanReply);
+      const hasStructure = (cleanReply.includes('\n- ') || cleanReply.includes('\n* ') || cleanReply.includes('\n1. ')) && cleanReply.length >= 220;
+
+      isTestable = !isGreeting && !isClarification && (hasAcademicContent || hasStructure) && cleanReply.length >= 180;
     }
 
     return res.json({ reply: cleanReply, isTestable });

@@ -868,7 +868,7 @@ export const P2PChatView: React.FC<P2PChatViewProps> = ({
             </div>
             <h3 className="text-base font-bold text-white">Select a Scholar to Chat</h3>
             <p className="text-xs text-slate-400 max-w-sm">
-              Pick an active scholar from the list or search by @username to start a peer-to-peer discussion.
+              Search by @handle or name above to start a peer-to-peer study discussion.
             </p>
           </div>
         )}
