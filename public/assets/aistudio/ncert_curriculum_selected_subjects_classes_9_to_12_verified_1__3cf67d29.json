@@ -1,0 +1,5271 @@
+{
+  "metadata": {
+    "title": "NCERT curriculum chapter catalogue — selected subjects",
+    "academicSession": "2026-27 (catalogue snapshot supplied by user; individual title verification varies)",
+    "language": "English",
+    "classesIncluded": [
+      9,
+      10,
+      11,
+      12
+    ],
+    "requestedSubjects": [
+      "Mathematics",
+      "SST",
+      "Science",
+      "Hindi",
+      "English",
+      "Hindi Grammar",
+      "English Grammar",
+      "IT"
+    ],
+    "includedBookCount": 70,
+    "chapterSlotCount": 629,
+    "unverifiedChapterTitleCount": 0,
+    "sourceCatalogueSyncedAt": "2026-09-15T00:00:00.000Z",
+    "importantLimitations": [
+      "The uploaded catalogue only covered Classes 9–12; Classes 1–8 are not included.",
+      "Class 9 Hindi is now included as the NCERT textbook Ganga (12 numbered chapters).",
+      "Hindi Grammar and English Grammar are not standalone NCERT textbook series; grammar is integrated into language curricula and textbook exercises.",
+      "Hornbill is represented by its actual contents sequence (11 reading texts and 6 writing-skill units). Its 14 catalogue PDF slots do not map one-to-one to these contents.",
+      "Hindi coverage includes Grade 9 Ganga, both Grade 10 Hindi Course A/B book sets, and Grade 11–12 Hindi Core. Hindi Elective books Antra/Antral for Classes 11–12 remain separately flagged and are not merged into Core.",
+      "Grade 9 Ganita Manjari now includes Chapters 1–14 across Parts I and II. Grade 9 Social Science Part II is included as the eight-item official NCERT syllabus sequence; its direct textbook chapter-PDF index was not accessible, so it is not claimed to be a PDF-by-PDF verification.",
+      "Class 10 Domestic Data Entry Operator is included from the NCERT/PSSCIVE textbook printed for academic year 2023-24; its contents are verified, but it is not represented as a new 2026-27 edition."
+    ],
+    "additionalCurriculumCount": 0
+  },
+  "books": [
+    {
+      "class": 9,
+      "subject": "Mathematics",
+      "sourceSubject": "Mathematics",
+      "bookTitle": "Ganita Manjari (Part I and Part II)",
+      "bookCode": "iemh1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?iemh1=1-15",
+      "chapterCount": 14,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Orienting Yourself: The Use of Coordinates",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        },
+        {
+          "number": 2,
+          "title": "Introduction to Linear Polynomials",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        },
+        {
+          "number": 3,
+          "title": "The World of Numbers",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        },
+        {
+          "number": 4,
+          "title": "Exploring Algebraic Identities",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        },
+        {
+          "number": 5,
+          "title": "I'm Up and Down, and Round and Round",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        },
+        {
+          "number": 6,
+          "title": "Measuring Space: Perimeter and Area",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        },
+        {
+          "number": 7,
+          "title": "The Mathematics of Maybe: Introduction to Probability",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        },
+        {
+          "number": 8,
+          "title": "Predicting What Comes Next: Exploring Sequences and Progressions",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        },
+        {
+          "number": 9,
+          "title": "Propositions and their Converses",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        },
+        {
+          "number": 10,
+          "title": "How Quantities Combine: Understanding Data",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        },
+        {
+          "number": 11,
+          "title": "The World of Algorithms",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        },
+        {
+          "number": 12,
+          "title": "Quadrilaterals",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        },
+        {
+          "number": 13,
+          "title": "Two Variables, One Line",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        },
+        {
+          "number": 14,
+          "title": "Math of Space: Surface Area and Volume",
+          "titleStatus": "verified_from_NCERT_contents_index_and_2026_27_book_contents",
+          "source": "NCERT textbook index plus current Grade 9 book contents"
+        }
+      ],
+      "parts": [
+        {
+          "part": "Part I",
+          "chapterRange": [
+            1,
+            8
+          ]
+        },
+        {
+          "part": "Part II",
+          "chapterRange": [
+            9,
+            14
+          ]
+        }
+      ],
+      "notes": "The uploaded catalogue contained only the first 8 chapters. Part II adds chapters 9–14; the official NCERT index exposes the full book chapter set. Some chapter-specific PDF endpoints for Part II were not accessible during verification, so the Part II chapter titles were cross-checked against the current NCERT contents listing."
+    },
+    {
+      "class": 9,
+      "subject": "SST",
+      "sourceSubject": "Social Science",
+      "bookTitle": "Understanding Society India and Beyond PART-I",
+      "bookCode": "iest1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?iest1=0-9",
+      "chapterCount": 9,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Understanding Social Science",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iest101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Shaping of the Modern World",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iest102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Atmosphere and Climate",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iest103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Early Humans and Beginning of Agriculture",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iest104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "State and Society",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iest105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Democracy",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iest106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Elections",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iest107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Building Blocks in Economics",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iest108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "The Price Puzzle",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iest109.pdf"
+        }
+      ]
+    },
+    {
+      "class": 9,
+      "subject": "Science",
+      "sourceSubject": "Science",
+      "bookTitle": "Exploration",
+      "bookCode": "iesc1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?iesc1=0-13",
+      "chapterCount": 13,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Exploration: Entering the World of Science",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iesc101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Cell: The Building Block of Life",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iesc102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Tissues in Action",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iesc103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Describing Motion",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iesc104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Exploring Mixtures",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iesc105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "How Forces Affect Us",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iesc106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Work, Energy, and Power",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iesc107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Journey Inside the Atom",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iesc108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Atomic Foundations",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iesc109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "Sound Waves",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iesc110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "Reproduction: How Life Continues",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iesc111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "Patterns in Life",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iesc112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "Earth as a System",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iesc113.pdf"
+        }
+      ]
+    },
+    {
+      "class": 9,
+      "subject": "English",
+      "sourceSubject": "English",
+      "bookTitle": "Kaveri",
+      "bookCode": "iebe1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?iebe1=0-8",
+      "chapterCount": 8,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "How I Taught My Grandmother to Read / Bharat Our Land",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iebe101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "The Pot Maker / Gifts of Grace: Honouring Our Vocations",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iebe102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Winds of Change / Canvas of Soil",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iebe103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Vitamin-M / I Cannot Remember My Mother",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iebe104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "The World of Limitless Possibilities / Nine Gold Medals",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iebe105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Twin Melodies / A Friend Found in Music",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iebe106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Carrier of Words / Words",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iebe107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Follow That Dream / Believe in Yourself",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/iebe108.pdf"
+        }
+      ]
+    },
+    {
+      "class": 9,
+      "subject": "IT",
+      "sourceSubject": "Vocational",
+      "bookTitle": "IT Domestic Data Entry Operator",
+      "bookCode": "ieeo1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?ieeo1=0-5",
+      "chapterCount": 5,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Introduction to IT–ITeS Industry",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_textbook_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ieeo101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Data Entry and Keyboarding Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_textbook_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ieeo102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Digital Documentation",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_textbook_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ieeo103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Electronic Spreadsheet",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_textbook_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ieeo104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Digital Presentation",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_textbook_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ieeo105.pdf"
+        }
+      ],
+      "notes": "The five unit titles are taken from the NCERT textbook contents page. The preliminary pages are not counted as a chapter."
+    },
+    {
+      "class": 10,
+      "subject": "Mathematics",
+      "sourceSubject": "Mathematics",
+      "bookTitle": "Mathematics",
+      "bookCode": "jemh1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?jemh1=0-14",
+      "chapterCount": 14,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Real Numbers",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Polynomials",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Pair Of Linear Equations",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Quadratic Equations",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Arithmetic Progressions",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Triangles",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Coordinate Geometry",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Introduction To Trigonometry",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Some Applications Of Trigonometry",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "Circles",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "Areas Related To Circles",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "Surface Areas And Volumes",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "Statistics",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh113.pdf"
+        },
+        {
+          "number": 14,
+          "title": "Probability",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jemh114.pdf"
+        }
+      ]
+    },
+    {
+      "class": 10,
+      "subject": "SST",
+      "sourceSubject": "Social Science",
+      "bookTitle": "Contemporary India",
+      "bookCode": "jess1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?jess1=0-7",
+      "chapterCount": 7,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Resources and development",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Forest and wildlife resources",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Water resources",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Agriculture",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Minerals and energy resources",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Manufacturing industries",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Life lines of national economy",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess107.pdf"
+        }
+      ]
+    },
+    {
+      "class": 10,
+      "subject": "SST",
+      "sourceSubject": "Social Science",
+      "bookTitle": "Democratic Politics",
+      "bookCode": "jess4",
+      "bookUrl": "https://ncert.nic.in/textbook.php?jess4=0-5",
+      "chapterCount": 5,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Power-sharing",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess401.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Federalism",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess402.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Gender, Religion and Caste",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess403.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Political Parties",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess404.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Outcomes of Democracy",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess405.pdf"
+        }
+      ]
+    },
+    {
+      "class": 10,
+      "subject": "SST",
+      "sourceSubject": "Social Science",
+      "bookTitle": "India and the Contemporary World-II",
+      "bookCode": "jess3",
+      "bookUrl": "https://ncert.nic.in/textbook.php?jess3=0-5",
+      "chapterCount": 5,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The rise of nationalism in Europe",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess301.pdf"
+        },
+        {
+          "number": 2,
+          "title": "The nationalist movement in Indo-China",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess302.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Nationalism in India",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess303.pdf"
+        },
+        {
+          "number": 4,
+          "title": "The making of a global world",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess304.pdf"
+        },
+        {
+          "number": 5,
+          "title": "The age of industrialisation",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess305.pdf"
+        }
+      ]
+    },
+    {
+      "class": 10,
+      "subject": "SST",
+      "sourceSubject": "Social Science",
+      "bookTitle": "Understanding Economic Development",
+      "bookCode": "jess2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?jess2=0-5",
+      "chapterCount": 5,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Development",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Sectors of the Indian economy",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Money and credit",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess203.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Globalisation and the Indian economy",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess204.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Consumer rights",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jess205.pdf"
+        }
+      ]
+    },
+    {
+      "class": 10,
+      "subject": "Science",
+      "sourceSubject": "Science",
+      "bookTitle": "Science",
+      "bookCode": "jesc1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?jesc1=0-13",
+      "chapterCount": 13,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Chemical Reactions and Equations",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jesc101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Acids, Bases and Salts",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jesc102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Metals and Non-metals",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jesc103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Carbon and its Compounds",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jesc104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Life Processes",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jesc105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Control and Coordination",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jesc106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "How do Organisms Reproduce?",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jesc107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Heredity",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jesc108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Light – Reflection and Refraction",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jesc109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "The Human Eye and the Colourful World",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jesc110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "Electricity",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jesc111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "Magnetic Effects of Electric Current",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jesc112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "Our Environment",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jesc113.pdf"
+        }
+      ]
+    },
+    {
+      "class": 10,
+      "subject": "English",
+      "sourceSubject": "English",
+      "bookTitle": "First Flight",
+      "bookCode": "jeff1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?jeff1=0-9",
+      "chapterCount": 9,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "A Letter to God",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jeff101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Nelson Mandela: Long Walk to Freedom",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jeff102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Two Stories about Flying",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jeff103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "From the Diary of Anne Frank",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jeff104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Glimpses of India",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jeff105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Mijbil the Otter",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jeff106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Madam Rides the Bus",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jeff107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "The Sermon at Benares",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jeff108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "The Proposal",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jeff109.pdf"
+        }
+      ]
+    },
+    {
+      "class": 10,
+      "subject": "English",
+      "sourceSubject": "English",
+      "bookTitle": "Foot Prints Without feet Supp. Reader",
+      "bookCode": "jefp1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?jefp1=0-9",
+      "chapterCount": 9,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "A Triumph of Surgery",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jefp101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "The Thief's Story",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jefp102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "The Midnight Visitor",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jefp103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "A Question of Trust",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jefp104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Footprints without Feet",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jefp105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "The Making of a Scientist",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jefp106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "The Necklace",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jefp107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Bholi",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jefp108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "The Book That Saved the Earth",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jefp109.pdf"
+        }
+      ]
+    },
+    {
+      "class": 10,
+      "subject": "English",
+      "sourceSubject": "English",
+      "bookTitle": "Words and Expressions  2",
+      "bookCode": "jewe2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?jewe2=0-9",
+      "chapterCount": 9,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "A Letter to God",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jewe201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Nelson Mandela: Long Walk to Freedom",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jewe202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Two Stories about Flying",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jewe203.pdf"
+        },
+        {
+          "number": 4,
+          "title": "From the Diary of Anne Frank",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jewe204.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Glimpses of India",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jewe205.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Mijbil the Otter",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jewe206.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Madam Rides the Bus",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jewe207.pdf"
+        },
+        {
+          "number": 8,
+          "title": "The Sermon at Benaras",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jewe208.pdf"
+        },
+        {
+          "number": 9,
+          "title": "The Proposal",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jewe209.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "Mathematics",
+      "sourceSubject": "Mathematics",
+      "bookTitle": "Mathematics",
+      "bookCode": "kemh1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kemh1=0-14",
+      "chapterCount": 14,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Sets",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Relations And Functions",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Trigonometric Functions",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Complex Numbers And Quadratic Equations",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Linear Inequalities",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Permutations And Combinations",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Binomial Theorem",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Sequences And Series",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Straight Lines",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "Conic Sections",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "Introduction To Three",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "Limits And Derivatives",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "Statistics",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh113.pdf"
+        },
+        {
+          "number": 14,
+          "title": "Probability",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kemh114.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "SST",
+      "sourceSubject": "Economics",
+      "bookTitle": "Indian Economic Development",
+      "bookCode": "keec1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?keec1=0-8",
+      "chapterCount": 8,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Indian Economy on the Eve of Independence",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keec101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Indian Economy 1950–1990",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keec102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Liberalisation, Privatisation and Globalisation: An Appraisal",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keec103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Human Capital Formation in India",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keec104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Rural Development",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keec105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Employment: Growth, Informalisation and Other Issues",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keec106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Environment and Sustainable Development",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keec107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Comparative Development Experiences of India and its Neighbours",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keec108.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "SST",
+      "sourceSubject": "Economics",
+      "bookTitle": "Statistics for Economics",
+      "bookCode": "kest1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kest1=0-8",
+      "chapterCount": 8,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Introduction",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kest101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Collection of Data",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kest102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Organisation of Data",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kest103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Presentation of Data",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kest104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Measures of Central Tendency",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kest105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Correlation",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kest106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Index Numbers",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kest107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Use of Statistical Tools",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kest108.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "SST",
+      "sourceSubject": "Geography",
+      "bookTitle": "Fundamental of Physical Geography",
+      "bookCode": "kegy2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kegy2=0-14",
+      "chapterCount": 14,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Geography as a Discipline",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "The Origin and Evolution of the Earth",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Interior of the Earth",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy203.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Distribution of Oceans and Continents",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy204.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Geomorphic Processes",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy205.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Landforms and their Evolution",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy206.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Composition and Structure of Atmosphere",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy207.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Solar Radiation, Heat Balance and Temperature",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy208.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Atmospheric Circulation and Weather Systems",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy209.pdf"
+        },
+        {
+          "number": 10,
+          "title": "Water in the Atmosphere",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy210.pdf"
+        },
+        {
+          "number": 11,
+          "title": "World Climate and Climate Change",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy211.pdf"
+        },
+        {
+          "number": 12,
+          "title": "Water (Oceans)",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy212.pdf"
+        },
+        {
+          "number": 13,
+          "title": "Movements of Ocean Water",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy213.pdf"
+        },
+        {
+          "number": 14,
+          "title": "Biodiversity and Conservation",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy214.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "SST",
+      "sourceSubject": "Geography",
+      "bookTitle": "India Physical Environment",
+      "bookCode": "kegy1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kegy1=0-6",
+      "chapterCount": 6,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "India — Location",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Structure and Physiography",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Drainage System",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Climate",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Natural Vegetation",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Natural Hazards and Disasters",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy106.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "SST",
+      "sourceSubject": "Geography",
+      "bookTitle": "Pratical Work in Geography",
+      "bookCode": "kegy3",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kegy3=0-6",
+      "chapterCount": 6,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Introduction to Maps",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy301.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Map Scale",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy302.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Latitude, Longitude and Time",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy303.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Map Projections",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy304.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Topographical Maps",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy305.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Introduction to Remote Sensing",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kegy306.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "SST",
+      "sourceSubject": "History",
+      "bookTitle": "Themes in World History",
+      "bookCode": "kehs1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kehs1=0-7",
+      "chapterCount": 7,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Writing and City Life",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kehs101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "An Empire Across Three Continents",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kehs102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Central Islamic Lands",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kehs103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Nomadic Empires",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kehs104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "The Three Orders",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kehs105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Changing Cultural Traditions",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kehs106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Confrontation of Cultures",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kehs107.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "SST",
+      "sourceSubject": "Political Science",
+      "bookTitle": "India Constitution at Work",
+      "bookCode": "keps2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?keps2=0-10",
+      "chapterCount": 10,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Constitution: Why and How?",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Rights in the Indian Constitution",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Election and Representation",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps203.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Executive",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps204.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Legislature",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps205.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Judiciary",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps206.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Federalism",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps207.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Local Governments",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps208.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Constitution as a Living Document",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps209.pdf"
+        },
+        {
+          "number": 10,
+          "title": "The Philosophy of the Constitution",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps210.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "SST",
+      "sourceSubject": "Political Science",
+      "bookTitle": "Political Theory",
+      "bookCode": "keps1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?keps1=0-8",
+      "chapterCount": 8,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Political Theory: An Introduction",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Freedom",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Equality",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Social Justice",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Rights",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Citizenship",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Nationalism",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Secularism",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keps108.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "Science",
+      "sourceSubject": "Biology",
+      "bookTitle": "Biology",
+      "bookCode": "kebo1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kebo1=0-19",
+      "chapterCount": 19,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Living World",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Biological Classification",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Plant Kingdom",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Animal Kingdom",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Morphology of Flowering Plants",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Anatomy of Flowering Plants",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Structural Organisation in Animals",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Cell: The Unit of Life",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Biomolecules",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "Cell Cycle and Cell Division",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "Photosynthesis in Higher Plants",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "Respiration in Plants",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "Plant Growth and Development",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo113.pdf"
+        },
+        {
+          "number": 14,
+          "title": "Breathing and Exchange of Gases",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo114.pdf"
+        },
+        {
+          "number": 15,
+          "title": "Body Fluids and Circulation",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo115.pdf"
+        },
+        {
+          "number": 16,
+          "title": "Excretory Products and their Elimination",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo116.pdf"
+        },
+        {
+          "number": 17,
+          "title": "Locomotion and Movement",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo117.pdf"
+        },
+        {
+          "number": 18,
+          "title": "Neural Control and Coordination",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo118.pdf"
+        },
+        {
+          "number": 19,
+          "title": "Chemical Coordination and Integration",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebo119.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "Science",
+      "sourceSubject": "Biotechnology",
+      "bookTitle": "Biotechnology",
+      "bookCode": "kebt1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kebt1=0-12",
+      "chapterCount": 12,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Introduction",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebt101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Cellular Organelles",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebt102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Biomolecules",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebt103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Enzymes and Bioenergetics",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebt104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Cellular Processes",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebt105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Basic Principles of Inheritance",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebt106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Basic Processes",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebt107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Genetic Disorder",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebt108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Introduction to Bioinformatics",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebt109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "Protein Informatics and Cheminformatics",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebt110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "Programming and Systems Biology",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebt111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "Tools and Techniques",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kebt112.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "Science",
+      "sourceSubject": "Chemistry",
+      "bookTitle": "Chemistry Part II",
+      "bookCode": "kech2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kech2=0-3",
+      "chapterCount": 3,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Redox Reactions",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kech201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Organic Chemistry – Some Basic Principles and Techniques",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kech202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Hydrocarbons",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kech203.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "Science",
+      "sourceSubject": "Chemistry",
+      "bookTitle": "Chemistry Part-I",
+      "bookCode": "kech1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kech1=0-6",
+      "chapterCount": 6,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Some Basic Concepts of Chemistry",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kech101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Structure of Atom",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kech102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Classification of Elements and Periodicity in Properties",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kech103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Chemical Bonding and Molecular Structure",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kech104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Thermodynamics",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kech105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Equilibrium",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kech106.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "Science",
+      "sourceSubject": "Physics",
+      "bookTitle": "Physics Part-I",
+      "bookCode": "keph1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?keph1=0-7",
+      "chapterCount": 7,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Units and Measurements",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Motion in a Straight Line",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Motion in a Plane",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Laws of Motion",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Work, Energy and Power",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "System of Particles and Rotational Motion",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Gravitation",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph107.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "Science",
+      "sourceSubject": "Physics",
+      "bookTitle": "Physics Part-II",
+      "bookCode": "keph2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?keph2=0-7",
+      "chapterCount": 7,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Mechanical Properties of Solids",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Mechanical Properties of Fluids",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Thermal Properties of Matter",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph203.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Thermodynamics",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph204.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Kinetic Theory",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph205.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Oscillations",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph206.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Waves",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keph207.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "English",
+      "sourceSubject": "English",
+      "bookTitle": "Hornbill",
+      "bookCode": "kehb1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kehb1=0-14",
+      "chapterCount": 17,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Portrait of a Lady",
+          "section": "Reading Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 2,
+          "title": "A Photograph",
+          "section": "Reading Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 3,
+          "title": "We’re Not Afraid to Die... if We Can All Be Together",
+          "section": "Reading Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 4,
+          "title": "Discovering Tut: The Saga Continues",
+          "section": "Reading Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 5,
+          "title": "The Laburnum Top",
+          "section": "Reading Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 6,
+          "title": "The Voice of the Rain",
+          "section": "Reading Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 7,
+          "title": "The Ailing Planet: The Green Movement’s Role",
+          "section": "Reading Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 8,
+          "title": "Childhood",
+          "section": "Reading Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 9,
+          "title": "The Adventure",
+          "section": "Reading Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 10,
+          "title": "Silk Road",
+          "section": "Reading Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 11,
+          "title": "Father to Son",
+          "section": "Reading Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 12,
+          "title": "Note-making",
+          "section": "Writing Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 13,
+          "title": "Summarising",
+          "section": "Writing Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 14,
+          "title": "Sub-titling",
+          "section": "Writing Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 15,
+          "title": "Essay-writing",
+          "section": "Writing Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 16,
+          "title": "Letter-writing",
+          "section": "Writing Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        },
+        {
+          "number": 17,
+          "title": "Creative Writing",
+          "section": "Writing Skills",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents"
+        }
+      ],
+      "notes": "The NCERT contents list has 11 reading texts and 6 writing-skill units. The catalogue’s 14 PDF slots were not a one-to-one chapter map, so the contents are represented in their printed sequence rather than forcing a false PDF-to-title mapping."
+    },
+    {
+      "class": 11,
+      "subject": "English",
+      "sourceSubject": "English",
+      "bookTitle": "Snapshots Suppl.Reader English",
+      "bookCode": "kesp1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kesp1=0-5",
+      "chapterCount": 5,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Summer of the Beautiful White Horse",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kesp101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "The Address",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kesp102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Mother’s Day",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kesp103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Birth",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kesp104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "The Tale of Melon City",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kesp105.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "English",
+      "sourceSubject": "English",
+      "bookTitle": "Woven Words",
+      "bookCode": "keww1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?keww1=0-27",
+      "chapterCount": 27,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Lament",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "A Pair of Mustachios",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "The Rocking-horse Winner",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "The Adventure of the Three Garridebs",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Pappachi’s Moth",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "The Third and Final Continent",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Glory at Twilight",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "The Luncheon",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "The Peacock",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "Let me Not to the Marriage of True Minds",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "Coming",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "Telephone Conversation",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "The World is too Much With Us",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww113.pdf"
+        },
+        {
+          "number": 14,
+          "title": "Mother Tongue",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww114.pdf"
+        },
+        {
+          "number": 15,
+          "title": "Hawk Roosting",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww115.pdf"
+        },
+        {
+          "number": 16,
+          "title": "For Elkana",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww116.pdf"
+        },
+        {
+          "number": 17,
+          "title": "Refugee Blues",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww117.pdf"
+        },
+        {
+          "number": 18,
+          "title": "Felling of the Banyan Tree",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww118.pdf"
+        },
+        {
+          "number": 19,
+          "title": "Ode to a Nightingale",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww119.pdf"
+        },
+        {
+          "number": 20,
+          "title": "Ajamil and the Tigers",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww120.pdf"
+        },
+        {
+          "number": 21,
+          "title": "My Watch",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww121.pdf"
+        },
+        {
+          "number": 22,
+          "title": "My Three Passions",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww122.pdf"
+        },
+        {
+          "number": 23,
+          "title": "Patterns of Creativity",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww123.pdf"
+        },
+        {
+          "number": 24,
+          "title": "Tribal Verse",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww124.pdf"
+        },
+        {
+          "number": 25,
+          "title": "What is a Good Book?",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww125.pdf"
+        },
+        {
+          "number": 26,
+          "title": "The Story",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww126.pdf"
+        },
+        {
+          "number": 27,
+          "title": "Bridges",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keww127.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "IT",
+      "sourceSubject": "Computer Science",
+      "bookTitle": "Computer Science",
+      "bookCode": "kecs1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kecs1=0-11",
+      "chapterCount": 11,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Computer System",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kecs101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Encoding Schemes and Number System",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kecs102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Emerging Trends",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kecs103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Introduction to Problem Solving",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kecs104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Getting Started with Python",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kecs105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Flow of Control",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kecs106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Functions",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kecs107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Strings",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kecs108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Lists",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kecs109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "Tuples and Dictionaries",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kecs110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "Societal Impact",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kecs111.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "IT",
+      "sourceSubject": "Computers and Communication Technology",
+      "bookTitle": "CCT Part-I",
+      "bookCode": "kect1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kect1=0-8",
+      "chapterCount": 8,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Experiencing the World of CCT",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Components of CCT",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Word Processing Tool",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Electronic Spreadsheet",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Electronic Presentation Tool",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Convergence of CCT",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "The Internet",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Soft Skills for Effective Communication",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect108.pdf"
+        }
+      ]
+    },
+    {
+      "class": 11,
+      "subject": "IT",
+      "sourceSubject": "Computers and Communication Technology",
+      "bookTitle": "CCT Part-II",
+      "bookCode": "kect2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?kect2=0-6",
+      "chapterCount": 6,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Web Page Designing Using HTML",
+          "titleStatus": "verified_title",
+          "source": "verified_chapter_opening_page",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Client-Side Scripting Using JavaScript",
+          "titleStatus": "verified_title",
+          "source": "verified_chapter_opening_page",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Project Based Learning",
+          "titleStatus": "verified_title",
+          "source": "verified_chapter_opening_page",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect203.pdf"
+        },
+        {
+          "number": 4,
+          "title": "CCT Projects in Local Context",
+          "titleStatus": "verified_title",
+          "source": "verified_chapter_opening_page",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect204.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Emerging Trends in CCT",
+          "titleStatus": "verified_title",
+          "source": "verified_chapter_opening_page",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect205.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Computer Controlled Devices",
+          "titleStatus": "verified_title",
+          "source": "verified_chapter_opening_page",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/kect206.pdf"
+        }
+      ],
+      "notes": "Chapter titles were verified against the chapter-opening pages. NCERT’s own PDF endpoints were intermittently inaccessible, so the title text was checked against indexed chapter content corresponding to the NCERT book."
+    },
+    {
+      "class": 11,
+      "subject": "IT",
+      "sourceSubject": "Informatics Practices",
+      "bookTitle": "Informatics Practices",
+      "bookCode": "keip1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?keip1=0-8",
+      "chapterCount": 8,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Computer System",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keip101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Emerging Trends",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keip102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Brief Overview of Python",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keip103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Working with Lists and Dictionaries",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keip104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Understanding Data",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keip105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Introduction to NumPy",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keip106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Database Concepts",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keip107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Introduction to Structured Query Language (SQL)",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/keip108.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "Mathematics",
+      "sourceSubject": "Mathematics",
+      "bookTitle": "Mathematics Part-I",
+      "bookCode": "lemh1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lemh1=0-6",
+      "chapterCount": 6,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Relations And Functions",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lemh101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Inverse Trigonometric Functions",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lemh102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Matrices",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lemh103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Determinants",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lemh104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Continuity and Differentiability",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lemh105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Application of Derivatives",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lemh106.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "Mathematics",
+      "sourceSubject": "Mathematics",
+      "bookTitle": "Mathematics Part-II",
+      "bookCode": "lemh2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lemh2=0-7",
+      "chapterCount": 7,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Integrals",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lemh201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Application Of Integrals",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lemh202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Differential Equations",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lemh203.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Vector Algebra",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lemh204.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Three Dimensional Geometry",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lemh205.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Linear Programming",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lemh206.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Probability",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lemh207.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "SST",
+      "sourceSubject": "Economics",
+      "bookTitle": "Introductory Macroeconomics",
+      "bookCode": "leec1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?leec1=0-6",
+      "chapterCount": 6,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Introduction",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leec101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "National Income Accounting",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leec102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Money and Banking",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leec103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Income Determination",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leec104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "The Government Budget and the Economy",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leec105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Open Economy Macroeconomics",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leec106.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "SST",
+      "sourceSubject": "Economics",
+      "bookTitle": "Introductory Microeconomics",
+      "bookCode": "leec2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?leec2=0-5",
+      "chapterCount": 5,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "A Simple Economy",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leec201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Theory of Consumer Behaviour",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leec202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Production and Costs",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leec203.pdf"
+        },
+        {
+          "number": 4,
+          "title": "The Theory of the Firm under Perfect Competition",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leec204.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Market Equilibrium",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leec205.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "SST",
+      "sourceSubject": "Geography",
+      "bookTitle": "Fundamentals of Human Geography",
+      "bookCode": "legy1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?legy1=0-8",
+      "chapterCount": 8,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Human Geography Nature and Scope",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "The World Population Distribution, Density and Growth",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Human Development",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Primary Activities",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Secondary Activities",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Tertiary and Quaternary Activities",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Transport and Communication",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "International Trade",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy108.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "SST",
+      "sourceSubject": "Geography",
+      "bookTitle": "India -People And Economy",
+      "bookCode": "legy2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?legy2=0-9",
+      "chapterCount": 9,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Population: Distribution, Density, Growth and Composition",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Human Settlements",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Land Resources and Agriculture",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy203.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Water Resources",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy204.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Mineral and Energy Resources",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy205.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Planning and Sustainable Development in Indian Context",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy206.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Transport and Communication",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy207.pdf"
+        },
+        {
+          "number": 8,
+          "title": "International Trade",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy208.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Geographical Perspective on Selected Issues and Problems",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy209.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "SST",
+      "sourceSubject": "Geography",
+      "bookTitle": "Practical Work in Geography Part II",
+      "bookCode": "legy3",
+      "bookUrl": "https://ncert.nic.in/textbook.php?legy3=0-4",
+      "chapterCount": 4,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Data – Its Source and Compilation",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy301.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Data Processing",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy302.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Graphical Representation of Data",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy303.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Spatial Information Technology",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/legy304.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "SST",
+      "sourceSubject": "History",
+      "bookTitle": "Themes in Indian History-I",
+      "bookCode": "lehs1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lehs1=0-4",
+      "chapterCount": 4,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Bricks; Beads and Bones: The Harappan Civilisation",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lehs101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Kings; Farmers and Towns: Early States and Economies",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lehs102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Kinship; Caste and Class: Early Societies",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lehs103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Thinkers; Beliefs and Buildings: Cultural Developments",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lehs104.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "SST",
+      "sourceSubject": "History",
+      "bookTitle": "Themes in Indian History-II",
+      "bookCode": "lehs2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lehs2=0-4",
+      "chapterCount": 4,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Through the Eyes of Travellers: Perceptions of Society",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lehs201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Bhakti-Sufi Traditions: Changes in Religious Beliefs and Devotional Texts",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lehs202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "An Imperial Capital: Vijayanagara",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lehs203.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Peasants, Zamindars and the State: Agrarian Society and the Mughal Empire",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lehs204.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "SST",
+      "sourceSubject": "History",
+      "bookTitle": "Themes in Indian History-III",
+      "bookCode": "lehs3",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lehs3=0-4",
+      "chapterCount": 4,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Colonialism and the Countryside: Exploring Official Archives",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lehs301.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Rebels and the Raj: The Revolt of 1857 and Its Representations",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lehs302.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Mahatma Gandhi and the Nationalist Movement: Civil Disobedience and Beyond",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lehs303.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Framing the Constitution: The Beginning of a New Era",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lehs304.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "SST",
+      "sourceSubject": "Political Science",
+      "bookTitle": "Contemporary World Politics",
+      "bookCode": "leps1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?leps1=0-7",
+      "chapterCount": 7,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The End of Bipolarity",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Contemporary Centres of Power",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Contemporary South Asia",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "International Organisations",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Security in the Contemporary World",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Environment and Natural Resources",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Globalisation",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps107.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "SST",
+      "sourceSubject": "Political Science",
+      "bookTitle": "Politics in India Since Independence",
+      "bookCode": "leps2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?leps2=0-8",
+      "chapterCount": 8,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Challenges of Nation-Building",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Era of One-Party Dominance",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Politics of Planned Development",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps203.pdf"
+        },
+        {
+          "number": 4,
+          "title": "India’s External Relations",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps204.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Challenges to and Restoration of the Congress System",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps205.pdf"
+        },
+        {
+          "number": 6,
+          "title": "The Crisis of Democratic Order",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps206.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Regional Aspirations",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps207.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Recent Developments in Indian Politics",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leps208.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "Science",
+      "sourceSubject": "Biology",
+      "bookTitle": "Biology",
+      "bookCode": "lebo1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lebo1=0-13",
+      "chapterCount": 13,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Sexual Reproduction in Flowering Plants",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebo101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Human Reproduction",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebo102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Reproductive Health",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebo103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Principles of Inheritance and Variation",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebo104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Molecular Basis of Inheritance",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebo105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Evolution",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebo106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Human Health and Disease",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebo107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Microbes in Human Welfare",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebo108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Biotechnology: Principles and Processes",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebo109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "Biotechnology and its Applications",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebo110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "Organisms and Populations",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebo111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "Ecosystem",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebo112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "Biodiversity and Conservation",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebo113.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "Science",
+      "sourceSubject": "Biotechnology",
+      "bookTitle": "Biotechnology",
+      "bookCode": "lebt1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lebt1=0-13",
+      "chapterCount": 13,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "An Overview of Recombinant DNA Technology",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebt101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Host–Vector System",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebt102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Gene Cloning",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebt103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Applications of Recombinant DNA Technology",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebt104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Genome Technology and Engineering",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebt105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Microbial Culture",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebt106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Plant Tissue Culture",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebt107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Animal Cell Culture",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebt108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Stem Cell Culture and Organ Culture",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebt109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "Bioprocessing and Biomanufacturing",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebt110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "Bioremediation",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebt111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "Recent Innovations in Biotechnology",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebt112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "Entrepreneurship",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lebt113.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "Science",
+      "sourceSubject": "Chemistry",
+      "bookTitle": "Chemistry-I",
+      "bookCode": "lech1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lech1=0-5",
+      "chapterCount": 5,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Solutions",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lech101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Electrochemistry",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lech102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Chemical Kinetics",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lech103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "The d- and f-Block Elements",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lech104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Coordination Compounds",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lech105.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "Science",
+      "sourceSubject": "Chemistry",
+      "bookTitle": "Chemistry-II",
+      "bookCode": "lech2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lech2=0-5",
+      "chapterCount": 5,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Haloalkanes and Haloarenes",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lech201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Alcohols, Phenols and Ethers",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lech202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Aldehydes, Ketones and Carboxylic Acids",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lech203.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Amines",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lech204.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Biomolecules",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lech205.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "Science",
+      "sourceSubject": "Physics",
+      "bookTitle": "Physics Part-I",
+      "bookCode": "leph1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?leph1=0-8",
+      "chapterCount": 8,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Electric Charges and Fields",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Electrostatic Potential and Capacitance",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Current Electricity",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Moving Charges and Magnetism",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Magnetism and Matter",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Electromagnetic Induction",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Alternating Current",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Electromagnetic Waves",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph108.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "Science",
+      "sourceSubject": "Physics",
+      "bookTitle": "Physics Part-II",
+      "bookCode": "leph2",
+      "bookUrl": "https://ncert.nic.in/textbook.php?leph2=0-6",
+      "chapterCount": 6,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Ray Optics and Optical Instruments",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph201.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Wave Optics",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph202.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Dual Nature of Radiation and Matter",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph203.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Atoms",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph204.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Nuclei",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph205.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Semiconductor Electronics: Materials, Devices and Simple Circuits",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leph206.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "English",
+      "sourceSubject": "English",
+      "bookTitle": "Flamingo",
+      "bookCode": "lefl1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lefl1=0-13",
+      "chapterCount": 13,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Last Lesson",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lefl101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Lost Spring",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lefl102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Deep Water",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lefl103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "The Rattrap",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lefl104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Indigo",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lefl105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Poets and Pancakes",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lefl106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "The Interview",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lefl107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Going Places",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lefl108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "My Mother at Sixty-six",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lefl109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "Keeping Quiet",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lefl110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "A Thing of Beauty",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lefl111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "A Roadside Stand",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lefl112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "Aunt Jennifer’s Tigers",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lefl113.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "English",
+      "sourceSubject": "English",
+      "bookTitle": "Kaliedoscope",
+      "bookCode": "lekl1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lekl1=0-21",
+      "chapterCount": 21,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "I Sell My Dreams",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Eveline",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "A Wedding in Brownsville",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Tomorrow",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "One Centimetre",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "A Lecture Upon the Shadow",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Poems by Milton",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Poems by Blake",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Kubla Khan",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "Trees",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "The Wild Swans at Coole",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "Time and Time Again",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "Blood",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl113.pdf"
+        },
+        {
+          "number": 14,
+          "title": "Freedom",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl114.pdf"
+        },
+        {
+          "number": 15,
+          "title": "The Mark on the Wall",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl115.pdf"
+        },
+        {
+          "number": 16,
+          "title": "Film-making",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl116.pdf"
+        },
+        {
+          "number": 17,
+          "title": "Why the Novel Matters",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl117.pdf"
+        },
+        {
+          "number": 18,
+          "title": "The Argumentative Indian",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl118.pdf"
+        },
+        {
+          "number": 19,
+          "title": "On Science Fiction",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl119.pdf"
+        },
+        {
+          "number": 20,
+          "title": "Chandalika",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl120.pdf"
+        },
+        {
+          "number": 21,
+          "title": "Broken Images",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lekl121.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "English",
+      "sourceSubject": "English",
+      "bookTitle": "Vistas",
+      "bookCode": "levt1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?levt1=0-6",
+      "chapterCount": 6,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Third Level",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/levt101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "The Tiger King",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/levt102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Journey to the End of the Earth",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/levt103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "The Enemy",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/levt104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "On the Face of It",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/levt105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Memories of Childhood",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/levt106.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "IT",
+      "sourceSubject": "Computer Science",
+      "bookTitle": "Computer Science",
+      "bookCode": "lecs1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lecs1=0-13",
+      "chapterCount": 13,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Exception Handling in Python",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lecs101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "File Handling in Python",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lecs102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Stack",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lecs103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Queue",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lecs104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Sorting",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lecs105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Searching",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lecs106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Understanding Data",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lecs107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "Database Concepts",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lecs108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "Structured Query Language (SQL)",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lecs109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "Computer Networks",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lecs110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "Data Communication",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lecs111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "Security Aspects",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lecs112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "Project Based Learning",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lecs113.pdf"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "IT",
+      "sourceSubject": "Informatics Practices",
+      "bookTitle": "Informatics Practices",
+      "bookCode": "leip1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?leip1=0-7",
+      "chapterCount": 7,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Querying and SQL Functions",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leip101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "Data Handling using Pandas - I",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leip102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "Data Handling using Pandas - II",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leip103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "Plotting Data using Matplotlib",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leip104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "Internet and Web",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leip105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "Societal Impacts",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leip106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "Project Based Learning",
+          "titleStatus": "verified_title",
+          "source": "researched_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/leip107.pdf"
+        }
+      ]
+    },
+    {
+      "class": 9,
+      "subject": "Hindi",
+      "sourceSubject": "Hindi",
+      "bookTitle": "गंगा (Ganga)",
+      "bookCode": "ihga1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?ihga1=0-12",
+      "chapterCount": 12,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "दो बैलों की कथा",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ihga101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "क्या लिखूँ?",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ihga102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "संवादहीन",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ihga103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "ऐसी भी बातें होती हैं (लता मंगेशकर से साक्षात्कार)",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ihga104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "आखिरी चट्टान तक",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ihga105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "रीढ़ की हड्डी",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ihga106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "मैं और मेरा देश",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ihga107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "पद",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ihga108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "राम-लक्ष्मण-परशुराम संवाद",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ihga109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "भारति, जय, विजय करे!",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ihga110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "झाँसी की रानी",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ihga111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "घर की याद",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/ihga112.pdf"
+        }
+      ],
+      "additionalReadings": [
+        {
+          "title": "निर्मल जीत सिंह सेखों",
+          "section": "साथ-साथ पढ़ें",
+          "titleStatus": "verified_title"
+        },
+        {
+          "title": "तब याद तुम्हारी आती है",
+          "section": "साथ-साथ पढ़ें",
+          "titleStatus": "verified_title"
+        },
+        {
+          "title": "वैष्णव जन तो तेने कहिए...",
+          "section": "भाषा संगम / प्रारंभिक सामग्री",
+          "titleStatus": "verified_title"
+        }
+      ],
+      "notes": "The 12 numbered entries are the main prose and poetry chapters. Two additional readings and the opening language piece are not numbered chapters."
+    },
+    {
+      "class": 10,
+      "subject": "Hindi",
+      "bookTitle": "क्षितिज भाग 2 (Kshitij Bhag 2)",
+      "bookCode": "jhks1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?jhks1=0-12",
+      "chapterCount": 12,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "सूरदास — पद",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhks101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "तुलसीदास — राम-लक्ष्मण-परशुराम संवाद",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhks102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "जयशंकर प्रसाद — आत्मकथ्य",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhks103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "सूर्यकांत त्रिपाठी ‘निराला’ — उत्साह; अट नहीं रही है",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhks104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "नागार्जुन — यह दंतुरित मुसकान; फसल",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhks105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "मंगलेश डबराल — संगतकार",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhks106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "स्वयं प्रकाश — नेताजी का चश्मा",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhks107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "रामवृक्ष बेनीपुरी — बालगोबिन भगत",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhks108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "यशपाल — लखनवी अंदाज़",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhks109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "मन्नू भंडारी — एक कहानी यह भी",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhks110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "यतींद्र मिश्र — नौबतखाने में इबादत",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhks111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "भदंत आनंद कौसल्यायन — संस्कृति",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhks112.pdf"
+        }
+      ],
+      "course": "Hindi Course A"
+    },
+    {
+      "class": 10,
+      "subject": "Hindi",
+      "bookTitle": "कृतिका भाग 2 (Kritika Bhag 2)",
+      "bookCode": "jhkr1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?jhkr1=0-3",
+      "chapterCount": 3,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "माता का अँचल",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhkr101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "साना-साना हाथ जोड़ि…",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhkr102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "मैं क्यों लिखता हूँ?",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhkr103.pdf"
+        }
+      ],
+      "course": "Hindi Course A"
+    },
+    {
+      "class": 10,
+      "subject": "Hindi",
+      "bookTitle": "स्पर्श भाग 2 (Sparsh Bhag 2)",
+      "bookCode": "jhsp1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?jhsp1=0-14",
+      "chapterCount": 14,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "कबीर — साखी",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "मीरा — पद",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "मैथिलीशरण गुप्त — मनुष्यता",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "सुमित्रानंदन पंत — पर्वत प्रदेश में पावस",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "वीरेन डंगवाल — तोप",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "कैफ़ी आज़मी — कर चले हम फ़िदा",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "रवींद्रनाथ ठाकुर — आत्मत्राण",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "प्रेमचंद — बड़े भाई साहब",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "सीताराम सेकसरिया — डायरी का एक पन्ना",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "लीलाधर मंडलोई — तताँरा-वामीरो कथा",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "प्रह्लाद अग्रवाल — तीसरी कसम के शिल्पकार शैलेन्द्र",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "निदा फ़ाज़ली — अब कहाँ दूसरे के दुख से दुखी होने वाले",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "रवींद्र केलेकर — पतझर में टूटी पत्तियाँ (गिन्नी का सोना; झेन की देन)",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp113.pdf"
+        },
+        {
+          "number": 14,
+          "title": "हबीब तनवीर — कारतूस (एकांकी)",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsp114.pdf"
+        }
+      ],
+      "course": "Hindi Course B"
+    },
+    {
+      "class": 10,
+      "subject": "Hindi",
+      "bookTitle": "संचयन भाग 2 (Sanchayan Bhag 2)",
+      "bookCode": "jhsy1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?jhsy1=0-3",
+      "chapterCount": 3,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "मिथिलेश्वर — हरिहर काका",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsy101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "गुरदयाल सिंह — सपनों के-से दिन",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsy102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "राही मासूम रज़ा — टोपी शुक्ला",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/jhsy103.pdf"
+        }
+      ],
+      "course": "Hindi Course B"
+    },
+    {
+      "class": 11,
+      "subject": "Hindi",
+      "bookTitle": "आरोह भाग 1 (Aroh Bhag 1)",
+      "bookCode": "khar1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?khar1=0-16",
+      "chapterCount": 16,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "नमक का दारोगा",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "मियाँ नसीरुद्दीन",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "अपू के साथ ढाई साल",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "विदाई-संभाषण",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "गलता लोहा",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "रजनी",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "जामुन का पेड़",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "भारत माता",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "कबीर — हम तौ एक एक करि जांनां",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "मीरा — मेरे तो गिरधर गोपाल, दूसरो न कोई",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "भवानी प्रसाद मिश्र — घर की याद",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "त्रिलोचन — चंपा काले-काले अच्छर नहीं चीन्हती",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "दुष्यंत कुमार — ग़ज़ल",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar113.pdf"
+        },
+        {
+          "number": 14,
+          "title": "अक्क महादेवी / अन्य चयनित कविताएँ — हे भूख! मत मचल / हे मेरे जूही के फूल जैसे ईश्वर",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar114.pdf"
+        },
+        {
+          "number": 15,
+          "title": "पाश — सबसे ख़तरनाक",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar115.pdf"
+        },
+        {
+          "number": 16,
+          "title": "निर्मला पुतुल — आओ, मिलकर बचाएँ",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khar116.pdf"
+        }
+      ],
+      "course": "Hindi Core",
+      "notes": "Chapter list follows the NCERT Aroh Bhag 1 contents sequence; author/title pairing is retained where listed in the contents."
+    },
+    {
+      "class": 11,
+      "subject": "Hindi",
+      "bookTitle": "वितान भाग 1 (Vitan Bhag 1)",
+      "bookCode": "khvt1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?khvt1=0-4",
+      "chapterCount": 4,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "भारतीय गायिकाओं में बेजोड़: लता मंगेशकर",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khvt101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "राजस्थान की रजत बूँदें",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khvt102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "आलो-आँधारी",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khvt103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "भारतीय कलाएँ",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/khvt104.pdf"
+        }
+      ],
+      "course": "Hindi Core"
+    },
+    {
+      "class": 12,
+      "subject": "Hindi",
+      "bookTitle": "आरोह भाग 2 (Aroh Bhag 2)",
+      "bookCode": "lhar1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lhar1=0-15",
+      "chapterCount": 15,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "आत्मपरिचय; एक गीत (दिन जल्दी-जल्दी ढलता है)",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "पतंग",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "कविता के बहाने; बात सीधी थी पर",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar103.pdf"
+        },
+        {
+          "number": 4,
+          "title": "कैमरे में बंद अपाहिज",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar104.pdf"
+        },
+        {
+          "number": 5,
+          "title": "उषा",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar105.pdf"
+        },
+        {
+          "number": 6,
+          "title": "बादल राग",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar106.pdf"
+        },
+        {
+          "number": 7,
+          "title": "कवितावली; लक्ष्मण-मूर्छा और राम का विलाप",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar107.pdf"
+        },
+        {
+          "number": 8,
+          "title": "रुबाइयाँ; ग़ज़ल",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar108.pdf"
+        },
+        {
+          "number": 9,
+          "title": "छोटा मेरा खेत; बगुलों के पंख",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar109.pdf"
+        },
+        {
+          "number": 10,
+          "title": "भक्तिन",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar110.pdf"
+        },
+        {
+          "number": 11,
+          "title": "बाजार दर्शन",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar111.pdf"
+        },
+        {
+          "number": 12,
+          "title": "काले मेघा पानी दे",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar112.pdf"
+        },
+        {
+          "number": 13,
+          "title": "पहलवान की ढोलक",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar113.pdf"
+        },
+        {
+          "number": 14,
+          "title": "शिरीष के फूल",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar114.pdf"
+        },
+        {
+          "number": 15,
+          "title": "श्रम विभाजन और जाति-प्रथा; मेरी कल्पना का आदर्श समाज",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhar115.pdf"
+        }
+      ],
+      "course": "Hindi Core"
+    },
+    {
+      "class": 12,
+      "subject": "Hindi",
+      "bookTitle": "वितान भाग 2 (Vitan Bhag 2)",
+      "bookCode": "lhvt1",
+      "bookUrl": "https://ncert.nic.in/textbook.php?lhvt1=0-3",
+      "chapterCount": 3,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "सिल्वर वेडिंग",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhvt101.pdf"
+        },
+        {
+          "number": 2,
+          "title": "जूझ",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhvt102.pdf"
+        },
+        {
+          "number": 3,
+          "title": "अतीत में दबे पाँव",
+          "titleStatus": "verified_title",
+          "source": "official_ncert_contents_or_chapter_opening",
+          "pdfUrl": "https://ncert.nic.in/textbook/pdf/lhvt103.pdf"
+        }
+      ],
+      "course": "Hindi Core"
+    },
+    {
+      "class": 9,
+      "subject": "SST",
+      "bookTitle": "Understanding Society: India and Beyond Part-II (NCERT Grade 9 syllabus sequence)",
+      "bookCode": null,
+      "bookUrl": "https://ncert.nic.in/pdf/announcement/Syllabus_Secondary_Stage_Phase_I_Grade_9_Part_2.pdf",
+      "chapterCount": 8,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "World Geography: Some Glimpses",
+          "titleStatus": "verified_in_official_NCERT_syllabus",
+          "source": "NCERT Grade 9 Part 2 syllabus contents"
+        },
+        {
+          "number": 2,
+          "title": "India's Long Road to Independence",
+          "titleStatus": "verified_in_official_NCERT_syllabus",
+          "source": "NCERT Grade 9 Part 2 syllabus contents"
+        },
+        {
+          "number": 3,
+          "title": "A Journey Through Indian Architecture",
+          "titleStatus": "verified_in_official_NCERT_syllabus",
+          "source": "NCERT Grade 9 Part 2 syllabus contents"
+        },
+        {
+          "number": 4,
+          "title": "The Role of the Judiciary in Our Society",
+          "titleStatus": "verified_in_official_NCERT_syllabus",
+          "source": "NCERT Grade 9 Part 2 syllabus contents"
+        },
+        {
+          "number": 5,
+          "title": "Citizenship: Rights and Duties",
+          "titleStatus": "verified_in_official_NCERT_syllabus",
+          "source": "NCERT Grade 9 Part 2 syllabus contents"
+        },
+        {
+          "number": 6,
+          "title": "Dynamics of Population",
+          "titleStatus": "verified_in_official_NCERT_syllabus",
+          "source": "NCERT Grade 9 Part 2 syllabus contents"
+        },
+        {
+          "number": 7,
+          "title": "India's Urban Landscape",
+          "titleStatus": "verified_in_official_NCERT_syllabus",
+          "source": "NCERT Grade 9 Part 2 syllabus contents"
+        },
+        {
+          "number": 8,
+          "title": "Cultural Currents: 13th to 17th Centuries",
+          "titleStatus": "verified_in_official_NCERT_syllabus",
+          "source": "NCERT Grade 9 Part 2 syllabus contents"
+        }
+      ],
+      "notes": "The eight entries are the official NCERT Grade 9 Social Science Part 2 contents/topics. The corresponding full textbook chapter-PDF index was not accessible during this check; this record is therefore marked as syllabus-sequence verified, not as a direct chapter-PDF mapping."
+    },
+    {
+      "class": 10,
+      "subject": "IT",
+      "bookTitle": "Domestic Data Entry Operator (Textbook for Class X)",
+      "bookCode": null,
+      "bookUrl": "https://psscive.ac.in/storage/uploads/textbooks/pdf/english/domestic-data-entry-operator-english-class-10.pdf",
+      "chapterCount": 15,
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Introduction to Styles",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 2,
+          "title": "Working with Images",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 3,
+          "title": "Advanced Features of Writer",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 4,
+          "title": "Analyse Data using Scenarios and Goal Seek",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 5,
+          "title": "Using Macros in Spreadsheet",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 6,
+          "title": "Linking Spreadsheet Data",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 7,
+          "title": "Share and Review a Spreadsheet",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 8,
+          "title": "Introduction to Database Management System",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 9,
+          "title": "Starting with LibreOffice Base",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 10,
+          "title": "Working with Multiple Tables",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 11,
+          "title": "Queries in Base",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 12,
+          "title": "Forms and Reports",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 13,
+          "title": "Health, Safety and Security at Workplace",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 14,
+          "title": "Workplace Quality Measures",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        },
+        {
+          "number": 15,
+          "title": "Prevent Accidents and Emergencies",
+          "titleStatus": "verified_title",
+          "source": "official_NCERT_contents_page"
+        }
+      ],
+      "academicYearPrinted": "2023-24",
+      "notes": "The official NCERT/PSSCIVE contents page lists 15 numbered chapters across four units. This is the Class X continuation of the Domestic Data Entry Operator vocational textbook; its printed academic year is 2023-24, so it is not presented as a newly reprinted 2026-27 edition."
+    }
+  ],
+  "coverageGaps": [
+    {
+      "class": 11,
+      "subject": "Hindi Elective",
+      "status": "not_integrated",
+      "note": "Hindi Core textbooks are included. Hindi Elective remains a separate NCERT course and is not mixed into the Core sequence.",
+      "identifiedBooks": [
+        {
+          "title": "Antra Bhag 1",
+          "code": "khat1",
+          "url": "https://ncert.nic.in/textbook.php?khat1=0-17"
+        },
+        {
+          "title": "Antral Bhag 1",
+          "code": "khal1",
+          "url": "https://ncert.nic.in/textbook.php?khal1=0-4"
+        }
+      ]
+    },
+    {
+      "class": 12,
+      "subject": "Hindi Elective",
+      "status": "not_integrated",
+      "note": "Hindi Core textbooks are included. Hindi Elective remains a separate NCERT course and is not mixed into the Core sequence.",
+      "identifiedBooks": [
+        {
+          "title": "Antra Bhag 2",
+          "code": "lhat1",
+          "url": "https://ncert.nic.in/textbook.php?lhat1=0-17"
+        },
+        {
+          "title": "Antral Bhag 2",
+          "code": "lhal1",
+          "url": "https://ncert.nic.in/textbook.php?lhal1=0-3"
+        }
+      ]
+    }
+  ],
+  "unverifiedChapterTitles": [],
+  "subjectNotes": [
+    {
+      "subjects": [
+        "Hindi Grammar",
+        "English Grammar"
+      ],
+      "classes": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "status": "not_a_standalone_ncert_textbook_series",
+      "note": "Grammar is integrated into language learning, textbook exercises, and the relevant CBSE language syllabus. It should not be represented as a separate NCERT textbook with invented chapter titles. In Grade 9 Ganga, the textbook explicitly integrates grammar-related language analysis such as उपसर्ग, प्रत्यय, समास, विशेषण, क्रिया, क्रिया-विशेषण, and वाक्य-विवेचन."
+    }
+  ],
+  "additionalCurricula": []
+}

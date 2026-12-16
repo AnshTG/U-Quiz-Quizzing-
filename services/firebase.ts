@@ -3,12 +3,27 @@ import {
   getAuth, 
   GoogleAuthProvider, 
   signInWithPopup, 
+  getAdditionalUserInfo,
   signOut, 
   onAuthStateChanged,
   User 
 } from 'firebase/auth';
 import { 
-  getFirestore, 
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  getDocFromCache,
+  getDocsFromCache,
+  getDocFromServer,
+  disableNetwork,
+  enableNetwork,
+  Firestore,
+  DocumentReference,
+  DocumentSnapshot,
+  Query,
+  QuerySnapshot,
+  DocumentData,
   doc, 
   setDoc, 
   getDoc, 
@@ -57,11 +72,204 @@ import {
 // Initialize Firebase App
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
-// Initialize Auth & Firestore
+// Initialize Auth & Firestore with Persistent IndexedDB Multi-Tab Local Cache
 export const auth = getAuth(app);
-export const db = firebaseConfig.firestoreDatabaseId 
-  ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
-  : getFirestore(app);
+
+function initPersistentFirestore(): Firestore {
+  const dbId = firebaseConfig.firestoreDatabaseId;
+  const settings = {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    // Prevents 10s WebChannel stream stalls/unavailable errors behind mobile proxies and iframes
+    experimentalForceLongPolling: true,
+  };
+  try {
+    return dbId
+      ? initializeFirestore(app, settings, dbId)
+      : initializeFirestore(app, settings);
+  } catch {
+    // Fallback if instance was already initialized (e.g., module reload)
+    return dbId ? getFirestore(app, dbId) : getFirestore(app);
+  }
+}
+
+export const db: Firestore = initPersistentFirestore();
+
+// Keep Firestore network state synced with browser connectivity to avoid retry timeouts when offline
+if (typeof window !== 'undefined') {
+  if (!navigator.onLine) {
+    disableNetwork(db).catch(() => {});
+  }
+  window.addEventListener('offline', () => {
+    disableNetwork(db).catch(() => {});
+  });
+  window.addEventListener('online', () => {
+    enableNetwork(db).catch(() => {});
+  });
+}
+
+// Standardized Firestore Security & Permission Diagnostic Helper
+export enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+export interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId: string | undefined;
+    email: string | null | undefined;
+    emailVerified: boolean | undefined;
+    isAnonymous: boolean | undefined;
+    tenantId: string | null | undefined;
+    providerInfo: Array<{
+      providerId: string;
+      displayName: string | null;
+      email: string | null;
+      photoUrl: string | null;
+    }>;
+  };
+}
+
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null,
+  rethrow: boolean = false
+): FirestoreErrorInfo {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo:
+        auth.currentUser?.providerData.map((provider) => ({
+          providerId: provider.providerId,
+          displayName: provider.displayName,
+          email: provider.email,
+          photoUrl: provider.photoURL,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.warn('Firestore Operation Notice:', JSON.stringify(errInfo));
+  if (rethrow) {
+    throw new Error(JSON.stringify(errInfo));
+  }
+  return errInfo;
+}
+
+// Startup connectivity probe against Firestore backend (non-blocking)
+let connectionTested = false;
+export async function testFirestoreConnection(): Promise<void> {
+  if (connectionTested) return;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+  connectionTested = true;
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.warn('Firestore client is currently operating in offline cache mode.');
+    }
+  }
+}
+
+// Fast Cache-First + Stale-While-Revalidate (SWR) Firestore Helpers
+const swrRefreshTimestamps = new Map<string, number>();
+const SWR_THROTTLE_MS = 12000;
+
+async function fastGetDoc<T = DocumentData>(
+  docRef: DocumentReference<T>
+): Promise<DocumentSnapshot<T>> {
+  try {
+    const cachedSnap = await getDocFromCache(docRef);
+    if (cachedSnap.exists()) {
+      const key = docRef.path;
+      const last = swrRefreshTimestamps.get(key) || 0;
+      if (Date.now() - last > SWR_THROTTLE_MS) {
+        swrRefreshTimestamps.set(key, Date.now());
+        getDoc(docRef).catch(() => {});
+      }
+      return cachedSnap;
+    }
+  } catch {
+    // Cache miss or unavailable — read from server cleanly
+  }
+  return getDoc(docRef);
+}
+
+async function fastGetDocs<T = DocumentData>(
+  q: Query<T>,
+  swrKey?: string
+): Promise<QuerySnapshot<T>> {
+  try {
+    const cachedSnap = await getDocsFromCache(q);
+    if (!cachedSnap.empty) {
+      const key = swrKey || 'query_' + cachedSnap.query.type;
+      const last = swrRefreshTimestamps.get(key) || 0;
+      if (Date.now() - last > SWR_THROTTLE_MS) {
+        swrRefreshTimestamps.set(key, Date.now());
+        getDocs(q).catch(() => {});
+      }
+      return cachedSnap;
+    }
+  } catch {
+    // Cache miss — read from server cleanly
+  }
+  return getDocs(q);
+}
+
+// Lightweight localStorage SWR Cache Helpers for Instant 0ms UI Hydration
+function readLocalCache<T>(key: string, maxAgeMs: number = 24 * 3600 * 1000): T | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { ts?: number; data?: T };
+    if (!parsed || typeof parsed.ts !== 'number' || parsed.data === undefined) return null;
+    if (Date.now() - parsed.ts > maxAgeMs) return null;
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalCache<T>(key: string, data: T): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const serialized = JSON.stringify({ ts: Date.now(), data });
+    if (serialized.length < 400000) {
+      localStorage.setItem(key, serialized);
+    }
+  } catch {
+    // ignore storage quota limits
+  }
+}
+
+export const getCachedUserHistory = (userId?: string | null): QuizResultRecord[] => {
+  if (!userId) return [];
+  return readLocalCache<QuizResultRecord[]>(`uquiz_swr_hist_${userId}`) || [];
+};
+
+export const getCachedSavedQuizzes = (userId?: string | null): SavedQuizRecord[] => {
+  if (!userId) return [];
+  return readLocalCache<SavedQuizRecord[]>(`uquiz_swr_saved_${userId}`) || [];
+};
+
+export const getCachedLeaderboard = (
+  sortBy: 'score' | 'quizzes' | 'accuracy' = 'score'
+): LeaderboardResult | null => {
+  return readLocalCache<LeaderboardResult>(`uquiz_swr_lb_${sortBy}`);
+};
 
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({
@@ -127,6 +335,44 @@ export const sanitizeForFirestore = (obj: any): any => {
     }
   }
   return cleaned;
+};
+
+/**
+ * Strips heavy inline base64 blobs from QuizConfig and Question visual attachments before writing to Firestore (<1MB doc limit).
+ * Preserves verified internet image URLs and relative proxy URLs.
+ */
+export const stripHeavyImagesForFirestore = (
+  config?: QuizConfig,
+  questions?: Question[]
+): { safeConfig?: QuizConfig; safeQuestions?: Question[] } => {
+  let safeConfig: QuizConfig | undefined = undefined;
+  if (config) {
+    safeConfig = { ...config };
+    delete (safeConfig as any).sourceFileBase64;
+    delete (safeConfig as any).diagrams;
+  }
+
+  let safeQuestions: Question[] | undefined = undefined;
+  if (Array.isArray(questions)) {
+    safeQuestions = questions.map((q) => {
+      if (!q.diagram) return q;
+      const diag = { ...q.diagram };
+      if (diag.imageUrl && diag.imageUrl.startsWith('data:') && diag.imageUrl.length > 20000) {
+        if (diag.fallbackImageUrl && !diag.fallbackImageUrl.startsWith('data:')) {
+          diag.imageUrl = diag.fallbackImageUrl;
+          diag.source = 'web_image';
+        } else {
+          delete diag.imageUrl;
+          if (diag.source === 'ai_image') {
+            diag.source = 'web_image';
+          }
+        }
+      }
+      return { ...q, diagram: diag };
+    });
+  }
+
+  return { safeConfig, safeQuestions };
 };
 
 // Helper to get formatted IST date and time
@@ -211,13 +457,13 @@ export const ensureUserUniqueUsername = async (
 ): Promise<string> => {
   try {
     const userRef = doc(db, 'users', uid);
-    const userSnap = await getDoc(userRef);
+    const userSnap = await fastGetDoc(userRef);
     if (userSnap.exists()) {
       const userData = userSnap.data();
       if (userData.username && typeof userData.username === 'string' && userData.username.trim().length >= 3) {
         const normalized = userData.username.toLowerCase().trim();
         const resRef = doc(db, 'usernames', normalized);
-        const resSnap = await getDoc(resRef);
+        const resSnap = await fastGetDoc(resRef);
         if (!resSnap.exists() || resSnap.data()?.uid !== uid) {
           await setDoc(resRef, { username: normalized, uid, createdAt: new Date().toISOString() }, { merge: true });
         }
@@ -225,7 +471,7 @@ export const ensureUserUniqueUsername = async (
       }
     }
 
-    // Generate unique username candidates
+    // Generate unique username candidates and verify in parallel
     const baseSource = (displayName || email?.split('@')[0] || 'scholar');
     const cleanBase = sanitizeUsernameCandidate(baseSource);
 
@@ -236,14 +482,8 @@ export const ensureUserUniqueUsername = async (
       `scholar_${Math.floor(1000 + Math.random() * 9000)}`
     ];
 
-    let finalUsername = '';
-    for (const cand of candidates) {
-      const check = await checkUsernameAvailability(cand, uid);
-      if (check.available) {
-        finalUsername = cand;
-        break;
-      }
-    }
+    const checks = await Promise.all(candidates.map((cand) => checkUsernameAvailability(cand, uid)));
+    let finalUsername = checks.find((c) => c.available)?.username || '';
 
     if (!finalUsername) {
       finalUsername = `scholar_${Date.now().toString(36).slice(-5)}`;
@@ -287,7 +527,29 @@ export const updateUserCustomUsername = async (
   const oldUsername = user.username?.toLowerCase()?.trim();
 
   if (oldUsername === normalizedNew) {
-    return { success: true, username: normalizedNew };
+    try {
+      const batch = writeBatch(db);
+      const newRef = doc(db, 'usernames', normalizedNew);
+      batch.set(newRef, {
+        username: normalizedNew,
+        uid: user.uid,
+        createdAt: new Date().toISOString()
+      }, { merge: true });
+
+      const userRef = doc(db, 'users', user.uid);
+      batch.set(userRef, {
+        username: normalizedNew,
+        usernameLower: normalizedNew,
+        hasCustomUsername: true,
+        updatedAt: new Date().toISOString()
+      }, { merge: true });
+
+      await batch.commit();
+      return { success: true, username: normalizedNew };
+    } catch (err: any) {
+      console.error('Failed to confirm username:', err);
+      return { success: false, error: err.message || 'Failed to save username to database.' };
+    }
   }
 
   try {
@@ -331,6 +593,9 @@ export const signInWithGoogle = async (): Promise<UserProfile | null> => {
     const user = result.user;
     if (!user) return null;
 
+    const additionalInfo = getAdditionalUserInfo(result);
+    const isNewAuthUser = additionalInfo?.isNewUser === true;
+
     const todayDate = getISTDateString();
     const userRef = doc(db, 'users', user.uid);
     const existingDoc = await getDoc(userRef);
@@ -342,12 +607,20 @@ export const signInWithGoogle = async (): Promise<UserProfile | null> => {
       assignedUsername = await ensureUserUniqueUsername(user.uid, user.displayName, user.email);
     }
 
+    // Existing account check: if user already has an account in Firestore (or confirmed a custom username)
+    // do not prompt them to create a username again when signing in from another device.
+    const hasExistingAccount =
+      existingData.hasCustomUsername === true ||
+      (existingDoc.exists() && Boolean(existingData.username) && (Boolean(existingData.createdAt) || !isNewAuthUser)) ||
+      (!isNewAuthUser && existingDoc.exists() && (Boolean(existingData.createdAt) || Boolean(existingData.lastLoginAt)));
+
     const userProfile: UserProfile = {
       uid: user.uid,
       email: user.email,
       displayName: user.displayName,
       username: assignedUsername || undefined,
       usernameLower: assignedUsername ? assignedUsername.toLowerCase() : undefined,
+      hasCustomUsername: hasExistingAccount,
       photoURL: user.photoURL,
       createdAt: existingData.createdAt || new Date().toISOString(),
       lastLoginAt: new Date().toISOString(),
@@ -395,11 +668,75 @@ export const signOutUser = async (): Promise<void> => {
 };
 
 export const listenToAuthChanges = (callback: (user: UserProfile | null) => void): Unsubscribe => {
-  return onAuthStateChanged(auth, (user: User | null) => {
+  let unsubUser: Unsubscribe | null = null;
+  let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const clearFallbackTimer = () => {
+    if (fallbackTimer !== null) {
+      clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+  };
+
+  const buildProfileFromSnapshot = (user: User, data: Record<string, any>): UserProfile => ({
+    uid: user.uid,
+    email: user.email,
+    displayName: data.displayName || user.displayName,
+    username: data.username || undefined,
+    usernameLower: data.usernameLower || (data.username ? data.username.toLowerCase() : undefined),
+    hasCustomUsername: Boolean(data.hasCustomUsername || (data.username && data.createdAt)),
+    photoURL: data.photoURL || user.photoURL,
+    createdAt: data.createdAt,
+    lastLoginAt: data.lastLoginAt,
+    quizzesCompleted: extractNumericStat(data.quizzesCompleted, 0),
+    totalQuestionsAnswered: extractNumericStat(data.totalQuestionsAnswered, 0),
+    totalScore: extractNumericStat(data.totalScore, 0),
+    savedQuizzesCount: extractNumericStat(data.savedQuizzesCount, 0),
+    currentStreak: extractNumericStat(data.currentStreak, 1),
+    lastCheckInDate: data.lastCheckInDate,
+    attendanceDaysCount: extractNumericStat(data.attendanceDaysCount, 1),
+    isBanned: data.isBanned || false,
+    banReason: data.banReason || '',
+  });
+
+  const unsubAuth = onAuthStateChanged(auth, (user: User | null) => {
+    clearFallbackTimer();
+    if (unsubUser) {
+      unsubUser();
+      unsubUser = null;
+    }
+
     if (user) {
-      // Real-time listener for user profile document
       const userRef = doc(db, 'users', user.uid);
-      const unsubUser = onSnapshot(userRef, (userDoc) => {
+      let resolvedOnce = false;
+
+      // Immediately hydrate from local cache or auth token fallback if network is slow/offline
+      getDocFromCache(userRef)
+        .then((cachedDoc) => {
+          if (!resolvedOnce && cachedDoc.exists()) {
+            resolvedOnce = true;
+            clearFallbackTimer();
+            callback(buildProfileFromSnapshot(user, cachedDoc.data()));
+          }
+        })
+        .catch(() => {});
+
+      fallbackTimer = setTimeout(() => {
+        if (!resolvedOnce) {
+          resolvedOnce = true;
+          callback({
+            uid: user.uid,
+            email: user.email,
+            displayName: user.displayName,
+            photoURL: user.photoURL,
+          });
+        }
+      }, 1500);
+
+      // Real-time listener for user profile document
+      unsubUser = onSnapshot(userRef, (userDoc) => {
+        clearFallbackTimer();
+        resolvedOnce = true;
         const todayStr = getISTDateString();
         if (userDoc.exists()) {
           const data = userDoc.data();
@@ -409,25 +746,7 @@ export const listenToAuthChanges = (callback: (user: UserProfile | null) => void
             ensureUserUniqueUsername(user.uid, data.displayName || user.displayName, user.email).catch(console.warn);
           }
 
-          const profile: UserProfile = {
-            uid: user.uid,
-            email: user.email,
-            displayName: data.displayName || user.displayName,
-            username: data.username || undefined,
-            usernameLower: data.usernameLower || (data.username ? data.username.toLowerCase() : undefined),
-            photoURL: data.photoURL || user.photoURL,
-            createdAt: data.createdAt,
-            lastLoginAt: data.lastLoginAt,
-            quizzesCompleted: extractNumericStat(data.quizzesCompleted, 0),
-            totalQuestionsAnswered: extractNumericStat(data.totalQuestionsAnswered, 0),
-            totalScore: extractNumericStat(data.totalScore, 0),
-            savedQuizzesCount: extractNumericStat(data.savedQuizzesCount, 0),
-            currentStreak: extractNumericStat(data.currentStreak, 1),
-            lastCheckInDate: data.lastCheckInDate,
-            attendanceDaysCount: extractNumericStat(data.attendanceDaysCount, 1),
-            isBanned: data.isBanned || false,
-            banReason: data.banReason || '',
-          };
+          const profile = buildProfileFromSnapshot(user, data);
 
           // Automatically record daily login attendance if not yet checked in today
           if (data.lastCheckInDate !== todayStr) {
@@ -452,6 +771,8 @@ export const listenToAuthChanges = (callback: (user: UserProfile | null) => void
           callback(newProfile);
         }
       }, (error) => {
+        clearFallbackTimer();
+        resolvedOnce = true;
         console.warn('Auth snapshot error:', error);
         callback({
           uid: user.uid,
@@ -460,11 +781,19 @@ export const listenToAuthChanges = (callback: (user: UserProfile | null) => void
           photoURL: user.photoURL
         });
       });
-      return unsubUser;
     } else {
       callback(null);
     }
   });
+
+  return () => {
+    clearFallbackTimer();
+    unsubAuth();
+    if (unsubUser) {
+      unsubUser();
+      unsubUser = null;
+    }
+  };
 };
 
 // ==========================================
@@ -603,8 +932,8 @@ export const subscribeToAttendance = (
 export const fetchAllAttendanceForAdmin = async (dateFilter?: string): Promise<AttendanceRecord[]> => {
   try {
     const attendanceCol = collection(db, 'attendance');
-    const q = query(attendanceCol, limit(1000));
-    const snapshot = await getDocs(q);
+    const q = query(attendanceCol, limit(400));
+    const snapshot = await fastGetDocs(q, 'admin_attendance');
     let records: AttendanceRecord[] = [];
     snapshot.forEach(docSnap => {
       const data = docSnap.data() as AttendanceRecord;
@@ -620,33 +949,31 @@ export const fetchAllAttendanceForAdmin = async (dateFilter?: string): Promise<A
     }
     return records;
   } catch (error) {
-    console.error('Error fetching attendance for admin:', error);
+    handleFirestoreError(error, OperationType.LIST, 'attendance');
     return [];
   }
 };
 
 /**
- * Fetch personal attendance history for a single user
+ * Fetch personal attendance history for a single user (indexed where query instead of full collection scan)
  */
 export const fetchUserAttendance = async (userId: string): Promise<AttendanceRecord[]> => {
   try {
     const attendanceCol = collection(db, 'attendance');
-    const q = query(attendanceCol, limit(1000));
-    const snapshot = await getDocs(q);
+    const q = query(attendanceCol, where('userId', '==', userId), limit(60));
+    const snapshot = await fastGetDocs(q, `user_att_${userId}`);
     const records: AttendanceRecord[] = [];
     snapshot.forEach(docSnap => {
       const data = docSnap.data() as AttendanceRecord;
-      if (data.userId === userId) {
-        records.push({
-          ...data,
-          id: docSnap.id
-        });
-      }
+      records.push({
+        ...data,
+        id: docSnap.id
+      });
     });
     records.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     return records;
   } catch (error) {
-    console.error('Error fetching user attendance:', error);
+    handleFirestoreError(error, OperationType.LIST, `attendance/${userId}`);
     return [];
   }
 };
@@ -668,14 +995,12 @@ export const saveQuizResultToCloud = async (
     const userEmail = userProfile?.email || null;
     const userPhoto = userProfile?.photoURL || null;
 
-    const sanitizedConfig = result.config ? { ...result.config } : undefined;
-    if (sanitizedConfig) {
-      delete (sanitizedConfig as any).sourceFileBase64;
-    }
+    const { safeConfig, safeQuestions } = stripHeavyImagesForFirestore(result.config, result.questions);
 
     const rawResultData = {
       ...result,
-      config: sanitizedConfig,
+      config: safeConfig || result.config,
+      questions: safeQuestions || result.questions,
       userId,
       timestamp,
       timeIST,
@@ -787,20 +1112,22 @@ export const saveQuizResultToCloud = async (
 export const fetchUserQuizHistory = async (userId: string): Promise<QuizResultRecord[]> => {
   try {
     const historyCol = collection(db, 'users', userId, 'quizHistory');
-    const snapshot = await getDocs(query(historyCol, limit(100)));
+    const snapshot = await fastGetDocs(query(historyCol, limit(50)), `hist_${userId}`);
     
     const list: QuizResultRecord[] = [];
     snapshot.forEach(docSnap => {
       list.push(docSnap.data() as QuizResultRecord);
     });
-    return list.sort((a, b) => {
+    const sorted = list.sort((a, b) => {
       const tA = a.timestamp || (a.date ? new Date(a.date).getTime() : 0);
       const tB = b.timestamp || (b.date ? new Date(b.date).getTime() : 0);
       return tB - tA;
     });
+    writeLocalCache(`uquiz_swr_hist_${userId}`, sorted);
+    return sorted;
   } catch (error) {
-    console.error('Failed to fetch user quiz history:', error);
-    return [];
+    handleFirestoreError(error, OperationType.LIST, `users/${userId}/quizHistory`);
+    return getCachedUserHistory(userId);
   }
 };
 
@@ -812,8 +1139,12 @@ export const subscribeToUserQuizHistory = (
   callback: (history: QuizResultRecord[]) => void
 ): Unsubscribe => {
   try {
+    const cached = getCachedUserHistory(userId);
+    if (cached.length > 0) {
+      callback(cached);
+    }
     const historyCol = collection(db, 'users', userId, 'quizHistory');
-    return onSnapshot(query(historyCol, limit(100)), (snapshot) => {
+    return onSnapshot(query(historyCol, limit(50)), (snapshot) => {
       const list: QuizResultRecord[] = [];
       snapshot.forEach(docSnap => {
         list.push(docSnap.data() as QuizResultRecord);
@@ -823,10 +1154,11 @@ export const subscribeToUserQuizHistory = (
         const tB = b.timestamp || (b.date ? new Date(b.date).getTime() : 0);
         return tB - tA;
       });
+      writeLocalCache(`uquiz_swr_hist_${userId}`, list);
       callback(list);
     }, (error) => {
-      console.warn('Quiz history subscription notice:', error);
-      fetchUserQuizHistory(userId).then(callback).catch(() => callback([]));
+      handleFirestoreError(error, OperationType.LIST, `users/${userId}/quizHistory`);
+      fetchUserQuizHistory(userId).then(callback).catch(() => callback(cached));
     });
   } catch (error) {
     console.error('Failed to subscribe to quiz history:', error);
@@ -947,17 +1279,18 @@ export const adminUpdateUserProfile = async (
 export const fetchUserSavedQuizzes = async (userId: string): Promise<SavedQuizRecord[]> => {
   try {
     const savedCol = collection(db, 'users', userId, 'savedQuizzes');
-    const q = query(savedCol, orderBy('timestamp', 'desc'), limit(10));
-    const snapshot = await getDocs(q);
+    const q = query(savedCol, orderBy('timestamp', 'desc'), limit(20));
+    const snapshot = await fastGetDocs(q, `saved_${userId}`);
     
     const list: SavedQuizRecord[] = [];
     snapshot.forEach(docSnap => {
       list.push(docSnap.data() as SavedQuizRecord);
     });
+    writeLocalCache(`uquiz_swr_saved_${userId}`, list);
     return list;
   } catch (error) {
-    console.error('Failed to fetch user saved quizzes:', error);
-    return [];
+    handleFirestoreError(error, OperationType.LIST, `users/${userId}/savedQuizzes`);
+    return getCachedSavedQuizzes(userId);
   }
 };
 
@@ -969,17 +1302,22 @@ export const subscribeToUserSavedQuizzes = (
   callback: (quizzes: SavedQuizRecord[]) => void
 ): Unsubscribe => {
   try {
+    const cached = getCachedSavedQuizzes(userId);
+    if (cached.length > 0) {
+      callback(cached);
+    }
     const savedCol = collection(db, 'users', userId, 'savedQuizzes');
-    const q = query(savedCol, orderBy('timestamp', 'desc'), limit(10));
+    const q = query(savedCol, orderBy('timestamp', 'desc'), limit(20));
     return onSnapshot(q, (snapshot) => {
       const list: SavedQuizRecord[] = [];
       snapshot.forEach(docSnap => {
         list.push(docSnap.data() as SavedQuizRecord);
       });
+      writeLocalCache(`uquiz_swr_saved_${userId}`, list);
       callback(list);
     }, (error) => {
-      console.warn('Saved quizzes subscription error:', error);
-      callback([]);
+      handleFirestoreError(error, OperationType.LIST, `users/${userId}/savedQuizzes`);
+      fetchUserSavedQuizzes(userId).then(callback).catch(() => callback(cached));
     });
   } catch (error) {
     console.error('Failed to subscribe to saved quizzes:', error);
@@ -1002,6 +1340,7 @@ export const saveQuizToCloudBank = async (
       throw new Error(`Cloud Storage Quota Reached: You have reached the maximum limit of ${MAX_CLOUD_QUIZZES_LIMIT} saved quizzes. Please delete some quizzes to free up slots.`);
     }
 
+    const { safeConfig, safeQuestions } = stripHeavyImagesForFirestore(config, questions);
     const quizId = 'saved_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
     const newRecord: SavedQuizRecord = {
       id: quizId,
@@ -1010,13 +1349,14 @@ export const saveQuizToCloudBank = async (
       description: description?.trim() || `${config.topics.slice(0, 3).join(', ')} (${questions.length} Qs, ${config.strength})`,
       createdAt: new Date().toISOString(),
       timestamp: Date.now(),
-      config,
-      questions,
+      config: safeConfig || config,
+      questions: safeQuestions || questions,
       isPreSaved
     };
 
     const docRef = doc(db, 'users', userId, 'savedQuizzes', quizId);
-    await setDoc(docRef, newRecord);
+    await setDoc(docRef, sanitizeForFirestore(newRecord));
+    writeLocalCache(`uquiz_swr_saved_${userId}`, [newRecord, ...existing]);
 
     const userRef = doc(db, 'users', userId);
     await setDoc(userRef, {
@@ -1118,6 +1458,7 @@ export const publishSharedQuiz = async (
 
     const topicsStr = config.topics && config.topics.length > 0 ? config.topics.slice(0, 2).join(', ') : config.subject;
     const title = `${config.class} ${config.subject}: ${topicsStr} (${questions.length} Qs)`;
+    const { safeConfig, safeQuestions } = stripHeavyImagesForFirestore(config, questions);
 
     const sharedData: SharedQuiz = {
       id: quizId,
@@ -1127,12 +1468,12 @@ export const publishSharedQuiz = async (
       title,
       createdAt: new Date().toISOString(),
       timestamp: Date.now(),
-      config,
-      questions,
+      config: safeConfig || config,
+      questions: safeQuestions || questions,
       playsCount: 0
     };
 
-    await setDoc(quizRef, sharedData);
+    await setDoc(quizRef, sanitizeForFirestore(sharedData));
     return quizId;
   } catch (error) {
     console.error('Failed to publish shared quiz:', error);
@@ -1143,11 +1484,11 @@ export const publishSharedQuiz = async (
 export const fetchSharedQuiz = async (quizId: string): Promise<SharedQuiz | null> => {
   try {
     const quizRef = doc(db, 'sharedQuizzes', quizId);
-    const snapshot = await getDoc(quizRef);
+    const snapshot = await fastGetDoc(quizRef);
     if (!snapshot.exists()) return null;
     return snapshot.data() as SharedQuiz;
   } catch (error) {
-    console.error('Failed to fetch shared quiz:', error);
+    handleFirestoreError(error, OperationType.GET, `sharedQuizzes/${quizId}`);
     return null;
   }
 };
@@ -1295,14 +1636,14 @@ export const subscribeToAllUsersForAdmin = (
 export const fetchAllUsersForAdmin = async (): Promise<UserProfile[]> => {
   try {
     const usersCol = collection(db, 'users');
-    const snapshot = await getDocs(usersCol);
+    const snapshot = await fastGetDocs(query(usersCol, limit(300)), 'admin_users');
     const users: UserProfile[] = [];
     snapshot.forEach(docSnap => {
       users.push(normalizeUserProfileFromDoc(docSnap));
     });
     return users;
   } catch (error) {
-    console.error('Admin fetch users error:', error);
+    handleFirestoreError(error, OperationType.LIST, 'users');
     return [];
   }
 };
@@ -1377,11 +1718,14 @@ export const subscribeToAllQuizzesForAdmin = (
 export const fetchAllQuizzesAcrossUsersForAdmin = async (): Promise<AdminUserQuizEntry[]> => {
   const resultMap = new Map<string, AdminUserQuizEntry>();
 
-  // 1. First Tier: Top-level quizAssessments collection
-  try {
-    const assessmentsCol = collection(db, 'quizAssessments');
-    const snap = await getDocs(query(assessmentsCol, limit(1000)));
-    snap.forEach(docSnap => {
+  // 1 & 2 Parallel Tiers: Top-level quizAssessments + CollectionGroup quizHistory
+  const [tier1Result, tier2Result] = await Promise.allSettled([
+    fastGetDocs(query(collection(db, 'quizAssessments'), limit(500)), 'admin_assessments'),
+    fastGetDocs(query(collectionGroup(db, 'quizHistory'), limit(500)), 'admin_cg_history'),
+  ]);
+
+  if (tier1Result.status === 'fulfilled') {
+    tier1Result.value.forEach(docSnap => {
       const data = docSnap.data() as QuizResultRecord;
       const parentUserId = (data as any).userId || docSnap.id.split('_')[0] || 'anonymous';
       const key = `${parentUserId}_${data.id || docSnap.id}`;
@@ -1400,15 +1744,10 @@ export const fetchAllQuizzesAcrossUsersForAdmin = async (): Promise<AdminUserQui
         timeIST: data.timeIST || (data.timestamp ? getISTTimeString(new Date(data.timestamp)) : '')
       });
     });
-  } catch (err) {
-    console.warn('Tier 1 quizAssessments query notice:', err);
   }
 
-  // 2. Second Tier: CollectionGroup quizHistory (WITHOUT orderBy to prevent index errors)
-  try {
-    const cgQuery = query(collectionGroup(db, 'quizHistory'), limit(1000));
-    const cgSnap = await getDocs(cgQuery);
-    cgSnap.forEach(docSnap => {
+  if (tier2Result.status === 'fulfilled') {
+    tier2Result.value.forEach(docSnap => {
       const data = docSnap.data() as QuizResultRecord;
       const parentUserId = docSnap.ref.parent.parent?.id || (data as any).userId || 'anonymous';
       const key = `${parentUserId}_${data.id || docSnap.id}`;
@@ -1428,57 +1767,53 @@ export const fetchAllQuizzesAcrossUsersForAdmin = async (): Promise<AdminUserQui
           timeIST: data.timeIST || (data.timestamp ? getISTTimeString(new Date(data.timestamp)) : '')
         };
         resultMap.set(key, entry);
-
-        // Auto-mirror to top level for persistent indexing
-        setDoc(doc(db, 'quizAssessments', key), sanitizeForFirestore(entry), { merge: true }).catch(console.warn);
+        setDoc(doc(db, 'quizAssessments', key), sanitizeForFirestore(entry), { merge: true }).catch(() => {});
       }
     });
-  } catch (cgErr) {
-    console.warn('Tier 2 CollectionGroup quizHistory query notice:', cgErr);
   }
 
-  // 3. Third Tier: Per-user subcollection fetch using Promise.allSettled
-  try {
-    const usersCol = collection(db, 'users');
-    const usersSnap = await getDocs(query(usersCol, limit(300)));
-    const promises = usersSnap.docs.map(async (userDoc) => {
-      const userData = userDoc.data();
-      const userId = userDoc.id;
-      try {
-        const historyCol = collection(db, 'users', userId, 'quizHistory');
-        const hSnap = await getDocs(query(historyCol, limit(100)));
-        hSnap.forEach(hDoc => {
-          const d = hDoc.data() as QuizResultRecord;
-          const key = `${userId}_${d.id || hDoc.id}`;
-          if (!resultMap.has(key)) {
-            const entry: AdminUserQuizEntry = {
-              ...d,
-              id: d.id || hDoc.id,
-              userId,
-              subject: d.subject || d.config?.subject || 'Assessment',
-              class: d.class || d.config?.class || 'NCERT',
-              topics: d.topics || d.config?.topics || [],
-              strength: d.strength || d.config?.strength || 'Medium',
-              userDisplayName: userData.displayName || d.userName || undefined,
-              userEmail: userData.email || undefined,
-              userPhoto: userData.photoURL || undefined,
-              date: d.date || getISTDateString(),
-              timeIST: d.timeIST || (d.timestamp ? getISTTimeString(new Date(d.timestamp)) : '')
-            };
-            resultMap.set(key, entry);
+  // 3. Third Tier ONLY if fast indexed tiers returned empty (avoids N+1 reads on populated DB)
+  if (resultMap.size === 0) {
+    try {
+      const usersCol = collection(db, 'users');
+      const usersSnap = await fastGetDocs(query(usersCol, limit(100)), 'admin_users_fallback');
+      const promises = usersSnap.docs.map(async (userDoc) => {
+        const userData = userDoc.data();
+        const userId = userDoc.id;
+        try {
+          const historyCol = collection(db, 'users', userId, 'quizHistory');
+          const hSnap = await fastGetDocs(query(historyCol, limit(40)), `hist_fb_${userId}`);
+          hSnap.forEach(hDoc => {
+            const d = hDoc.data() as QuizResultRecord;
+            const key = `${userId}_${d.id || hDoc.id}`;
+            if (!resultMap.has(key)) {
+              const entry: AdminUserQuizEntry = {
+                ...d,
+                id: d.id || hDoc.id,
+                userId,
+                subject: d.subject || d.config?.subject || 'Assessment',
+                class: d.class || d.config?.class || 'NCERT',
+                topics: d.topics || d.config?.topics || [],
+                strength: d.strength || d.config?.strength || 'Medium',
+                userDisplayName: userData.displayName || d.userName || undefined,
+                userEmail: userData.email || undefined,
+                userPhoto: userData.photoURL || undefined,
+                date: d.date || getISTDateString(),
+                timeIST: d.timeIST || (d.timestamp ? getISTTimeString(new Date(d.timestamp)) : '')
+              };
+              resultMap.set(key, entry);
+              setDoc(doc(db, 'quizAssessments', key), sanitizeForFirestore(entry), { merge: true }).catch(() => {});
+            }
+          });
+        } catch {
+          // Ignored for individual user doc
+        }
+      });
 
-            // Auto-mirror to top level
-            setDoc(doc(db, 'quizAssessments', key), sanitizeForFirestore(entry), { merge: true }).catch(console.warn);
-          }
-        });
-      } catch (userErr) {
-        // Ignored for individual user doc
-      }
-    });
-
-    await Promise.allSettled(promises);
-  } catch (usersErr) {
-    console.warn('Tier 3 users subcollection fetch notice:', usersErr);
+      await Promise.allSettled(promises);
+    } catch (usersErr) {
+      console.warn('Tier 3 users subcollection fetch notice:', usersErr);
+    }
   }
 
   // 4. Fourth Tier: Local browser history recovery (if running in browser)
@@ -1570,14 +1905,14 @@ export const subscribeToSharedQuizzesForAdmin = (
 export const fetchAllSharedQuizzesForAdmin = async (): Promise<SharedQuiz[]> => {
   try {
     const sharedCol = collection(db, 'sharedQuizzes');
-    const snapshot = await getDocs(query(sharedCol, orderBy('timestamp', 'desc'), limit(50)));
+    const snapshot = await fastGetDocs(query(sharedCol, orderBy('timestamp', 'desc'), limit(60)), 'admin_shared');
     const quizzes: SharedQuiz[] = [];
     snapshot.forEach(docSnap => {
       quizzes.push(docSnap.data() as SharedQuiz);
     });
     return quizzes;
   } catch (error) {
-    console.error('Admin fetch shared quizzes error:', error);
+    handleFirestoreError(error, OperationType.LIST, 'sharedQuizzes');
     return [];
   }
 };
@@ -1745,12 +2080,18 @@ export const subscribeToLeaderboard = (
   callback: (result: LeaderboardResult) => void
 ): Unsubscribe => {
   try {
+    const cached = getCachedLeaderboard(sortBy);
+    if (cached) {
+      callback(cached);
+    }
     const usersCol = collection(db, 'users');
-    return onSnapshot(usersCol, (snapshot) => {
+    const lbQuery = query(usersCol, limit(200));
+    return onSnapshot(lbQuery, (snapshot) => {
       const result = processLeaderboardSnapshot(snapshot.docs, currentUserId, sortBy);
+      writeLocalCache(`uquiz_swr_lb_${sortBy}`, result);
       callback(result);
     }, (error) => {
-      console.warn('Leaderboard onSnapshot error:', error);
+      handleFirestoreError(error, OperationType.LIST, 'users');
       fetchLeaderboardTopUsers(currentUserId, sortBy).then(callback);
     });
   } catch (error) {
@@ -1766,16 +2107,20 @@ export const fetchLeaderboardTopUsers = async (
 ): Promise<LeaderboardResult> => {
   try {
     const usersCol = collection(db, 'users');
-    const snapshot = await getDocs(usersCol);
-    return processLeaderboardSnapshot(snapshot.docs, currentUserId, sortBy);
+    const snapshot = await fastGetDocs(query(usersCol, limit(200)), `lb_${sortBy}`);
+    const result = processLeaderboardSnapshot(snapshot.docs, currentUserId, sortBy);
+    writeLocalCache(`uquiz_swr_lb_${sortBy}`, result);
+    return result;
   } catch (error) {
-    console.error('Error fetching leaderboard top users:', error);
-    return {
-      topUsers: [],
-      currentUserRank: null,
-      totalParticipants: 0,
-      lastUpdated: getISTTimeString()
-    };
+    handleFirestoreError(error, OperationType.LIST, 'users');
+    return (
+      getCachedLeaderboard(sortBy) || {
+        topUsers: [],
+        currentUserRank: null,
+        totalParticipants: 0,
+        lastUpdated: getISTTimeString(),
+      }
+    );
   }
 };
 
@@ -2031,7 +2376,9 @@ export const sendP2PMessage = async (params: {
     lastMessageSenderId: currentUser.uid,
     lastMessageTimestamp: Date.now(),
     updatedAt: new Date().toISOString(),
-    [`unreadCounts.${peerUser.uid}`]: increment(1)
+    unreadCounts: {
+      [peerUser.uid]: increment(1)
+    }
   }, { merge: true });
 
   // Record chat interaction attendance
@@ -2268,8 +2615,8 @@ export const getRecentActiveScholars = async (
 ): Promise<UserProfile[]> => {
   try {
     const attCol = collection(db, 'attendance');
-    const q = query(attCol, orderBy('timestamp', 'desc'), limit(40));
-    const snap = await getDocs(q);
+    const q = query(attCol, orderBy('timestamp', 'desc'), limit(35));
+    const snap = await fastGetDocs(q, 'recent_scholars');
     const scholars: UserProfile[] = [];
     const seenUids = new Set<string>([currentUserId]);
 
@@ -2288,24 +2635,26 @@ export const getRecentActiveScholars = async (
       }
     }
 
-    // Augment with username if available
-    for (const s of scholars) {
-      try {
-        const uSnap = await getDoc(doc(db, 'users', s.uid));
-        if (uSnap.exists()) {
-          const uData = uSnap.data();
-          if (uData.username) {
-            s.username = uData.username;
+    // Parallelize username enrichment (eliminates N+1 sequential latency)
+    await Promise.all(
+      scholars.map(async (s) => {
+        try {
+          const uSnap = await fastGetDoc(doc(db, 'users', s.uid));
+          if (uSnap.exists()) {
+            const uData = uSnap.data();
+            if (uData.username) {
+              s.username = uData.username;
+            }
           }
+        } catch {
+          // continue
         }
-      } catch {
-        // continue
-      }
-    }
+      })
+    );
 
     return scholars;
   } catch (err) {
-    console.warn('getRecentActiveScholars error:', err);
+    handleFirestoreError(err, OperationType.LIST, 'attendance');
     return [];
   }
 };
@@ -2660,17 +3009,15 @@ export const submitUserFeedback = async (
 export const fetchUserFeedbacks = async (userId: string): Promise<UserFeedback[]> => {
   try {
     const colRef = collection(db, 'feedbacks');
-    const snapshot = await getDocs(query(colRef, limit(100)));
+    const snapshot = await fastGetDocs(query(colRef, where('userId', '==', userId), limit(60)), `fb_${userId}`);
     const list: UserFeedback[] = [];
     snapshot.forEach(d => {
       const data = d.data() as UserFeedback;
-      if (data.userId === userId) {
-        list.push({ ...data, id: data.id || d.id });
-      }
+      list.push({ ...data, id: data.id || d.id });
     });
     return list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
   } catch (error) {
-    console.error('Failed to fetch user feedbacks:', error);
+    handleFirestoreError(error, OperationType.LIST, `feedbacks/${userId}`);
     return [];
   }
 };
@@ -2684,18 +3031,16 @@ export const listenToUserFeedbacks = (
 ): Unsubscribe => {
   try {
     const colRef = collection(db, 'feedbacks');
-    return onSnapshot(query(colRef, limit(100)), (snapshot) => {
+    return onSnapshot(query(colRef, where('userId', '==', userId), limit(60)), (snapshot) => {
       const list: UserFeedback[] = [];
       snapshot.forEach(d => {
         const data = d.data() as UserFeedback;
-        if (data.userId === userId) {
-          list.push({ ...data, id: data.id || d.id });
-        }
+        list.push({ ...data, id: data.id || d.id });
       });
       list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
       callback(list);
     }, (err) => {
-      console.warn('listenToUserFeedbacks notice:', err);
+      handleFirestoreError(err, OperationType.LIST, `feedbacks/${userId}`);
       fetchUserFeedbacks(userId).then(callback).catch(() => callback([]));
     });
   } catch (error) {
@@ -2713,7 +3058,7 @@ export const listenToAllFeedbacksForAdmin = (
 ): Unsubscribe => {
   try {
     const colRef = collection(db, 'feedbacks');
-    return onSnapshot(query(colRef, limit(300)), (snapshot) => {
+    return onSnapshot(query(colRef, limit(200)), (snapshot) => {
       const list: UserFeedback[] = [];
       snapshot.forEach(d => {
         const data = d.data() as UserFeedback;
@@ -2722,7 +3067,7 @@ export const listenToAllFeedbacksForAdmin = (
       list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
       callback(list);
     }, (err) => {
-      console.warn('listenToAllFeedbacksForAdmin notice:', err);
+      handleFirestoreError(err, OperationType.LIST, 'feedbacks');
       fetchAllFeedbacksForAdmin().then(callback).catch(() => callback([]));
     });
   } catch (error) {
@@ -2738,7 +3083,7 @@ export const listenToAllFeedbacksForAdmin = (
 export const fetchAllFeedbacksForAdmin = async (): Promise<UserFeedback[]> => {
   try {
     const colRef = collection(db, 'feedbacks');
-    const snapshot = await getDocs(query(colRef, limit(300)));
+    const snapshot = await fastGetDocs(query(colRef, limit(200)), 'admin_feedbacks');
     const list: UserFeedback[] = [];
     snapshot.forEach(d => {
       const data = d.data() as UserFeedback;
@@ -2746,7 +3091,7 @@ export const fetchAllFeedbacksForAdmin = async (): Promise<UserFeedback[]> => {
     });
     return list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
   } catch (error) {
-    console.error('Failed to fetch all feedbacks for admin:', error);
+    handleFirestoreError(error, OperationType.LIST, 'feedbacks');
     return [];
   }
 };
@@ -2920,7 +3265,7 @@ export const listenToSecurityAlerts = listenToSecurityAlertsForAdmin;
 export const fetchAllSecurityAlertsForAdmin = async (): Promise<SecurityIncident[]> => {
   try {
     const colRef = collection(db, 'securityAlerts');
-    const snapshot = await getDocs(query(colRef, limit(200)));
+    const snapshot = await fastGetDocs(query(colRef, limit(200)), 'admin_security_alerts');
     const list: SecurityIncident[] = [];
     snapshot.forEach(d => {
       const data = d.data() as SecurityIncident;
@@ -2929,8 +3274,7 @@ export const fetchAllSecurityAlertsForAdmin = async (): Promise<SecurityIncident
     list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     return list;
   } catch (error) {
-    console.error('Failed to fetch security alerts:', error);
-    // Try localStorage backup
+    handleFirestoreError(error, OperationType.LIST, 'securityAlerts');
     try {
       const local = JSON.parse(localStorage.getItem('uquiz_local_security_alerts') || '[]');
       return local;
@@ -3028,9 +3372,144 @@ export const adminPurgeResolvedSecurityAlerts = async (): Promise<number> => {
   }
 };
 
+// ============================================================================
+// CLASS 9-12 MONTHLY AUTO-UPDATED CATALOGUE STORAGE (Sharded in /system)
+// ============================================================================
 
+export interface SeniorCatalogueCloudMeta {
+  lastSyncedAt?: string;
+  lastSyncedTimestamp: number;
+  nextSyncTimestamp: number;
+  syncLockUntil?: number;
+  syncLockHolder?: string;
+  syncSourceUrl?: string;
+  includedBookCount?: number;
+  chapterSlotCount?: number;
+  metadata?: any;
+  coverageGaps?: any[];
+  subjectNotes?: any[];
+  updatedAt?: string;
+}
 
+export const fetchSeniorCatalogueMetaFromCloud = async (): Promise<SeniorCatalogueCloudMeta | null> => {
+  const path = 'system/seniorCatalogue_meta';
+  try {
+    const ref = doc(db, 'system', 'seniorCatalogue_meta');
+    const snap = await getDoc(ref);
+    if (!snap.exists()) return null;
+    return snap.data() as SeniorCatalogueCloudMeta;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+    return null;
+  }
+};
 
+export const fetchSeniorCatalogueShardsFromCloud = async (): Promise<any[] | null> => {
+  try {
+    const classNums = [9, 10, 11, 12];
+    const snaps = await Promise.all(
+      classNums.map((cls) => getDoc(doc(db, 'system', `seniorCatalogue_c${cls}`)))
+    );
+    const books: any[] = [];
+    let hasAnyShard = false;
+    for (const snap of snaps) {
+      if (snap.exists()) {
+        hasAnyShard = true;
+        const data = snap.data();
+        if (Array.isArray(data?.books)) {
+          books.push(...data.books);
+        }
+      }
+    }
+    return hasAnyShard ? books : null;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, 'system/seniorCatalogue_shards');
+    return null;
+  }
+};
 
+export const claimSeniorCatalogueSyncLease = async (
+  holderId: string,
+  leaseDurationMs: number = 180000
+): Promise<boolean> => {
+  const path = 'system/seniorCatalogue_meta';
+  try {
+    const ref = doc(db, 'system', 'seniorCatalogue_meta');
+    const snap = await getDoc(ref);
+    const now = Date.now();
+    if (snap.exists()) {
+      const data = snap.data() as SeniorCatalogueCloudMeta;
+      if (data.syncLockUntil && data.syncLockUntil > now && data.syncLockHolder !== holderId) {
+        return false;
+      }
+    }
+    await setDoc(
+      ref,
+      sanitizeForFirestore({
+        syncLockUntil: now + leaseDurationMs,
+        syncLockHolder: holderId,
+        updatedAt: new Date(now).toISOString(),
+      }),
+      { merge: true }
+    );
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    return false;
+  }
+};
 
+export const saveSeniorCatalogueToCloud = async (catalogue: {
+  metadata: any;
+  books: any[];
+  coverageGaps?: any[];
+  subjectNotes?: any[];
+}): Promise<void> => {
+  const path = 'system/seniorCatalogue_meta';
+  try {
+    const now = Date.now();
+    const lastSyncedTimestamp = catalogue.metadata?.lastSyncedTimestamp || now;
+    const nextSyncTimestamp =
+      catalogue.metadata?.nextSyncTimestamp || now + 30 * 24 * 60 * 60 * 1000;
 
+    const batch = writeBatch(db);
+
+    for (const cls of [9, 10, 11, 12]) {
+      const classBooks = (catalogue.books || []).filter((b) => Number(b.class) === cls);
+      const shardRef = doc(db, 'system', `seniorCatalogue_c${cls}`);
+      batch.set(
+        shardRef,
+        sanitizeForFirestore({
+          classNumber: cls,
+          lastSyncedTimestamp,
+          books: classBooks,
+          updatedAt: new Date(now).toISOString(),
+        })
+      );
+    }
+
+    const metaRef = doc(db, 'system', 'seniorCatalogue_meta');
+    batch.set(
+      metaRef,
+      sanitizeForFirestore({
+        lastSyncedAt: catalogue.metadata?.lastSyncedAt || new Date(lastSyncedTimestamp).toISOString(),
+        lastSyncedTimestamp,
+        nextSyncTimestamp,
+        syncLockUntil: 0,
+        syncLockHolder: '',
+        syncSourceUrl: catalogue.metadata?.syncSourceUrl || 'https://ncert-books.vercel.app',
+        includedBookCount: catalogue.books.length,
+        chapterSlotCount: catalogue.metadata?.chapterSlotCount || 0,
+        metadata: catalogue.metadata,
+        coverageGaps: catalogue.coverageGaps || [],
+        subjectNotes: catalogue.subjectNotes || [],
+        updatedAt: new Date(now).toISOString(),
+      })
+    );
+
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+};

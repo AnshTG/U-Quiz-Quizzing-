@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { AppState, QuizConfig, Question, QuizResultRecord, SyllabusYear, UserProfile, MaintenanceConfig, FeatureKey } from './types';
+import { AppState, QuizConfig, Question, QuizResultRecord, SyllabusYear, UserProfile, MaintenanceConfig, FeatureKey, RetryIncorrectQuestion, QuestionDiscussionContext } from './types';
 import { generateQuestions } from './services/geminiService';
 import { 
   listenToAuthChanges, 
@@ -8,10 +8,14 @@ import {
   saveQuizResultToCloud,
   fetchUserSavedQuizzes,
   fetchUserQuizHistory,
+  getCachedUserHistory,
+  getCachedSavedQuizzes,
+  testFirestoreConnection,
   listenToMaintenanceMode,
   getISTDateString,
   getISTTimeString
 } from './services/firebase';
+import { ensureMonthlyCatalogueAutoSync } from './services/seniorCatalogue';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
@@ -20,6 +24,7 @@ import { LoadingView } from './components/LoadingView';
 import { QuizView } from './components/QuizView';
 import { ResultsView } from './components/ResultsView';
 import { CurriculumView } from './components/CurriculumView';
+import { Class9To12CatalogueView } from './components/Class9To12CatalogueView';
 import { HistoryView } from './components/HistoryView';
 import { LeaderboardView } from './components/LeaderboardView';
 import { ChatView } from './components/ChatView';
@@ -36,27 +41,62 @@ import { JoinQuizModal } from './components/JoinQuizModal';
 import { MaintenanceView } from './components/MaintenanceView';
 import { FeatureMaintenanceModal } from './components/FeatureMaintenanceModal';
 import { EditUsernameModal } from './components/EditUsernameModal';
+import { InfiniteGridGame } from './components/InfiniteGridGame';
+import { SettingsView } from './components/SettingsView';
 import { PRE_SAVED_BENCHMARK_QUIZZES } from './data/presavedQuizzes';
-import { AlertCircle, X, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { AlertCircle, X, AlertTriangle, ShieldCheck, ArrowLeft, BookOpen, Gamepad2 } from 'lucide-react';
 import { validateQuizSubmissionIntegrity } from './services/securityService';
 import { setClickAnimationsEnabled } from './services/clickEffects';
+import { triggerHaptic } from './services/haptics';
+import { CopyErrorButton } from './components/CopyErrorButton';
+import { OfflineIndicator } from './components/OfflineIndicator';
+import { ModalPortal } from './components/ModalPortal';
+import {
+  saveQuizToOfflineBank,
+  buildOfflineFallbackQuiz,
+  getOfflineAvailableQuestionCount,
+} from './services/offlineQuizBank';
 
 const STORAGE_KEY = 'uquiz_ncert_history_v1';
+
+const VIEW_ORDER: Record<AppState, number> = {
+  [AppState.HOME]: 0,
+  [AppState.CURRICULUM]: 1,
+  [AppState.SENIOR_SYLLABUS]: 1,
+  [AppState.SAVED_QUIZZES]: 2,
+  [AppState.LEADERBOARD]: 3,
+  [AppState.CHAT]: 4,
+  [AppState.GAME]: 5,
+  [AppState.HISTORY]: 5,
+  [AppState.SETTINGS]: 6,
+  [AppState.SETUP]: 6,
+  [AppState.SHARED_PREVIEW]: 6,
+  [AppState.LOADING]: 7,
+  [AppState.QUIZ]: 8,
+  [AppState.RESULTS]: 9,
+  [AppState.ADMIN]: 10,
+  [AppState.MAINTENANCE]: 11,
+};
 
 export default function App() {
   const [view, setView] = useState<AppState>(() => {
     if (typeof window !== 'undefined') {
       const path = window.location.pathname.toLowerCase();
+      if (path.includes('/class-9-12')) return AppState.SENIOR_SYLLABUS;
       if (path.includes('/curriculum')) return AppState.CURRICULUM;
       if (path.includes('/results') || path.includes('/result')) return AppState.RESULTS;
       if (path.includes('/leaderboard')) return AppState.LEADERBOARD;
       if (path.includes('/history')) return AppState.HISTORY;
       if (path.includes('/vault') || path.includes('/saved-quizzes')) return AppState.SAVED_QUIZZES;
       if (path.includes('/chat')) return AppState.CHAT;
+      if (path.includes('/game')) return AppState.GAME;
+      if (path.includes('/settings')) return AppState.SETTINGS;
       if (path.includes('/setup')) return AppState.SETUP;
     }
     return AppState.HOME;
   });
+  const [viewHistory, setViewHistory] = useState<AppState[]>([]);
+  const [pageAnimClass, setPageAnimClass] = useState<'anim-page-forward' | 'anim-page-backward' | 'anim-page-scale'>('anim-page-scale');
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isAuthChecking, setIsAuthChecking] = useState<boolean>(true);
@@ -101,8 +141,17 @@ export default function App() {
   const [questions, setQuestions] = useState<Question[]>([]);
   const [userAnswers, setUserAnswers] = useState<(string | null)[]>([]);
   const [timeSpentSeconds, setTimeSpentSeconds] = useState<number>(0);
+  const [activeQuestionDiscussion, setActiveQuestionDiscussion] = useState<QuestionDiscussionContext | null>(null);
+  const [satisfiedQuestionIndices, setSatisfiedQuestionIndices] = useState<number[]>([]);
+  const [lastDiscussedQuestionIndex, setLastDiscussedQuestionIndex] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const generationAbortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (error) {
+      triggerHaptic('error');
+    }
+  }, [error]);
 
   // Local storage history
   const [history, setHistory] = useState<QuizResultRecord[]>(() => {
@@ -158,16 +207,29 @@ export default function App() {
     }
   }, [maintenanceConfig?.features?.interactive_animations?.isUnderMaintenance]);
 
-  // Firebase Auth State Listener
+  // Firebase Auth State Listener + Instant Local Cache Hydration + Parallel Cloud Sync
   useEffect(() => {
+    testFirestoreConnection();
+    const authSafetyTimer = setTimeout(() => {
+      setIsAuthChecking(false);
+    }, 2000);
+
     const unsubscribe = listenToAuthChanges(async (profile) => {
+      clearTimeout(authSafetyTimer);
       setUser(profile);
       setIsAuthChecking(false);
       if (profile?.uid) {
+        const cachedSaved = getCachedSavedQuizzes(profile.uid);
+        if (cachedSaved.length > 0) setSavedQuizzesCount(cachedSaved.length);
+        const cachedHist = getCachedUserHistory(profile.uid);
+        if (cachedHist.length > 0) setHistory(cachedHist);
+
         try {
-          const list = await fetchUserSavedQuizzes(profile.uid);
+          const [list, cloudHistory] = await Promise.all([
+            fetchUserSavedQuizzes(profile.uid),
+            fetchUserQuizHistory(profile.uid),
+          ]);
           setSavedQuizzesCount(list.length);
-          const cloudHistory = await fetchUserQuizHistory(profile.uid);
           if (cloudHistory && cloudHistory.length > 0) {
             setHistory(cloudHistory);
           }
@@ -178,7 +240,18 @@ export default function App() {
         setSavedQuizzesCount(0);
       }
     });
-    return () => unsubscribe();
+    return () => {
+      clearTimeout(authSafetyTimer);
+      unsubscribe();
+    };
+  }, []);
+
+  // Automatic monthly Class 9-12 NCERT catalog freshness check (runs silently after initial paint)
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      ensureMonthlyCatalogueAutoSync().catch(() => {});
+    }, 2500);
+    return () => window.clearTimeout(timer);
   }, []);
 
   // Check URL parameters for shared quiz link on load
@@ -227,31 +300,53 @@ export default function App() {
 
       const path = window.location.pathname.toLowerCase();
       if (path.includes('/login')) {
+        setPageAnimClass('anim-page-forward');
         setShowLoginScreen(true);
+      } else if (path.includes('/class-9-12')) {
+        setPageAnimClass('anim-page-scale');
+        setShowLoginScreen(false);
+        setView(AppState.SENIOR_SYLLABUS);
       } else if (path.includes('/curriculum')) {
+        setPageAnimClass('anim-page-scale');
         setShowLoginScreen(false);
         setView(AppState.CURRICULUM);
       } else if (path.includes('/results') || path.includes('/result')) {
+        setPageAnimClass('anim-page-scale');
         setShowLoginScreen(false);
+        setActiveQuestionDiscussion(null);
         setView(AppState.RESULTS);
       } else if (path.includes('/guide')) {
         setIsDocumentationModalOpen(true);
       } else if (path.includes('/leaderboard')) {
+        setPageAnimClass('anim-page-scale');
         setShowLoginScreen(false);
         setView(AppState.LEADERBOARD);
       } else if (path.includes('/history')) {
+        setPageAnimClass('anim-page-scale');
         setShowLoginScreen(false);
         setView(AppState.HISTORY);
       } else if (path.includes('/vault')) {
+        setPageAnimClass('anim-page-scale');
         setShowLoginScreen(false);
         setView(AppState.SAVED_QUIZZES);
       } else if (path.includes('/chat')) {
+        setPageAnimClass('anim-page-scale');
         setShowLoginScreen(false);
         setView(AppState.CHAT);
+      } else if (path.includes('/game')) {
+        setPageAnimClass('anim-page-scale');
+        setShowLoginScreen(false);
+        setView(AppState.GAME);
+      } else if (path.includes('/settings')) {
+        setPageAnimClass('anim-page-scale');
+        setShowLoginScreen(false);
+        setView(AppState.SETTINGS);
       } else if (path.includes('/setup')) {
+        setPageAnimClass('anim-page-scale');
         setShowLoginScreen(false);
         setView(AppState.SETUP);
       } else {
+        setPageAnimClass('anim-page-backward');
         setShowLoginScreen(false);
         setView(AppState.HOME);
         setIsDocumentationModalOpen(false);
@@ -270,21 +365,137 @@ export default function App() {
     }
   }, [history]);
 
-  const navigateTo = (newView: AppState) => {
+  const changeView = (newView: AppState, forceDirection?: 'forward' | 'backward' | 'scale') => {
+    const fromRank = showLoginScreen ? 1 : (VIEW_ORDER[view] ?? 0);
+    const toRank = VIEW_ORDER[newView] ?? 0;
+
+    if (forceDirection) {
+      setPageAnimClass(
+        forceDirection === 'forward'
+          ? 'anim-page-forward'
+          : forceDirection === 'backward'
+            ? 'anim-page-backward'
+            : 'anim-page-scale'
+      );
+    } else if (newView === AppState.LOADING || newView === AppState.RESULTS || newView === AppState.QUIZ) {
+      setPageAnimClass('anim-page-scale');
+    } else if (toRank > fromRank) {
+      setPageAnimClass('anim-page-forward');
+    } else if (toRank < fromRank) {
+      setPageAnimClass('anim-page-backward');
+    } else {
+      setPageAnimClass('anim-page-scale');
+    }
+
     setView(newView);
+    if (newView !== view && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  };
+
+  const getPathForView = (targetView: AppState): string => {
+    switch (targetView) {
+      case AppState.CURRICULUM:
+        return '/curriculum';
+      case AppState.SENIOR_SYLLABUS:
+        return '/class-9-12';
+      case AppState.RESULTS:
+        return '/results';
+      case AppState.LEADERBOARD:
+        return '/leaderboard';
+      case AppState.HISTORY:
+        return '/history';
+      case AppState.SAVED_QUIZZES:
+        return '/vault';
+      case AppState.CHAT:
+        return '/chat';
+      case AppState.GAME:
+        return '/game';
+      case AppState.SETTINGS:
+        return '/settings';
+      case AppState.SETUP:
+        return '/setup';
+      case AppState.HOME:
+      default:
+        return '/';
+    }
+  };
+
+  const getViewShortLabel = (targetView: AppState): string => {
+    switch (targetView) {
+      case AppState.RESULTS:
+        return 'Results';
+      case AppState.CURRICULUM:
+        return 'Curriculum';
+      case AppState.SENIOR_SYLLABUS:
+        return 'Class 9–12';
+      case AppState.SAVED_QUIZZES:
+        return 'Vault';
+      case AppState.LEADERBOARD:
+        return 'Leaderboard';
+      case AppState.CHAT:
+        return 'Study Chat';
+      case AppState.GAME:
+        return 'Grid Shift';
+      case AppState.SETTINGS:
+        return 'Settings';
+      case AppState.HISTORY:
+        return 'History';
+      case AppState.SETUP:
+        return 'Quiz Builder';
+      case AppState.HOME:
+      default:
+        return user || isAdminUnlocked ? 'Dashboard' : 'Home';
+    }
+  };
+
+  const pushHistoryView = (sourceView: AppState) => {
+    const nonTrackable =
+      sourceView === AppState.LOADING ||
+      sourceView === AppState.QUIZ ||
+      sourceView === AppState.ADMIN ||
+      sourceView === AppState.MAINTENANCE ||
+      sourceView === AppState.SHARED_PREVIEW;
+    if (nonTrackable) return;
+    setViewHistory((prev) =>
+      prev[prev.length - 1] === sourceView ? prev : [...prev.slice(-19), sourceView]
+    );
+  };
+
+  const navigateTo = (newView: AppState) => {
+    if (newView !== AppState.CHAT) {
+      setActiveQuestionDiscussion(null);
+    }
+    if (newView === AppState.HOME) {
+      setViewHistory([]);
+    } else if (newView !== view && !showLoginScreen) {
+      pushHistoryView(view);
+    }
+    changeView(newView);
     setShowLoginScreen(false);
     setError(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try {
-      let targetPath = '/';
-      if (newView === AppState.CURRICULUM) targetPath = '/curriculum';
-      else if (newView === AppState.RESULTS) targetPath = '/results';
-      else if (newView === AppState.LEADERBOARD) targetPath = '/leaderboard';
-      else if (newView === AppState.HISTORY) targetPath = '/history';
-      else if (newView === AppState.SAVED_QUIZZES) targetPath = '/vault';
-      else if (newView === AppState.CHAT) targetPath = '/chat';
-      else if (newView === AppState.SETUP) targetPath = '/setup';
-      else if (newView === AppState.HOME) targetPath = '/';
+      const targetPath = getPathForView(newView);
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState(null, '', targetPath);
+      }
+    } catch {}
+  };
+
+  const handleGoBack = () => {
+    const target = viewHistory.length > 0 ? viewHistory[viewHistory.length - 1] : AppState.HOME;
+    setViewHistory((prev) => (prev.length > 0 ? prev.slice(0, -1) : []));
+    if (target !== AppState.CHAT) {
+      setActiveQuestionDiscussion(null);
+    }
+    setShowLoginScreen(false);
+    setSharedQuizId(null);
+    setError(null);
+    changeView(target, 'backward');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      const targetPath = getPathForView(target);
       if (window.location.pathname !== targetPath) {
         window.history.pushState(null, '', targetPath);
       }
@@ -292,8 +503,10 @@ export default function App() {
   };
 
   const goToLogin = () => {
+    setPageAnimClass('anim-page-forward');
     setShowLoginScreen(true);
     setError(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     try {
       if (window.location.pathname !== '/login') {
         window.history.pushState(null, '', '/login');
@@ -302,11 +515,15 @@ export default function App() {
   };
 
   const backToHome = () => {
+    setViewHistory([]);
     setShowLoginScreen(false);
     setSharedQuizId(null);
-    navigateTo(AppState.HOME);
+    setActiveQuestionDiscussion(null);
+    changeView(AppState.HOME, 'backward');
+    setError(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     try {
-      if (window.location.search.includes('quizId') || window.location.search.includes('quiz') || window.location.hash.includes('quiz')) {
+      if (window.location.pathname !== '/') {
         window.history.pushState(null, '', '/');
       }
     } catch {}
@@ -374,7 +591,7 @@ export default function App() {
   const handleJoinChallenge = (quizId: string) => {
     setIsJoinModalOpen(false);
     setSharedQuizId(quizId);
-    setView(AppState.SHARED_PREVIEW);
+    changeView(AppState.SHARED_PREVIEW, 'forward');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -384,7 +601,11 @@ export default function App() {
       generationAbortRef.current.abort();
       generationAbortRef.current = null;
     }
-    navigateTo(AppState.SETUP);
+    if (viewHistory.length > 0) {
+      handleGoBack();
+    } else {
+      changeView(AppState.SETUP, 'backward');
+    }
   };
 
   // Redirect to Custom Quiz Creation Page (Notes / PDF / OCR)
@@ -406,15 +627,43 @@ export default function App() {
     navigateTo(AppState.SETUP);
   };
 
-  // Start generating customized quiz questions
+  // Start generating customized quiz questions (with automatic offline cached quiz fallback)
   const handleStartQuiz = async (config: QuizConfig) => {
     if (!isAdminUnlocked && maintenanceConfig.features?.quiz_generation?.isUnderMaintenance) {
       setBlockedFeatureKey('quiz_generation');
       return;
     }
+
+    const launchOfflineFallback = (reasonMessage?: string): boolean => {
+      const cachedSaved = user?.uid ? getCachedSavedQuizzes(user.uid) : [];
+      const fallback = buildOfflineFallbackQuiz(config, history, cachedSaved);
+      if (!fallback || fallback.questions.length === 0) {
+        return false;
+      }
+      setCurrentConfig(fallback.effectiveConfig);
+      setQuestions(fallback.questions);
+      setUserAnswers(new Array(fallback.questions.length).fill(null));
+      setTimeSpentSeconds(0);
+      setError(reasonMessage || null);
+      changeView(AppState.QUIZ, 'scale');
+      return true;
+    };
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      if (launchOfflineFallback()) {
+        return;
+      }
+      setError('You are currently offline and no cached quiz matched your selection. Open Cloud Vault or Curriculum to practice offline.');
+      changeView(AppState.SAVED_QUIZZES, 'scale');
+      return;
+    }
+
     setCurrentConfig(config);
     setError(null);
-    navigateTo(AppState.LOADING);
+    if (view !== AppState.RESULTS) {
+      pushHistoryView(view);
+    }
+    changeView(AppState.LOADING, 'scale');
 
     if (generationAbortRef.current) {
       generationAbortRef.current.abort();
@@ -428,42 +677,68 @@ export default function App() {
         throw new Error('No questions generated. Please try selecting different topics or check your network.');
       }
       generationAbortRef.current = null;
+      saveQuizToOfflineBank(config, generated);
       setQuestions(generated);
       setUserAnswers(new Array(generated.length).fill(null));
       setTimeSpentSeconds(0);
-      setView(AppState.QUIZ);
+      setActiveQuestionDiscussion(null);
+      setSatisfiedQuestionIndices([]);
+      setLastDiscussedQuestionIndex(null);
+      changeView(AppState.QUIZ, 'scale');
     } catch (err: any) {
-      generationAbortRef.current = null;
-      if (err.name === 'AbortError' || err.message?.includes('cancelled')) {
+      if (generationAbortRef.current === abortController) {
+        generationAbortRef.current = null;
+      }
+      if (abortController.signal.aborted || err.name === 'AbortError' || err.message?.includes('cancelled')) {
         console.log('Quiz generation cancelled by scholar');
-        setView(AppState.SETUP);
         return;
       }
+
+      const isNetworkIssue =
+        (typeof navigator !== 'undefined' && !navigator.onLine) ||
+        /failed to fetch|networkerror|network request failed|load failed|offline/i.test(String(err?.message || ''));
+
+      if (isNetworkIssue && launchOfflineFallback()) {
+        return;
+      }
+
       console.error('Quiz Generation Error:', err);
       setError(err.message?.includes('API key') 
         ? 'Unable to generate questions at this moment. Please try again in a few moments or select a different topic.'
         : err.message || 'Unable to generate assessment. Please check your internet connection and try again.');
-      setView(AppState.SETUP);
+      setViewHistory((prev) => (prev[prev.length - 1] === AppState.SETUP ? prev.slice(0, -1) : prev));
+      changeView(AppState.SETUP, 'backward');
     }
   };
 
   // Play pre-saved or cloud-saved quiz directly
   const handlePlaySavedQuiz = (config: QuizConfig, savedQuestions: Question[]) => {
+    if (view === AppState.SAVED_QUIZZES) {
+      pushHistoryView(view);
+    }
+    saveQuizToOfflineBank(config, savedQuestions);
     setCurrentConfig(config);
     setQuestions(savedQuestions);
     setUserAnswers(new Array(savedQuestions.length).fill(null));
     setTimeSpentSeconds(0);
-    setView(AppState.QUIZ);
+    setActiveQuestionDiscussion(null);
+    setSatisfiedQuestionIndices([]);
+    setLastDiscussedQuestionIndex(null);
+    changeView(AppState.QUIZ, 'forward');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Play a Shared Quiz Challenge
   const handlePlaySharedQuiz = (config: QuizConfig, sharedQuestions: Question[]) => {
+    saveQuizToOfflineBank(config, sharedQuestions);
     setCurrentConfig(config);
     setQuestions(sharedQuestions);
     setUserAnswers(new Array(sharedQuestions.length).fill(null));
     setTimeSpentSeconds(0);
-    setView(AppState.QUIZ);
+    setActiveQuestionDiscussion(null);
+    setSatisfiedQuestionIndices([]);
+    setLastDiscussedQuestionIndex(null);
+    changeView(AppState.QUIZ, 'forward');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -471,6 +746,9 @@ export default function App() {
   const handleSubmitQuiz = (answers: (string | null)[], elapsedSeconds: number) => {
     setUserAnswers(answers);
     setTimeSpentSeconds(elapsedSeconds);
+    setActiveQuestionDiscussion(null);
+    setSatisfiedQuestionIndices([]);
+    setLastDiscussedQuestionIndex(null);
 
     let rawScore = 0;
     questions.forEach((q, idx) => {
@@ -510,7 +788,8 @@ export default function App() {
       userName: user?.displayName || undefined
     };
 
-    // Save to local storage state
+    // Save to local storage state & offline quiz bank
+    saveQuizToOfflineBank(currentConfig, questions);
     setHistory(prev => [newRecord, ...prev.slice(0, 49)]); // Keep last 50
 
     // Save to Cloud Firestore (for both logged-in scholars and guest sessions)
@@ -524,7 +803,7 @@ export default function App() {
       console.warn('Failed to sync quiz result to Firestore:', err);
     });
 
-    setView(AppState.RESULTS);
+    changeView(AppState.RESULTS, 'scale');
     try {
       if (window.location.pathname !== '/results') {
         window.history.pushState(null, '', '/results');
@@ -535,7 +814,8 @@ export default function App() {
 
   // Retake with same config (generates fresh questions)
   const handleRetakeSame = () => {
-    handleStartQuiz(currentConfig);
+    const { retryIncorrectQuestions: _ignored, ...baseConfig } = currentConfig;
+    handleStartQuiz(baseConfig);
   };
 
   // Retake only missed questions
@@ -543,18 +823,79 @@ export default function App() {
     setQuestions(missedQuestions);
     setUserAnswers(new Array(missedQuestions.length).fill(null));
     setTimeSpentSeconds(0);
-    setView(AppState.QUIZ);
+    changeView(AppState.QUIZ, 'forward');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Generate a new targeted quiz containing only questions previously answered incorrectly
+  const handleRetryIncorrect = (incorrectQuestions: RetryIncorrectQuestion[]) => {
+    if (!incorrectQuestions || incorrectQuestions.length === 0) return;
+    const { retryIncorrectQuestions: _ignored, ...baseConfig } = activeOrFallbackConfig;
+    const retryConfig: QuizConfig = {
+      ...baseConfig,
+      quantity: incorrectQuestions.length,
+      retryIncorrectQuestions: incorrectQuestions,
+    };
+    handleStartQuiz(retryConfig);
   };
 
   // Review a past quiz record from history
   const handleReviewRecord = (record: QuizResultRecord) => {
+    pushHistoryView(view);
     setCurrentConfig(record.config);
     setQuestions(record.questions);
     setUserAnswers(record.userAnswers);
     setTimeSpentSeconds(record.timeSpentSeconds);
-    setView(AppState.RESULTS);
+    setActiveQuestionDiscussion(null);
+    setSatisfiedQuestionIndices([]);
+    setLastDiscussedQuestionIndex(null);
+    changeView(AppState.RESULTS, 'forward');
+    try {
+      if (window.location.pathname !== '/results') {
+        window.history.pushState(null, '', '/results');
+      }
+    } catch {}
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Discuss a specific question from Results rationale section inside Study Chat
+  const handleDiscussQuestion = (context: QuestionDiscussionContext) => {
+    if (!isAdminUnlocked && maintenanceConfig.features?.ai_chat?.isUnderMaintenance) {
+      setBlockedFeatureKey('ai_chat');
+      return;
+    }
+    pushHistoryView(AppState.RESULTS);
+    setActiveQuestionDiscussion(context);
+    setLastDiscussedQuestionIndex(context.questionIndex);
+    changeView(AppState.CHAT, 'forward');
+    setError(null);
+    try {
+      if (window.location.pathname !== '/chat') {
+        window.history.pushState(null, '', '/chat');
+      }
+    } catch {}
+  };
+
+  const handleMarkQuestionSatisfied = (questionIndex: number) => {
+    setSatisfiedQuestionIndices((prev) =>
+      prev.includes(questionIndex)
+        ? prev.filter((idx) => idx !== questionIndex)
+        : [...prev, questionIndex]
+    );
+  };
+
+  const handleBackFromDiscussionToResults = () => {
+    const targetIdx = activeQuestionDiscussion?.questionIndex ?? lastDiscussedQuestionIndex;
+    setActiveQuestionDiscussion(null);
+    setLastDiscussedQuestionIndex(targetIdx ?? null);
+    setViewHistory((prev) => (prev[prev.length - 1] === AppState.RESULTS ? prev.slice(0, -1) : prev));
+    changeView(AppState.RESULTS, 'backward');
+    setError(null);
+    try {
+      if (window.location.pathname !== '/results') {
+        window.history.pushState(null, '', '/results');
+      }
+    } catch {}
   };
 
   // Retake a past quiz record from history
@@ -592,7 +933,7 @@ export default function App() {
   const handleAdminAuthSuccess = () => {
     setIsAdminUnlocked(true);
     setIsAdminAuthModalOpen(false);
-    setView(AppState.ADMIN);
+    changeView(AppState.ADMIN, 'forward');
   };
 
   // If user is accessing Admin Panel
@@ -625,35 +966,36 @@ export default function App() {
   // Prevents any premature flash of Home or Login screens before maintenance/auth status is confirmed
   if (isMaintenanceChecking) {
     return (
-      <div className="min-h-screen bg-[#070a0f] text-slate-100 flex flex-col items-center justify-center space-y-4 px-4 font-sans selection:bg-emerald-500/20 selection:text-emerald-400">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-lime-400 p-0.5 shadow-2xl shadow-emerald-500/20 animate-pulse">
-          <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-            <span className="font-extrabold text-2xl text-emerald-400 font-display">U</span>
-          </div>
-        </div>
+      <div className="min-h-screen bg-white dark:bg-[#07090E] text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center space-y-4 px-4 font-sans selection:bg-emerald-500/20 selection:text-emerald-600 dark:selection:text-emerald-400">
+        <img
+          src="/uquiz-logo.jpg"
+          alt="U Quiz Official Logo"
+          referrerPolicy="no-referrer"
+          className="w-16 h-16 rounded-2xl object-cover border border-emerald-500/40 shadow-lg"
+        />
         <div className="text-center space-y-1">
-          <h3 className="text-base font-bold text-white tracking-wide">U-Quiz NCERT</h3>
-          <p className="text-xs text-slate-400 font-mono">Initializing academic assessment environment...</p>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-wide">U-Quiz NCERT</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Initializing assessment workspace...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={view === AppState.CHAT ? "h-screen h-[100dvh] bg-[#0b141a] text-slate-100 flex flex-col overflow-hidden selection:bg-emerald-500/20 selection:text-emerald-400" : "min-h-screen bg-[#090d14] text-slate-100 flex flex-col justify-between selection:bg-emerald-500/20 selection:text-emerald-400"}>
+    <div className={view === AppState.CHAT ? "h-screen h-[100dvh] bg-white dark:bg-[#07090E] text-slate-900 dark:text-slate-100 flex flex-col overflow-hidden selection:bg-emerald-500/20 selection:text-emerald-600 dark:selection:text-emerald-400" : "min-h-screen bg-white dark:bg-[#07090E] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-emerald-500/20 selection:text-emerald-600 dark:selection:text-emerald-400"}>
       
       {/* Top Banner when Maintenance Mode is active and Admin is in bypass mode */}
       {maintenanceConfig.isActive && isAdminUnlocked && (
-        <div className="bg-gradient-to-r from-rose-600 via-amber-600 to-rose-600 px-3 sm:px-4 py-2 text-white text-xs font-bold flex flex-wrap items-center justify-between gap-2 shadow-lg sticky top-0 z-50 w-full overflow-hidden">
+        <div className="bg-amber-600 px-3 sm:px-4 py-2 text-slate-950 text-xs font-bold flex flex-wrap items-center justify-between gap-2 sticky top-0 z-50 w-full overflow-hidden border-b border-amber-500">
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <AlertTriangle className="w-4 h-4 text-white animate-pulse shrink-0" />
-            <span className="break-words leading-tight">MAINTENANCE ACTIVE &bull; Public access blocked (Admin Bypass Mode)</span>
+            <AlertTriangle className="w-4 h-4 text-slate-950 shrink-0" />
+            <span className="break-words leading-tight">MAINTENANCE ACTIVE &middot; Public access paused (Admin Bypass Mode)</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             {view !== AppState.ADMIN && (
               <button
-                onClick={() => setView(AppState.ADMIN)}
-                className="px-2.5 py-1 rounded-md bg-black/40 hover:bg-black/60 text-white text-[11px] font-mono transition-colors cursor-pointer border border-white/20 flex items-center gap-1"
+                onClick={() => changeView(AppState.ADMIN, 'forward')}
+                className="px-2.5 py-1 rounded-md bg-slate-950 hover:bg-slate-900 text-white text-[11px] font-mono transition-colors cursor-pointer border border-slate-800 flex items-center gap-1"
               >
                 <ShieldCheck className="w-3 h-3 text-amber-300" />
                 <span>Admin Dashboard</span>
@@ -662,9 +1004,9 @@ export default function App() {
             <button
               onClick={() => {
                 setIsAdminUnlocked(false);
-                setView(AppState.HOME);
+                changeView(AppState.HOME, 'backward');
               }}
-              className="px-2.5 py-1 rounded-md bg-rose-950/60 hover:bg-rose-900 text-rose-200 text-[11px] font-mono transition-colors cursor-pointer border border-rose-400/30"
+              className="px-2.5 py-1 rounded-md bg-rose-700 hover:bg-rose-600 text-white text-[11px] font-mono transition-colors cursor-pointer border border-rose-500/40"
             >
               Lock & Exit Bypass
             </button>
@@ -680,53 +1022,99 @@ export default function App() {
         />
       ) : (
         <>
-          {/* Top Navigation Bar - Universally available across all views */}
-          <Navbar
-            currentView={view}
-            onNavigate={(targetView) => {
-              navigateTo(targetView);
-            }}
-            isOnline={isOnline}
-            historyCount={history.length}
-            savedQuizzesCount={savedQuizzesCount}
-            user={user}
-            onSignIn={handleSignIn}
-            onSignOut={handleSignOut}
-            onOpenJoinModal={() => setIsJoinModalOpen(true)}
-            onOpenAdminAuth={() => setIsAdminAuthModalOpen(true)}
-            onOpenAttendance={() => setIsAttendanceModalOpen(true)}
-            onOpenFeedback={() => setIsFeedbackModalOpen(true)}
-            onOpenDocs={openDocs}
-            onOpenEditUsername={() => setIsEditUsernameModalOpen(true)}
-            isAdminUnlocked={isAdminUnlocked}
-            isLoginScreen={!user && !isAdminUnlocked && showLoginScreen}
-            onGoToLogin={goToLogin}
-            maintenanceConfig={maintenanceConfig}
-            onFeatureBlocked={(featureKey) => setBlockedFeatureKey(featureKey)}
-          />
+          {/* Top Navigation Bar - Hidden on Chat, Quiz Loading, and Account Loading screens */}
+          {view !== AppState.CHAT && view !== AppState.LOADING && !isAuthChecking && (
+            <>
+              <Navbar
+                currentView={view}
+                onNavigate={(targetView) => {
+                  navigateTo(targetView);
+                }}
+                onBack={handleGoBack}
+                backLabel={viewHistory.length > 0 ? getViewShortLabel(viewHistory[viewHistory.length - 1]) : undefined}
+                isOnline={isOnline}
+                historyCount={history.length}
+                savedQuizzesCount={savedQuizzesCount}
+                user={user}
+                onSignIn={handleSignIn}
+                onSignOut={handleSignOut}
+                onOpenJoinModal={() => setIsJoinModalOpen(true)}
+                onOpenAdminAuth={() => setIsAdminAuthModalOpen(true)}
+                onOpenAttendance={() => setIsAttendanceModalOpen(true)}
+                onOpenFeedback={() => setIsFeedbackModalOpen(true)}
+                onOpenDocs={openDocs}
+                onOpenEditUsername={() => setIsEditUsernameModalOpen(true)}
+                isAdminUnlocked={isAdminUnlocked}
+                isLoginScreen={!user && !isAdminUnlocked && showLoginScreen}
+                onGoToLogin={goToLogin}
+                maintenanceConfig={maintenanceConfig}
+                onFeatureBlocked={(featureKey) => setBlockedFeatureKey(featureKey)}
+              />
+
+              <OfflineIndicator
+                isOnline={isOnline}
+                cachedQuestionCount={getOfflineAvailableQuestionCount(history)}
+                onStartOfflinePractice={() => {
+                  if (user || isAdminUnlocked) {
+                    navigateTo(AppState.SAVED_QUIZZES);
+                  } else {
+                    navigateTo(AppState.CURRICULUM);
+                  }
+                }}
+              />
+            </>
+          )}
 
           {/* Dismissable Global Error Toast */}
           {error && (
-            <div className="max-w-4xl mx-auto px-3 sm:px-6 pt-3 w-full">
-              <div className="p-3.5 sm:p-4 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 flex items-start sm:items-center justify-between gap-3 shadow-lg w-full overflow-hidden">
+            <div className="max-w-4xl mx-auto px-3 sm:px-6 pt-3 w-full anim-slide-down">
+              <div className="p-3.5 sm:p-4 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 flex items-start sm:items-center justify-between gap-3 w-full overflow-hidden">
                 <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
-                  <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5 sm:mt-0" />
+                  <AlertCircle className="w-5 h-5 text-rose-500 dark:text-rose-400 shrink-0 mt-0.5 sm:mt-0" />
                   <span className="text-xs sm:text-sm font-medium break-words leading-snug">{error}</span>
                 </div>
-                <button
-                  onClick={() => setError(null)}
-                  className="p-1 rounded-lg hover:bg-rose-500/20 text-rose-400 transition-colors cursor-pointer shrink-0"
-                  aria-label="Dismiss error"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <CopyErrorButton compact errorText={error} />
+                  <button
+                    onClick={() => setError(null)}
+                    className="p-1 rounded-lg hover:bg-rose-500/20 text-rose-500 dark:text-rose-400 transition-colors cursor-pointer"
+                    aria-label="Dismiss error"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             </div>
           )}
 
-          {/* Main View Router */}
-          <main className={view === AppState.CHAT ? "flex-1 min-h-0 flex flex-col overflow-hidden" : "flex-1 pb-28 md:pb-12"}>
-            
+          {/* Main View Router with Smooth Directional Page Transitions */}
+          <main
+            className={
+              view === AppState.CHAT
+                ? 'flex-1 min-h-0 flex flex-col overflow-hidden'
+                : isAuthChecking
+                  ? 'flex-1'
+                  : view === AppState.LOADING || view === AppState.QUIZ || view === AppState.SHARED_PREVIEW
+                    ? 'flex-1 pb-8'
+                    : 'flex-1 pb-28'
+            }
+          >
+            <div
+              key={
+                isViewingAdmin
+                  ? 'admin'
+                  : isAuthChecking
+                    ? 'auth-checking'
+                    : !user && !isAdminUnlocked
+                      ? showLoginScreen
+                        ? 'login'
+                        : view === AppState.SHARED_PREVIEW && sharedQuizId
+                          ? `shared-guest-${sharedQuizId}`
+                          : `guest-${view}`
+                      : `auth-${view}${view === AppState.SHARED_PREVIEW ? `-${sharedQuizId || ''}` : ''}`
+              }
+              className={`${pageAnimClass} ${view === AppState.CHAT ? 'flex-1 min-h-0 flex flex-col overflow-hidden' : 'w-full'}`}
+            >
             {/* Admin View is accessible ONLY when unlocked via fresh PIN */}
             {isViewingAdmin ? (
               <AdminView 
@@ -740,15 +1128,16 @@ export default function App() {
                 onOpenDocs={openDocs}
               />
             ) : isAuthChecking ? (
-              <div className="min-h-[70vh] flex flex-col items-center justify-center space-y-4 px-4">
-                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-lime-400 p-0.5 shadow-xl shadow-emerald-500/20 animate-pulse">
-                  <div className="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
-                    <span className="font-extrabold text-xl text-emerald-400 font-display">U</span>
-                  </div>
-                </div>
+              <div className="min-h-screen flex flex-col items-center justify-center space-y-4 px-4">
+                <img
+                  src="/uquiz-logo.jpg"
+                  alt="U Quiz Official Logo"
+                  referrerPolicy="no-referrer"
+                  className="w-14 h-14 rounded-2xl object-cover border border-emerald-500/40 shadow-lg"
+                />
                 <div className="text-center space-y-1">
-                  <h3 className="text-sm font-bold text-white tracking-wide">Authenticating Scholar Account</h3>
-                  <p className="text-xs text-slate-400 font-mono">Securing NCERT assessment environment...</p>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-wide">Authenticating Account</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Securing NCERT assessment workspace...</p>
                 </div>
               </div>
             ) : !user && !isAdminUnlocked ? (
@@ -777,7 +1166,20 @@ export default function App() {
                     goToLogin();
                   }}
                   onOpenCustomSetup={() => goToLogin()}
-                  onBackHome={backToHome}
+                  onOpenSeniorSyllabus={() => navigateTo(AppState.SENIOR_SYLLABUS)}
+                  onBackHome={handleGoBack}
+                  backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
+                />
+              ) : view === AppState.SENIOR_SYLLABUS ? (
+                /* Dedicated Class 9 to 12 Verified Syllabus Section */
+                <Class9To12CatalogueView
+                  onStartChapterQuiz={(config) => {
+                    setCurrentConfig(config);
+                    goToLogin();
+                  }}
+                  onOpenGeneralCurriculum={() => navigateTo(AppState.CURRICULUM)}
+                  onBackHome={handleGoBack}
+                  backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
                 />
               ) : view === AppState.LEADERBOARD ? (
                 /* Crawlable Academic Leaderboard & Hall of Fame */
@@ -786,6 +1188,83 @@ export default function App() {
                   onNavigate={navigateTo}
                   onStartQuiz={goToLogin}
                   onSignIn={goToLogin}
+                  onBackHome={handleGoBack}
+                  backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
+                />
+              ) : view === AppState.CHAT ? (
+                <ChatView
+                  user={user}
+                  isAdmin={isAdminUnlocked || Boolean(user?.isAdmin)}
+                  onSignIn={handleSignIn}
+                  initialTab={activeQuestionDiscussion ? 'gemini' : undefined}
+                  onBackHome={handleGoBack}
+                  backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
+                  onOpenEditUsername={() => setIsEditUsernameModalOpen(true)}
+                  onStartQuiz={handleStartQuiz}
+                  onFeatureBlocked={(key) => setBlockedFeatureKey(key)}
+                  maintenanceConfig={maintenanceConfig}
+                  isAdminUnlocked={isAdminUnlocked}
+                  questionDiscussion={activeQuestionDiscussion}
+                  isQuestionSatisfied={
+                    activeQuestionDiscussion
+                      ? satisfiedQuestionIndices.includes(activeQuestionDiscussion.questionIndex)
+                      : false
+                  }
+                  onMarkQuestionSatisfied={handleMarkQuestionSatisfied}
+                  onBackToResults={handleBackFromDiscussionToResults}
+                  onNavigateView={navigateTo}
+                />
+              ) : view === AppState.GAME ? (
+                <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <button
+                        type="button"
+                        onClick={handleGoBack}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#0D1117] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                      >
+                        <ArrowLeft className="w-3.5 h-3.5 text-emerald-500" />
+                        <span>Back</span>
+                      </button>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <Gamepad2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                          <h1 className="text-lg sm:text-xl font-extrabold font-display text-slate-900 dark:text-white truncate">
+                            Grid Shift Arcade
+                          </h1>
+                        </div>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                          Permanent endless tactical grid game — play anytime
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={openDocs}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#0D1117] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                    >
+                      <BookOpen className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>Manual</span>
+                    </button>
+                  </div>
+                  <InfiniteGridGame />
+                </div>
+              ) : view === AppState.SETTINGS ? (
+                <SettingsView
+                  user={user}
+                  isAdminUnlocked={isAdminUnlocked}
+                  savedQuizzesCount={savedQuizzesCount}
+                  historyCount={history.length}
+                  onNavigate={navigateTo}
+                  onBack={handleGoBack}
+                  backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
+                  onSignIn={handleSignIn}
+                  onSignOut={handleSignOut}
+                  onOpenDocs={openDocs}
+                  onOpenFeedback={() => setIsFeedbackModalOpen(true)}
+                  onOpenAdminAuth={() => setIsAdminAuthModalOpen(true)}
+                  onOpenAttendance={() => setIsAttendanceModalOpen(true)}
+                  onOpenEditUsername={() => setIsEditUsernameModalOpen(true)}
                 />
               ) : view === AppState.RESULTS ? (
                 /* Dedicated Crawlable NCERT Results & Rationale Solution View */
@@ -799,17 +1278,24 @@ export default function App() {
                   maintenanceConfig={maintenanceConfig}
                   onRetakeSame={() => goToLogin()}
                   onRetakeMissed={() => goToLogin()}
+                  onRetryIncorrect={() => goToLogin()}
                   onNewQuiz={() => goToLogin()}
                   onNavigateCurriculum={() => navigateTo(AppState.CURRICULUM)}
                   onNavigateLeaderboard={() => navigateTo(AppState.LEADERBOARD)}
                   onSignIn={goToLogin}
-                  onBackHome={backToHome}
+                  onBackHome={handleGoBack}
+                  backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
+                  onDiscussQuestion={handleDiscussQuestion}
+                  satisfiedQuestionIndices={satisfiedQuestionIndices}
+                  scrollToQuestionIndex={lastDiscussedQuestionIndex}
                 />
               ) : (
                 /* Home Screen with Rich App Description, Curriculum Highlights & Take to Login CTA */
                 <LandingHomeView
                   onTakeToLogin={goToLogin}
                   onOpenDocs={openDocs}
+                  onOpenSeniorSyllabus={() => navigateTo(AppState.SENIOR_SYLLABUS)}
+                  onOpenGame={() => navigateTo(AppState.GAME)}
                   onOpenAdminAuth={() => setIsAdminAuthModalOpen(true)}
                 />
               )
@@ -828,7 +1314,8 @@ export default function App() {
                   <SetupView
                     initialConfig={currentConfig}
                     onGenerateQuiz={handleStartQuiz}
-                    onCancel={() => navigateTo(AppState.HOME)}
+                    onCancel={handleGoBack}
+                    backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
                     maintenanceConfig={maintenanceConfig}
                     onFeatureBlocked={(key) => setBlockedFeatureKey(key)}
                     isAdminUnlocked={isAdminUnlocked}
@@ -841,7 +1328,8 @@ export default function App() {
                     user={user}
                     onPlayQuiz={handlePlaySavedQuiz}
                     onNewQuiz={() => navigateTo(AppState.SETUP)}
-                    onBackHome={() => navigateTo(AppState.HOME)}
+                    onBackHome={handleGoBack}
+                    backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
                   />
                 )}
 
@@ -858,7 +1346,7 @@ export default function App() {
                     questions={questions}
                     user={user}
                     onSubmitQuiz={handleSubmitQuiz}
-                    onQuitQuiz={() => navigateTo(AppState.HOME)}
+                    onQuitQuiz={backToHome}
                   />
                 )}
 
@@ -873,11 +1361,16 @@ export default function App() {
                     maintenanceConfig={maintenanceConfig}
                     onRetakeSame={handleRetakeSame}
                     onRetakeMissed={handleRetakeMissed}
+                    onRetryIncorrect={handleRetryIncorrect}
                     onNewQuiz={() => navigateTo(AppState.SETUP)}
                     onNavigateCurriculum={() => navigateTo(AppState.CURRICULUM)}
                     onNavigateLeaderboard={() => navigateTo(AppState.LEADERBOARD)}
                     onSignIn={handleSignIn}
-                    onBackHome={() => navigateTo(AppState.HOME)}
+                    onBackHome={handleGoBack}
+                    backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
+                    onDiscussQuestion={handleDiscussQuestion}
+                    satisfiedQuestionIndices={satisfiedQuestionIndices}
+                    scrollToQuestionIndex={lastDiscussedQuestionIndex}
                   />
                 )}
 
@@ -885,7 +1378,18 @@ export default function App() {
                   <CurriculumView
                     onStartChapterQuiz={handleStartQuiz}
                     onOpenCustomSetup={handleOpenCustomSetup}
-                    onBackHome={() => navigateTo(AppState.HOME)}
+                    onOpenSeniorSyllabus={() => navigateTo(AppState.SENIOR_SYLLABUS)}
+                    onBackHome={handleGoBack}
+                    backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
+                  />
+                )}
+
+                {view === AppState.SENIOR_SYLLABUS && (
+                  <Class9To12CatalogueView
+                    onStartChapterQuiz={handleStartQuiz}
+                    onOpenGeneralCurriculum={() => navigateTo(AppState.CURRICULUM)}
+                    onBackHome={handleGoBack}
+                    backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
                   />
                 )}
 
@@ -898,7 +1402,8 @@ export default function App() {
                     onClearHistory={handleClearHistory}
                     onNewQuiz={() => navigateTo(AppState.SETUP)}
                     onSignIn={handleSignIn}
-                    onBackHome={() => navigateTo(AppState.HOME)}
+                    onBackHome={handleGoBack}
+                    backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
                   />
                 )}
 
@@ -908,6 +1413,8 @@ export default function App() {
                     onNavigate={navigateTo}
                     onStartQuiz={() => navigateTo(AppState.SETUP)}
                     onSignIn={handleSignIn}
+                    onBackHome={handleGoBack}
+                    backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
                   />
                 )}
 
@@ -916,12 +1423,79 @@ export default function App() {
                     user={user}
                     isAdmin={isAdminUnlocked || Boolean(user?.isAdmin)}
                     onSignIn={handleSignIn}
-                    onBackHome={() => navigateTo(AppState.HOME)}
+                    initialTab={activeQuestionDiscussion ? 'gemini' : undefined}
+                    onBackHome={handleGoBack}
+                    backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
                     onOpenEditUsername={() => setIsEditUsernameModalOpen(true)}
                     onStartQuiz={handleStartQuiz}
                     onFeatureBlocked={(key) => setBlockedFeatureKey(key)}
                     maintenanceConfig={maintenanceConfig}
                     isAdminUnlocked={isAdminUnlocked}
+                    questionDiscussion={activeQuestionDiscussion}
+                    isQuestionSatisfied={
+                      activeQuestionDiscussion
+                        ? satisfiedQuestionIndices.includes(activeQuestionDiscussion.questionIndex)
+                        : false
+                    }
+                    onMarkQuestionSatisfied={handleMarkQuestionSatisfied}
+                    onBackToResults={handleBackFromDiscussionToResults}
+                    onNavigateView={navigateTo}
+                  />
+                )}
+
+                {view === AppState.GAME && (
+                  <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <button
+                          type="button"
+                          onClick={handleGoBack}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#0D1117] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5 text-emerald-500" />
+                          <span>Back</span>
+                        </button>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <Gamepad2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                            <h1 className="text-lg sm:text-xl font-extrabold font-display text-slate-900 dark:text-white truncate">
+                              Grid Shift Arcade
+                            </h1>
+                          </div>
+                          <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                            Permanent endless tactical grid game — play anytime
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={openDocs}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#0D1117] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer"
+                      >
+                        <BookOpen className="w-3.5 h-3.5 text-emerald-500" />
+                        <span>Manual</span>
+                      </button>
+                    </div>
+                    <InfiniteGridGame />
+                  </div>
+                )}
+
+                {view === AppState.SETTINGS && (
+                  <SettingsView
+                    user={user}
+                    isAdminUnlocked={isAdminUnlocked}
+                    savedQuizzesCount={savedQuizzesCount}
+                    historyCount={history.length}
+                    onNavigate={navigateTo}
+                    onBack={handleGoBack}
+                    backLabel={viewHistory.length > 0 ? `Back to ${getViewShortLabel(viewHistory[viewHistory.length - 1])}` : undefined}
+                    onSignIn={handleSignIn}
+                    onSignOut={handleSignOut}
+                    onOpenDocs={openDocs}
+                    onOpenFeedback={() => setIsFeedbackModalOpen(true)}
+                    onOpenAdminAuth={() => setIsAdminAuthModalOpen(true)}
+                    onOpenAttendance={() => setIsAttendanceModalOpen(true)}
+                    onOpenEditUsername={() => setIsEditUsernameModalOpen(true)}
                   />
                 )}
 
@@ -937,86 +1511,103 @@ export default function App() {
               </>
             )}
 
+            </div>
           </main>
 
-          {/* Global Footer - Rendered strictly on the Home screen per user preference */}
-          {view === AppState.HOME && (
-            <Footer 
-              onNavigate={navigateTo} 
-              onOpenCustomQuiz={handleOpenCustomQuiz}
-            />
+          {/* Global Footer - Rendered strictly on the Home screen when not loading */}
+          {!isAuthChecking && view === AppState.HOME && (
+            <div className="anim-tab-content">
+              <Footer 
+                onNavigate={navigateTo} 
+                onOpenCustomQuiz={handleOpenCustomQuiz}
+              />
+            </div>
           )}
         </>
       )}
 
       {/* Join Quiz Challenge Modal */}
       {isJoinModalOpen && (
-        <JoinQuizModal
-          onJoinQuiz={handleJoinChallenge}
-          onClose={() => setIsJoinModalOpen(false)}
-        />
+        <ModalPortal>
+          <JoinQuizModal
+            onJoinQuiz={handleJoinChallenge}
+            onClose={() => setIsJoinModalOpen(false)}
+          />
+        </ModalPortal>
       )}
 
       {/* Admin Authentication Modal */}
       {isAdminAuthModalOpen && (
-        <AdminAuthModal
-          user={user}
-          onSuccess={handleAdminAuthSuccess}
-          onClose={() => setIsAdminAuthModalOpen(false)}
-        />
+        <ModalPortal>
+          <AdminAuthModal
+            user={user}
+            onSuccess={handleAdminAuthSuccess}
+            onClose={() => setIsAdminAuthModalOpen(false)}
+          />
+        </ModalPortal>
       )}
 
       {/* User Attendance & Streak Modal */}
       {isAttendanceModalOpen && (
-        <AttendanceModal
-          user={user}
-          isOpen={isAttendanceModalOpen}
-          onClose={() => setIsAttendanceModalOpen(false)}
-          onSignIn={handleSignIn}
-        />
+        <ModalPortal>
+          <AttendanceModal
+            user={user}
+            isOpen={isAttendanceModalOpen}
+            onClose={() => setIsAttendanceModalOpen(false)}
+            onSignIn={handleSignIn}
+          />
+        </ModalPortal>
       )}
 
       {/* User Bug Report & Feedback Modal */}
       {isFeedbackModalOpen && (
-        <FeedbackModal
-          user={user}
-          isOpen={isFeedbackModalOpen}
-          onClose={() => setIsFeedbackModalOpen(false)}
-          onSignIn={handleSignIn}
-        />
+        <ModalPortal>
+          <FeedbackModal
+            user={user}
+            isOpen={isFeedbackModalOpen}
+            onClose={() => setIsFeedbackModalOpen(false)}
+            onSignIn={handleSignIn}
+          />
+        </ModalPortal>
       )}
 
       {/* Custom Scholar Handle / Username Modal */}
       {isEditUsernameModalOpen && (
-        <EditUsernameModal
-          user={user}
-          isOpen={isEditUsernameModalOpen}
-          onClose={() => setIsEditUsernameModalOpen(false)}
-          onUsernameUpdated={(newUsername) => {
-            setUser((prev) => prev ? { ...prev, username: newUsername, usernameLower: newUsername.toLowerCase() } : null);
-          }}
-        />
+        <ModalPortal>
+          <EditUsernameModal
+            user={user}
+            isOpen={isEditUsernameModalOpen}
+            onClose={() => setIsEditUsernameModalOpen(false)}
+            onUsernameUpdated={(newUsername) => {
+              setUser((prev) => prev ? { ...prev, username: newUsername, usernameLower: newUsername.toLowerCase(), hasCustomUsername: true } : null);
+            }}
+          />
+        </ModalPortal>
       )}
 
       {/* Platform Manual & Documentation Modal */}
       {isDocumentationModalOpen && (
-        <DocumentationModal
-          isOpen={isDocumentationModalOpen}
-          onClose={closeDocs}
-          isAdmin={isAdminUnlocked}
-        />
+        <ModalPortal>
+          <DocumentationModal
+            isOpen={isDocumentationModalOpen}
+            onClose={closeDocs}
+            isAdmin={isAdminUnlocked}
+          />
+        </ModalPortal>
       )}
 
       {/* Granular Feature / Module Maintenance Modal */}
       {blockedFeatureKey && (
-        <FeatureMaintenanceModal
-          isOpen={!!blockedFeatureKey}
-          featureKey={blockedFeatureKey}
-          maintenanceConfig={maintenanceConfig}
-          isAdminUnlocked={isAdminUnlocked}
-          onClose={() => setBlockedFeatureKey(null)}
-          onAdminBypass={() => setBlockedFeatureKey(null)}
-        />
+        <ModalPortal>
+          <FeatureMaintenanceModal
+            isOpen={!!blockedFeatureKey}
+            featureKey={blockedFeatureKey}
+            maintenanceConfig={maintenanceConfig}
+            isAdminUnlocked={isAdminUnlocked}
+            onClose={() => setBlockedFeatureKey(null)}
+            onAdminBypass={() => setBlockedFeatureKey(null)}
+          />
+        </ModalPortal>
       )}
 
     </div>

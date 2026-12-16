@@ -3,29 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>U Quiz - NCERT AI Quizzing & CBSE Assessment (2026-27)</title>
-  <meta name="description" content="Dedicated NCERT AI quizzing and assessment platform strictly aligned with the 2026-27 NCF-SE and CBSE curriculum for Classes 1 to 12. Dynamic question generation, KaTeX mathematical formula rendering, step-by-step solutions, and scholar attendance streaks.">
-  <meta name="keywords" content="NCERT Quiz, CBSE Class 10 Science, CBSE Class 10 Maths, NCF-SE 2026, NCERT AI Quizzing, KaTeX formulas, CBSE Mock Tests">
+  <title>U Quiz - NCERT Curriculum Assessment & CBSE Practice (2026-27)</title>
+  <meta name="description" content="Dedicated NCERT assessment platform aligned with the 2026-27 NCF-SE and CBSE curriculum for Classes 1 to 12. Dynamic question generation, KaTeX mathematical formula rendering, step-by-step solutions, OCR notes scanning, and attendance streaks.">
+  <meta name="keywords" content="NCERT Quiz, CBSE Class 10 Science, CBSE Class 10 Maths, NCF-SE 2026, NCERT Assessment, KaTeX formulas, CBSE Mock Tests">
   <link rel="canonical" href="https://uquizzes.vercel.app/">
+  <meta name="theme-color" content="#07090E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="U Quiz">
+  <link rel="icon" type="image/png" href="/pwa-192x192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   
   <!-- Open Graph / Social Meta -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="U Quiz - NCERT AI Quizzing & CBSE Assessment (2026-27)">
-  <meta property="og:description" content="AI-powered NCERT quizzing strictly based on the 2026-27 rationalized CBSE curriculum for Classes 1-12 with KaTeX formulas and real-time step explanations.">
+  <meta property="og:title" content="U Quiz - NCERT Curriculum Assessment & CBSE Practice (2026-27)">
+  <meta property="og:description" content="NCERT assessment workspace based on the 2026-27 rationalized CBSE curriculum for Classes 1-12 with KaTeX formulas, OCR notes extraction, and step explanations.">
   <meta property="og:url" content="https://uquizzes.vercel.app/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="U Quiz - NCERT AI Quizzing">
-  <meta name="twitter:description" content="Dedicated NCERT AI assessment platform for CBSE Classes 1 to 12.">
+  <meta name="twitter:title" content="U Quiz - NCERT Curriculum Assessment">
+  <meta name="twitter:description" content="Dedicated NCERT assessment platform for CBSE Classes 1 to 12.">
 
   <!-- Schema.org JSON-LD Structured Data for Crawlers -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "EducationalApplication",
-    "name": "U Quiz - NCERT AI Quizzing",
+    "name": "U Quiz - NCERT Curriculum Assessment",
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "All",
-    "description": "NCERT AI quizzing platform aligned with the 2026-27 CBSE curriculum for Classes 1-12.",
+    "description": "NCERT quizzing platform aligned with the 2026-27 CBSE curriculum for Classes 1-12.",
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -37,6 +44,24 @@
   </script>
 
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+    (function () {
+      try {
+        var saved = localStorage.getItem('uquiz_theme');
+        var theme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
+        var root = document.documentElement;
+        if (theme === 'dark') {
+          root.classList.add('dark');
+        } else {
+          root.classList.remove('dark');
+        }
+        root.style.colorScheme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#07090E' : '#FFFFFF');
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -52,11 +77,23 @@
       --font-display: 'Outfit', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
+      --bg-canvas: #FFFFFF;
+      --fg-canvas: #111827;
+      --scrollbar-track: rgba(241, 245, 249, 0.9);
+      --scrollbar-thumb: #CBD5E1;
+      --scrollbar-thumb-hover: #94A3B8;
+    }
+    html.dark {
+      --bg-canvas: #07090E;
+      --fg-canvas: #e2e8f0;
+      --scrollbar-track: rgba(13, 17, 23, 0.8);
+      --scrollbar-thumb: #334155;
+      --scrollbar-thumb-hover: #475569;
     }
     html, body {
       font-family: var(--font-body);
-      background-color: #090d14;
-      color: #e2e8f0;
+      background-color: var(--bg-canvas);
+      color: var(--fg-canvas);
       margin: 0;
       padding: 0;
       width: 100%;
@@ -74,6 +111,7 @@
     }
     h1, h2, h3, h4, .font-display {
       font-family: var(--font-display);
+      text-wrap: balance;
     }
     code, pre, .font-mono {
       font-family: var(--font-mono);
@@ -83,14 +121,14 @@
       height: 6px;
     }
     .custom-scrollbar::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.6);
+      background: var(--scrollbar-track);
     }
     .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #334155;
-      border-radius: 9999px;
+      background: var(--scrollbar-thumb);
+      border-radius: 6px;
     }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #475569;
+      background: var(--scrollbar-thumb-hover);
     }
     .katex-display {
       margin: 0.75em 0;
@@ -103,7 +141,7 @@
     }
 
     /* Universal Smooth Transitions for all interactive clicks */
-    button, a, [role="button"], .cursor-pointer, input[type="button"], input[type="submit"] {
+    button, a, [role="button"], .cursor-pointer, input[type="button"], input[type="submit"], select {
       transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter;
       transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
       transition-duration: 180ms;
@@ -114,49 +152,254 @@
       transform: scale(0.97);
     }
 
-    /* Global Click Ripple Effect */
+    /* Global Click Ripple Effect (solid translucent emerald ring, zero gradients) */
     .click-ripple-effect {
       position: fixed;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(52, 211, 153, 0.45) 0%, rgba(16, 185, 129, 0.2) 45%, rgba(5, 150, 105, 0) 100%);
+      border: 1.5px solid rgba(16, 185, 129, 0.55);
+      background-color: rgba(16, 185, 129, 0.08);
       transform: scale(0);
-      animation: ripple-bloom 500ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: ripple-bloom 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
       pointer-events: none;
       z-index: 99999;
-      box-shadow: 0 0 12px rgba(52, 211, 153, 0.3);
     }
 
     @keyframes ripple-bloom {
       0% {
-        transform: scale(0.1);
+        transform: scale(0.15);
         opacity: 0.85;
       }
-      50% {
-        opacity: 0.55;
+      55% {
+        opacity: 0.5;
       }
       100% {
-        transform: scale(2.4);
+        transform: scale(2.2);
         opacity: 0;
       }
+    }
+
+    /* Page & Route Transition Animations */
+    @keyframes pageEnterForward {
+      0% {
+        opacity: 0;
+        transform: translate3d(28px, 6px, 0) scale(0.992);
+      }
+      100% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes pageEnterBackward {
+      0% {
+        opacity: 0;
+        transform: translate3d(-28px, 6px, 0) scale(0.992);
+      }
+      100% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes pageEnterScale {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.978);
+      }
+      100% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .anim-page-forward {
+      animation: pageEnterForward 340ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .anim-page-backward {
+      animation: pageEnterBackward 340ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .anim-page-scale {
+      animation: pageEnterScale 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    /* Sub-tab / Filtered Section Switch */
+    @keyframes tabContentEnter {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0) scale(0.994);
+      }
+      100% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .anim-tab-content {
+      animation: tabContentEnter 260ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    /* Staggered Grid / List Entrance */
+    @keyframes staggerItemEnter {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .stagger-children > * {
+      animation: staggerItemEnter 360ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    .animate-fade-in-up {
+      animation: staggerItemEnter 340ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    .stagger-children > *:nth-child(1) { animation-delay: 25ms; }
+    .stagger-children > *:nth-child(2) { animation-delay: 60ms; }
+    .stagger-children > *:nth-child(3) { animation-delay: 95ms; }
+    .stagger-children > *:nth-child(4) { animation-delay: 130ms; }
+    .stagger-children > *:nth-child(5) { animation-delay: 165ms; }
+    .stagger-children > *:nth-child(6) { animation-delay: 200ms; }
+    .stagger-children > *:nth-child(7) { animation-delay: 235ms; }
+    .stagger-children > *:nth-child(8) { animation-delay: 270ms; }
+    .stagger-children > *:nth-child(9) { animation-delay: 300ms; }
+    .stagger-children > *:nth-child(10) { animation-delay: 330ms; }
+    .stagger-children > *:nth-child(11) { animation-delay: 360ms; }
+    .stagger-children > *:nth-child(12) { animation-delay: 390ms; }
+    .stagger-children > *:nth-child(n+13) { animation-delay: 410ms; }
+
+    /* Card Hover Lift & Focus Physics */
+    .anim-card-hover {
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
+    }
+    @media (hover: hover) {
+      .anim-card-hover:hover {
+        transform: translate3d(0, -3px, 0);
+        box-shadow: 0 12px 26px -10px rgba(0, 0, 0, 0.55);
+      }
+    }
+    .anim-card-hover:active {
+      transform: translate3d(0, 0, 0) scale(0.985);
+    }
+
+    /* Modal Backdrop & Dialog Spring */
+    @keyframes modalBackdropFade {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes modalPanelPop {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .anim-modal-backdrop,
+    .animate-in.fade-in {
+      animation: modalBackdropFade 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .anim-modal-panel,
+    .animate-in.fade-in > div {
+      animation: modalPanelPop 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      will-change: transform, opacity;
+    }
+
+    /* Dropdown Menu Bloom */
+    @keyframes menuBloom {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -8px, 0) scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .anim-menu-in {
+      transform-origin: top right;
+      animation: menuBloom 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Breadcrumb / Banner / Toast / Accordion Animations */
+    @keyframes slideDownFade {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -8px, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .anim-slide-down {
+      animation: slideDownFade 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes accordionReveal {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .anim-accordion-open {
+      animation: accordionReveal 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    /* Option Selection Spring */
+    @keyframes optionConfirm {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.018); }
+      100% { transform: scale(1); }
+    }
+
+    .anim-option-selected {
+      animation: optionConfirm 240ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    /* Subtle Floating Emblem (used cleanly on hero/loading icons) */
+    @keyframes floatGentle {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(0, -4px, 0); }
+    }
+
+    .anim-float-gentle {
+      animation: floatGentle 3.2s ease-in-out infinite;
     }
 
     /* Score Reveal Keyframes & Utilities */
     @keyframes scorePulseAura {
       0%, 100% {
-        filter: drop-shadow(0 0 12px rgba(16, 185, 129, 0.25));
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.15);
       }
       50% {
-        filter: drop-shadow(0 0 28px rgba(16, 185, 129, 0.55));
+        box-shadow: 0 0 24px 2px rgba(16, 185, 129, 0.28);
       }
     }
 
     @keyframes badgePopIn {
       0% {
-        transform: scale(0.65) translateY(12px);
+        transform: scale(0.75) translateY(10px);
         opacity: 0;
       }
       65% {
-        transform: scale(1.12) translateY(-2px);
+        transform: scale(1.06) translateY(-2px);
         opacity: 1;
       }
       100% {
@@ -168,105 +411,75 @@
     @keyframes scoreCardSlideUp {
       from {
         opacity: 0;
-        transform: translateY(16px);
+        transform: translateY(14px);
       }
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: none;
       }
     }
 
     .animate-badge-pop {
-      animation: badgePopIn 500ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation: badgePopIn 450ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
     .animate-score-aura {
-      animation: scorePulseAura 2.2s ease-in-out infinite;
+      animation: scorePulseAura 2.4s ease-in-out infinite;
     }
 
     .animate-score-card {
-      animation: scoreCardSlideUp 400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: scoreCardSlideUp 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    @keyframes quizSlideNext {
+      from {
+        opacity: 0.45;
+        transform: translate3d(24px, 0, 0);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @keyframes quizSlidePrev {
+      from {
+        opacity: 0.45;
+        transform: translate3d(-24px, 0, 0);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .animate-quiz-slide-next {
+      animation: quizSlideNext 220ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    .animate-quiz-slide-prev {
+      animation: quizSlidePrev 220ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+
+    /* Admin Toggle & Accessibility Reduced Motion Guard */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    html.animations-disabled *, html.animations-disabled *::before, html.animations-disabled *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
     }
   </style>
 </head>
-<body class="bg-[#090d14] text-slate-100 min-h-screen selection:bg-emerald-500/20 selection:text-emerald-400">
+<body class="bg-white dark:bg-[#07090E] text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-emerald-500/20 selection:text-emerald-600 dark:selection:text-emerald-400">
   
-  <!-- Semantic Crawlable HTML Content for Search Engine Bots & Fast First Paint -->
-  <div id="root">
-    <header class="border-b border-slate-800 bg-slate-950/80 px-6 py-4">
-      <div class="max-w-6xl mx-auto flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <span class="text-xl font-black text-emerald-400 font-display">U Quiz</span>
-          <span class="text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded">2026-27 NCERT</span>
-        </div>
-        <nav class="flex items-center gap-4 text-xs font-semibold text-slate-300">
-          <a href="/" class="hover:text-emerald-400">Home</a>
-          <a href="/curriculum" class="hover:text-emerald-400">Curriculum</a>
-          <a href="/guide" class="hover:text-emerald-400">Study Guide</a>
-          <a href="/about" class="hover:text-emerald-400">About</a>
-          <a href="/login" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400">Sign In</a>
-        </nav>
-      </div>
-    </header>
-
-    <main class="max-w-5xl mx-auto px-6 py-12 space-y-12">
-      <section class="text-center space-y-4">
-        <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
-          NCERT AI Quizzing & <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-lime-400">CBSE Assessment</span>
-        </h1>
-        <p class="text-base text-slate-400 max-w-2xl mx-auto">
-          High-precision dynamic question generator strictly aligned with the 2026-27 NCF-SE rationalized curriculum. Master CBSE Class 9 and 10 Science and Mathematics with KaTeX formula rendering and instant step explanations.
-        </p>
-        <div class="flex items-center justify-center gap-4 pt-4">
-          <a href="/login" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-lime-500 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20">
-            Sign In with Google
-          </a>
-          <a href="/curriculum" class="px-6 py-3 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 font-semibold text-sm hover:border-slate-700">
-            Explore 2026-27 Syllabus
-          </a>
-        </div>
-      </section>
-
-      <section class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
-        <article class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2">
-          <h2 class="text-lg font-bold text-white">Rationalized Curriculum</h2>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Updated for the 2026-27 and 2025-26 NCERT textbooks. Zero out-of-syllabus questions; full alignment with CBSE board patterns.
-          </p>
-        </article>
-        <article class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2">
-          <h2 class="text-lg font-bold text-white">KaTeX Formula Typesetting</h2>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Beautiful mathematical and chemical formula rendering. Clean quadratic equations, trigonometric identities, and ionic reaction equations.
-          </p>
-        </article>
-        <article class="p-6 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-2">
-          <h2 class="text-lg font-bold text-white">Attendance & Streaks</h2>
-          <p class="text-xs text-slate-400 leading-relaxed">
-            Daily check-in streak tracking, cloud quiz vault, downloadable scorecards, and peer challenge room codes.
-          </p>
-        </article>
-      </section>
-
-      <section class="space-y-4 pt-6">
-        <h2 class="text-2xl font-bold text-white">CBSE Curriculum Coverage</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
-            <h3 class="font-bold text-emerald-400 text-sm">Class 10 Science (13 Chapters)</h3>
-            <p class="text-xs text-slate-400 mt-1">Chemical Reactions, Acids Bases & Salts, Metals & Non-metals, Carbon Compounds, Life Processes, Electricity, Light, Magnetic Effects, Environment.</p>
-          </div>
-          <div class="p-4 rounded-xl bg-slate-900 border border-slate-800">
-            <h3 class="font-bold text-teal-400 text-sm">Class 10 Mathematics (14 Chapters)</h3>
-            <p class="text-xs text-slate-400 mt-1">Real Numbers, Polynomials, Linear Equations, Quadratic Equations, Triangles, Trigonometry, Coordinate Geometry, Statistics, Probability.</p>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="border-t border-slate-800 py-8 px-6 text-center text-xs text-slate-500">
-      <p>© 2026 U Quiz • NCERT Assessment Platform • <a href="/sitemap.xml" class="hover:text-emerald-400">Sitemap</a> • <a href="/robots.txt" class="hover:text-emerald-400">Robots</a></p>
-    </footer>
-  </div>
+  <div id="root"></div>
 
   <script type="module" src="/index.tsx"></script>
 </body>

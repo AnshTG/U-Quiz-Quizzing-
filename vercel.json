@@ -8,6 +8,12 @@
       "maxDuration": 60
     }
   },
+  "crons": [
+    {
+      "path": "/api/catalog-sync",
+      "schedule": "0 0 1 * *"
+    }
+  ],
   "rewrites": [
     {
       "source": "/generate-quiz",
@@ -18,12 +24,36 @@
       "destination": "/api/ocr"
     },
     {
+      "source": "/diagram-image",
+      "destination": "/api/diagram-image"
+    },
+    {
       "source": "/fetch-url",
       "destination": "/api/fetch-url"
     },
     {
       "source": "/chat",
       "destination": "/api/chat"
+    },
+    {
+      "source": "/api/gemini/chat",
+      "destination": "/api/chat"
+    },
+    {
+      "source": "/gemini/chat",
+      "destination": "/api/chat"
+    },
+    {
+      "source": "/api/ai/chat",
+      "destination": "/api/chat"
+    },
+    {
+      "source": "/ai/chat",
+      "destination": "/api/chat"
+    },
+    {
+      "source": "/catalog-sync",
+      "destination": "/api/catalog-sync"
     },
     {
       "source": "/health",
@@ -54,11 +84,46 @@
       "destination": "/about/index.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|gemini/|generate-quiz|ocr|diagram-image|fetch-url|chat|catalog-sync|health|admin/).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "Service-Worker-Allowed",
+          "value": "/"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/(pwa-.*\\.png|apple-touch-icon\\.png|icon\\.svg)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
     {
       "source": "/assets/(.*)",
       "headers": [

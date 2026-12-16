@@ -18,6 +18,7 @@ import 'katex/contrib/mhchem';
 interface MathTextProps {
   content: string;
   className?: string;
+  tone?: 'surface' | 'on-dark';
 }
 
 // Map of unicode subscripts to standard digits
@@ -350,7 +351,177 @@ export function sanitizeAndFormatMath(rawContent: string): string {
   return text;
 }
 
-export const MathText: React.FC<MathTextProps> = ({ content, className = '' }) => {
+const REMARK_PLUGINS = [remarkGfm, remarkMath];
+
+const REHYPE_PLUGINS: any = [
+  [
+    rehypeKatex,
+    {
+      throwOnError: false,
+      strict: false,
+      macros: {
+        '\\degree': '^{\\circ}',
+        '°': '^{\\circ}',
+        '°C': '^{\\circ}\\mathrm{C}',
+        '°F': '^{\\circ}\\mathrm{F}',
+        '\\tangle': '\\angle',
+        '\\triagle': '\\triangle',
+        '\\ohm': '\\Omega',
+      },
+    },
+  ],
+  rehypeRaw,
+];
+
+function buildMarkdownComponents(tone: 'surface' | 'on-dark'): any {
+  const onDark = tone === 'on-dark';
+  return {
+    h1: ({ children }: any) => (
+      <h1 className={`text-base sm:text-lg font-bold font-display mt-3 mb-1.5 pb-1 border-b first:mt-0 ${
+        onDark ? 'text-white border-white/20' : 'text-slate-900 dark:text-white border-slate-200 dark:border-slate-800'
+      }`}>
+        {children}
+      </h1>
+    ),
+    h2: ({ children }: any) => (
+      <h2 className={`text-sm sm:text-base font-bold font-display mt-2.5 mb-1 first:mt-0 ${
+        onDark ? 'text-emerald-200' : 'text-emerald-600 dark:text-emerald-400'
+      }`}>
+        {children}
+      </h2>
+    ),
+    h3: ({ children }: any) => (
+      <h3 className={`text-xs sm:text-sm font-semibold mt-2 mb-1 first:mt-0 ${
+        onDark ? 'text-teal-200' : 'text-teal-700 dark:text-teal-300'
+      }`}>
+        {children}
+      </h3>
+    ),
+    h4: ({ children }: any) => (
+      <h4 className={`text-xs font-semibold mt-1.5 mb-0.5 first:mt-0 ${
+        onDark ? 'text-white/95' : 'text-slate-800 dark:text-slate-200'
+      }`}>
+        {children}
+      </h4>
+    ),
+    p: ({ children }: any) => (
+      <p className={`mb-2 last:mb-0 leading-relaxed ${
+        onDark ? 'text-white' : 'text-slate-800 dark:text-slate-200'
+      }`}>
+        {children}
+      </p>
+    ),
+    ul: ({ children }: any) => (
+      <ul className={`list-disc pl-5 mb-2.5 space-y-1 ${
+        onDark ? 'text-white' : 'text-slate-800 dark:text-slate-200'
+      }`}>
+        {children}
+      </ul>
+    ),
+    ol: ({ children }: any) => (
+      <ol className={`list-decimal pl-5 mb-2.5 space-y-1 ${
+        onDark ? 'text-white' : 'text-slate-800 dark:text-slate-200'
+      }`}>
+        {children}
+      </ol>
+    ),
+    li: ({ children }: any) => (
+      <li className="leading-relaxed pl-0.5">
+        {children}
+      </li>
+    ),
+    strong: ({ children }: any) => (
+      <strong className={`font-bold tracking-normal ${
+        onDark ? 'text-white' : 'text-slate-950 dark:text-white'
+      }`}>
+        {children}
+      </strong>
+    ),
+    em: ({ children }: any) => (
+      <em className={`italic ${
+        onDark ? 'text-white/90' : 'text-slate-700 dark:text-slate-300'
+      }`}>
+        {children}
+      </em>
+    ),
+    blockquote: ({ children }: any) => (
+      <blockquote className={`border-l-2 pl-3.5 my-2.5 italic py-1.5 rounded-r-xl text-xs sm:text-sm ${
+        onDark
+          ? 'border-white/50 text-white/90 bg-black/15'
+          : 'border-emerald-500/60 text-slate-700 dark:text-slate-300 bg-emerald-500/5'
+      }`}>
+        {children}
+      </blockquote>
+    ),
+    code: ({ className, children, ...props }: any) => {
+      const match = /language-(\w+)/.exec(className || '');
+      const isInline = !match && !String(children).includes('\n');
+      if (isInline) {
+        return (
+          <code className={`text-[12px] font-mono px-1.5 py-0.5 rounded border ${
+            onDark
+              ? 'bg-black/30 border-white/15 text-emerald-200'
+              : 'bg-slate-100 dark:bg-slate-900/90 border-slate-200 dark:border-slate-800 text-emerald-700 dark:text-emerald-300'
+          }`} {...props}>
+            {children}
+          </code>
+        );
+      }
+      return (
+        <div className="my-2.5 rounded-xl overflow-hidden border border-slate-300 dark:border-slate-800 bg-slate-900 dark:bg-slate-950">
+          {match && (
+            <div className="bg-slate-800 dark:bg-slate-900/80 px-3 py-1 text-[10px] font-mono text-slate-300 dark:text-slate-400 border-b border-slate-700 dark:border-slate-800 uppercase tracking-wider">
+              {match[1]}
+            </div>
+          )}
+          <pre className="p-3 overflow-x-auto text-xs font-mono text-emerald-300">
+            <code className={className} {...props}>
+              {children}
+            </code>
+          </pre>
+        </div>
+      );
+    },
+    table: ({ children }: any) => (
+      <div className="overflow-x-auto my-3 rounded-xl border border-slate-200 dark:border-slate-800">
+        <table className="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-xs text-left">
+          {children}
+        </table>
+      </div>
+    ),
+    thead: ({ children }: any) => (
+      <thead className="bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-slate-200 font-semibold uppercase tracking-wider text-[10px]">
+        {children}
+      </thead>
+    ),
+    tbody: ({ children }: any) => (
+      <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 bg-white dark:bg-slate-950/60">
+        {children}
+      </tbody>
+    ),
+    tr: ({ children }: any) => (
+      <tr className="hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors">
+        {children}
+      </tr>
+    ),
+    th: ({ children }: any) => (
+      <th className="px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+        {children}
+      </th>
+    ),
+    td: ({ children }: any) => (
+      <td className="px-3.5 py-2 text-xs text-slate-700 dark:text-slate-300">
+        {children}
+      </td>
+    ),
+    hr: () => <hr className="border-slate-200 dark:border-slate-800 my-3" />,
+  };
+}
+
+const SURFACE_MARKDOWN_COMPONENTS = buildMarkdownComponents('surface');
+const ON_DARK_MARKDOWN_COMPONENTS = buildMarkdownComponents('on-dark');
+
+export const MathText: React.FC<MathTextProps> = React.memo(({ content, className = '', tone = 'surface' }) => {
   const processedContent = useMemo(() => {
     return sanitizeAndFormatMath(content);
   }, [content]);
@@ -358,143 +529,18 @@ export const MathText: React.FC<MathTextProps> = ({ content, className = '' }) =
   if (!content) return null;
 
   return (
-    <div className={`markdown-body text-slate-200 text-sm leading-relaxed space-y-2.5 ${className}`}>
+    <div className={`markdown-body ${tone === 'on-dark' ? 'text-white' : 'text-slate-800 dark:text-slate-200'} text-sm leading-relaxed space-y-2.5 ${className}`}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[
-          [rehypeKatex, { 
-            throwOnError: false, 
-            strict: false,
-            macros: {
-              "\\degree": "^{\\circ}",
-              "°": "^{\\circ}",
-              "°C": "^{\\circ}\\mathrm{C}",
-              "°F": "^{\\circ}\\mathrm{F}",
-              "\\tangle": "\\angle",
-              "\\triagle": "\\triangle",
-              "\\ohm": "\\Omega"
-            }
-          }],
-          rehypeRaw
-        ]}
-        components={{
-          h1: ({ children }) => (
-            <h1 className="text-base sm:text-lg font-bold font-display text-white mt-3 mb-1.5 pb-1 border-b border-slate-800 first:mt-0">
-              {children}
-            </h1>
-          ),
-          h2: ({ children }) => (
-            <h2 className="text-sm sm:text-base font-bold font-display text-emerald-400 mt-2.5 mb-1 first:mt-0">
-              {children}
-            </h2>
-          ),
-          h3: ({ children }) => (
-            <h3 className="text-xs sm:text-sm font-semibold text-teal-300 mt-2 mb-1 first:mt-0">
-              {children}
-            </h3>
-          ),
-          h4: ({ children }) => (
-            <h4 className="text-xs font-semibold text-slate-200 mt-1.5 mb-0.5 first:mt-0">
-              {children}
-            </h4>
-          ),
-          p: ({ children }) => (
-            <p className="mb-2 last:mb-0 leading-relaxed text-slate-200">
-              {children}
-            </p>
-          ),
-          ul: ({ children }) => (
-            <ul className="list-disc pl-5 mb-2.5 space-y-1 text-slate-200">
-              {children}
-            </ul>
-          ),
-          ol: ({ children }) => (
-            <ol className="list-decimal pl-5 mb-2.5 space-y-1 text-slate-200">
-              {children}
-            </ol>
-          ),
-          li: ({ children }) => (
-            <li className="leading-relaxed pl-0.5">
-              {children}
-            </li>
-          ),
-          strong: ({ children }) => (
-            <strong className="font-bold text-white tracking-normal">
-              {children}
-            </strong>
-          ),
-          em: ({ children }) => (
-            <em className="italic text-slate-300">
-              {children}
-            </em>
-          ),
-          blockquote: ({ children }) => (
-            <blockquote className="border-l-2 border-emerald-500/60 pl-3.5 my-2.5 text-slate-300 italic bg-emerald-500/5 py-1.5 rounded-r-xl text-xs sm:text-sm">
-              {children}
-            </blockquote>
-          ),
-          code: ({ className, children, ...props }: any) => {
-            const match = /language-(\w+)/.exec(className || '');
-            const isInline = !match && !String(children).includes('\n');
-            if (isInline) {
-              return (
-                <code className="bg-slate-900/90 border border-slate-800 text-emerald-300 text-[12px] font-mono px-1.5 py-0.5 rounded" {...props}>
-                  {children}
-                </code>
-              );
-            }
-            return (
-              <div className="my-2.5 rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-                {match && (
-                  <div className="bg-slate-900/80 px-3 py-1 text-[10px] font-mono text-slate-400 border-b border-slate-800 uppercase tracking-wider">
-                    {match[1]}
-                  </div>
-                )}
-                <pre className="p-3 overflow-x-auto text-xs font-mono text-emerald-300">
-                  <code className={className} {...props}>
-                    {children}
-                  </code>
-                </pre>
-              </div>
-            );
-          },
-          table: ({ children }) => (
-            <div className="overflow-x-auto my-3 rounded-xl border border-slate-800">
-              <table className="min-w-full divide-y divide-slate-800 text-xs text-left">
-                {children}
-              </table>
-            </div>
-          ),
-          thead: ({ children }) => (
-            <thead className="bg-slate-900 text-slate-200 font-semibold uppercase tracking-wider text-[10px]">
-              {children}
-            </thead>
-          ),
-          tbody: ({ children }) => (
-            <tbody className="divide-y divide-slate-800/60 bg-slate-950/60">
-              {children}
-            </tbody>
-          ),
-          tr: ({ children }) => (
-            <tr className="hover:bg-slate-900/40 transition-colors">
-              {children}
-            </tr>
-          ),
-          th: ({ children }) => (
-            <th className="px-3.5 py-2 text-xs font-semibold text-slate-300">
-              {children}
-            </th>
-          ),
-          td: ({ children }) => (
-            <td className="px-3.5 py-2 text-xs text-slate-300">
-              {children}
-            </td>
-          ),
-          hr: () => <hr className="border-slate-800 my-3" />
-        }}
+        remarkPlugins={REMARK_PLUGINS}
+        rehypePlugins={REHYPE_PLUGINS}
+        components={tone === 'on-dark' ? ON_DARK_MARKDOWN_COMPONENTS : SURFACE_MARKDOWN_COMPONENTS}
       >
         {processedContent}
       </ReactMarkdown>
     </div>
   );
-};
+});
+
+MathText.displayName = 'MathText';
+
+

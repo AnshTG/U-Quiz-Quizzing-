@@ -7,12 +7,18 @@ export const MAX_FILE_UPLOAD_MB = 20;
 // Safe payload threshold for Vercel Serverless Functions (Vercel edge limit is ~4.5 MB)
 export const SAFE_PAYLOAD_MAX_BYTES = 2.5 * 1024 * 1024; // 2.5 MB binary (~3.3 MB Base64)
 
-// Initialize PDF.js worker safely for Vite/browser environments
+// Initialize PDF.js worker safely for Vite/browser environments (matches installed pdfjs-dist version)
 if (typeof window !== 'undefined') {
   try {
     if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-      // Use standard modern worker cdn matching the installed version
-      pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version || '4.10.38'}/pdf.worker.min.mjs`;
+      try {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
+          'pdfjs-dist/build/pdf.worker.min.mjs',
+          import.meta.url
+        ).toString();
+      } catch {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${pdfjsLib.version || '6.3.289'}/build/pdf.worker.min.mjs`;
+      }
     }
   } catch (e) {
     console.warn('PDF.js worker initialization notice:', e);
@@ -34,6 +40,34 @@ export interface ExtractedPdfResult {
   pageCount: number;
   wordCount: number;
   hasSelectableText: boolean;
+  avgWordsPerPage: number;
+  isLikelyHandwrittenOrScanned: boolean;
+}
+
+export interface RenderedPdfPage {
+  pageNumber: number;
+  dataUrl: string;
+  thumbnailUrl: string;
+  mimeType: string;
+  width: number;
+  height: number;
+  byteSize: number;
+  embeddedText: string;
+}
+
+export interface RenderedPdfPagesResult {
+  totalPageCount: number;
+  processedPages: RenderedPdfPage[];
+  skippedPageCount: number;
+}
+
+export interface RenderPdfPagesOptions {
+  startPage?: number;
+  endPage?: number;
+  maxPages?: number;
+  maxDimension?: number;
+  quality?: number;
+  onProgress?: (completed: number, total: number, pageNumber: number) => void;
 }
 
 /**
@@ -86,8 +120,6 @@ export async function compressImageFile(
       img.onload = () => {
         try {
           let { width, height } = img;
-          const origWidth = width;
-          const origHeight = height;
 
           // Scale down if dimensions exceed maxDimension
           if (width > maxDimension || height > maxDimension) {
@@ -127,7 +159,7 @@ export async function compressImageFile(
           ctx.drawImage(img, 0, 0, width, height);
 
           // Render to JPEG with high fidelity
-          let outputMime = 'image/jpeg';
+          const outputMime = 'image/jpeg';
           let outputQuality = quality;
           let dataUrl = canvas.toDataURL(outputMime, outputQuality);
 
@@ -187,7 +219,7 @@ export async function compressImageFile(
 
 /**
  * Extract academic text directly from PDF pages in the browser using PDF.js.
- * Handles textbooks, sample papers, notes up to 20MB.
+ * Also reports selectable text density to detect scanned/handwritten PDFs automatically.
  */
 export async function extractTextFromPdf(file: File): Promise<ExtractedPdfResult> {
   if (file.size > MAX_FILE_UPLOAD_BYTES) {
@@ -214,14 +246,14 @@ export async function extractTextFromPdf(file: File): Promise<ExtractedPdfResult
       try {
         const page = await pdfDoc.getPage(pageNum);
         const textContent = await page.getTextContent();
-        
+
         let lastY: number | null = null;
-        let pageLines: string[] = [];
+        const pageLines: string[] = [];
         let currentLine = '';
 
         for (const item of textContent.items as any[]) {
           if (!item.str) continue;
-          
+
           // Detect line breaks based on vertical Y position differences
           const currentY = item.transform ? item.transform[5] : null;
           if (lastY !== null && currentY !== null && Math.abs(currentY - lastY) > 8) {
@@ -243,6 +275,11 @@ export async function extractTextFromPdf(file: File): Promise<ExtractedPdfResult
         if (pageCleanText) {
           extractedPages.push(`[PAGE ${pageNum}]\n${pageCleanText}`);
         }
+        try {
+          page.cleanup();
+        } catch {
+          // ignore cleanup notice
+        }
       } catch (pageErr) {
         console.warn(`Could not extract page ${pageNum}:`, pageErr);
       }
@@ -250,13 +287,17 @@ export async function extractTextFromPdf(file: File): Promise<ExtractedPdfResult
 
     const fullText = extractedPages.join('\n\n').trim();
     const wordCount = fullText.split(/\s+/).filter(Boolean).length;
-    const hasSelectableText = wordCount > 30;
+    const avgWordsPerPage = maxPagesToScan > 0 ? Math.round(wordCount / maxPagesToScan) : 0;
+    const hasSelectableText = wordCount > 30 && avgWordsPerPage >= 22;
+    const isLikelyHandwrittenOrScanned = !hasSelectableText;
 
     return {
       text: fullText,
       pageCount,
       wordCount,
       hasSelectableText,
+      avgWordsPerPage,
+      isLikelyHandwrittenOrScanned,
     };
   } catch (pdfErr: any) {
     console.warn('PDF.js parsing notice, attempting direct stream text recovery:', pdfErr);
@@ -264,14 +305,153 @@ export async function extractTextFromPdf(file: File): Promise<ExtractedPdfResult
     // Secondary fallback: Extract text streams directly from raw PDF bytes
     const fallbackText = extractTextFromPdfBytesFallback(arrayBuffer);
     const wordCount = fallbackText.split(/\s+/).filter(Boolean).length;
+    const hasSelectableText = wordCount > 25;
 
     return {
       text: fallbackText,
       pageCount: 1,
       wordCount,
-      hasSelectableText: wordCount > 20,
+      hasSelectableText,
+      avgWordsPerPage: wordCount,
+      isLikelyHandwrittenOrScanned: !hasSelectableText,
     };
   }
+}
+
+/**
+ * Render handwritten / scanned PDF pages into high-clarity compressed JPEG images
+ * right inside the browser so multi-page cursive handwriting & diagrams can be scanned
+ * without exceeding Vercel's 4.5MB serverless body limit.
+ */
+export async function renderPdfPagesToImages(
+  file: File,
+  options: RenderPdfPagesOptions = {}
+): Promise<RenderedPdfPagesResult> {
+  if (file.size > MAX_FILE_UPLOAD_BYTES) {
+    throw new Error(`Document size (${formatBytes(file.size)}) exceeds the 20 MB maximum limit.`);
+  }
+
+  const maxPages = Math.max(1, options.maxPages ?? 8);
+  const maxDimension = Math.max(800, options.maxDimension ?? 1650);
+  const initialQuality = options.quality ?? 0.85;
+
+  const arrayBuffer = await file.arrayBuffer();
+  const loadingTask = pdfjsLib.getDocument({
+    data: new Uint8Array(arrayBuffer),
+    useSystemFonts: true,
+    stopAtErrors: false,
+  });
+
+  const pdfDoc = await loadingTask.promise;
+  const totalPageCount = pdfDoc.numPages;
+
+  const startPage = Math.max(1, Math.min(totalPageCount, options.startPage ?? 1));
+  const requestedEnd = options.endPage
+    ? Math.max(startPage, Math.min(totalPageCount, options.endPage))
+    : totalPageCount;
+  const effectiveEnd = Math.min(requestedEnd, startPage + maxPages - 1);
+  const targetCount = effectiveEnd - startPage + 1;
+
+  const processedPages: RenderedPdfPage[] = [];
+
+  for (let idx = 0; idx < targetCount; idx++) {
+    const pageNumber = startPage + idx;
+    const page = await pdfDoc.getPage(pageNumber);
+
+    // Collect any hybrid embedded digital text on this page
+    let embeddedText = '';
+    try {
+      const textContent = await page.getTextContent();
+      embeddedText = (textContent.items as any[])
+        .map((item) => item?.str || '')
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    } catch {
+      embeddedText = '';
+    }
+
+    const baseViewport = page.getViewport({ scale: 1.0 });
+    const longestSide = Math.max(baseViewport.width, baseViewport.height, 1);
+    const computedScale = Math.min(3.0, Math.max(1.1, maxDimension / longestSide));
+    const viewport = page.getViewport({ scale: computedScale });
+
+    const width = Math.max(1, Math.round(viewport.width));
+    const height = Math.max(1, Math.round(viewport.height));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) {
+      throw new Error(`Canvas 2D context unavailable while rendering PDF page ${pageNumber}.`);
+    }
+
+    // Solid bright paper background so pen/ink strokes and vector annotations scan clearly
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, width, height);
+
+    await page.render({
+      canvas,
+      canvasContext: ctx,
+      viewport,
+    }).promise;
+
+    // Encode high-clarity JPEG for OCR API, ensuring payload stays well under 2.4MB per page
+    let quality = initialQuality;
+    let dataUrl = canvas.toDataURL('image/jpeg', quality);
+    let byteSize = Math.round((dataUrl.length - 23) * 0.75);
+
+    if (byteSize > 2.2 * 1024 * 1024) {
+      quality = 0.72;
+      dataUrl = canvas.toDataURL('image/jpeg', quality);
+      byteSize = Math.round((dataUrl.length - 23) * 0.75);
+    }
+
+    // Generate compact preview thumbnail for page strip (~8-15KB)
+    const thumbScale = Math.min(1, 240 / Math.max(width, height));
+    const thumbW = Math.max(1, Math.round(width * thumbScale));
+    const thumbH = Math.max(1, Math.round(height * thumbScale));
+    const thumbCanvas = document.createElement('canvas');
+    thumbCanvas.width = thumbW;
+    thumbCanvas.height = thumbH;
+    const thumbCtx = thumbCanvas.getContext('2d', { alpha: false });
+    let thumbnailUrl = dataUrl;
+    if (thumbCtx) {
+      thumbCtx.fillStyle = '#FFFFFF';
+      thumbCtx.fillRect(0, 0, thumbW, thumbH);
+      thumbCtx.imageSmoothingEnabled = true;
+      thumbCtx.imageSmoothingQuality = 'medium';
+      thumbCtx.drawImage(canvas, 0, 0, thumbW, thumbH);
+      thumbnailUrl = thumbCanvas.toDataURL('image/jpeg', 0.65);
+    }
+
+    processedPages.push({
+      pageNumber,
+      dataUrl,
+      thumbnailUrl,
+      mimeType: 'image/jpeg',
+      width,
+      height,
+      byteSize,
+      embeddedText,
+    });
+
+    try {
+      page.cleanup();
+    } catch {
+      // ignore cleanup notice
+    }
+
+    options.onProgress?.(idx + 1, targetCount, pageNumber);
+  }
+
+  return {
+    totalPageCount,
+    processedPages,
+    skippedPageCount: Math.max(0, totalPageCount - processedPages.length),
+  };
 }
 
 /**

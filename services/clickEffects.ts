@@ -1,13 +1,17 @@
 /**
  * Global Click Feedback & Micro-Transitions Engine
- * Adds smooth tactile click animations and radial ripples on every interactive click.
+ * Adds smooth tactile click animations, haptic feedback, and radial ripples on interactive clicks.
  */
+import { triggerHaptic } from './haptics';
 
 let isInitialized = false;
 let isGloballyEnabled = true;
 
 export function setClickAnimationsEnabled(enabled: boolean) {
   isGloballyEnabled = enabled;
+  if (typeof document !== 'undefined') {
+    document.documentElement.classList.toggle('animations-disabled', !enabled);
+  }
 }
 
 export function initGlobalClickEffects() {
@@ -15,13 +19,6 @@ export function initGlobalClickEffects() {
   isInitialized = true;
 
   const handleClick = (e: MouseEvent | TouchEvent) => {
-    if (!isGloballyEnabled) return;
-
-    // Respect reduced motion preference
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-
     const target = e.target as HTMLElement | null;
     if (!target) return;
 
@@ -30,6 +27,22 @@ export function initGlobalClickEffects() {
       'button, a, [role="button"], .cursor-pointer, input[type="button"], input[type="submit"], input[type="checkbox"], input[type="radio"], select, summary'
     );
     if (!clickable) return;
+
+    const isDisabled =
+      (clickable as HTMLButtonElement).disabled ||
+      clickable.getAttribute('aria-disabled') === 'true';
+
+    // Trigger subtle tactile haptic pulse unless disabled or handled via custom haptic
+    if (!isDisabled && clickable.dataset.haptic !== 'custom') {
+      triggerHaptic('tap');
+    }
+
+    if (!isGloballyEnabled) return;
+
+    // Respect reduced motion preference
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
 
     // Determine click position
     let clientX = 0;

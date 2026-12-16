@@ -23,6 +23,7 @@ import {
   P2PConversation,
   P2PMessage
 } from '../types';
+import { ModalPortal } from './ModalPortal';
 import { 
   fetchAllUsersForAdmin, 
   fetchUserHistoryForAdmin, 
@@ -961,9 +962,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
     try {
       await deleteP2PMessage(selectedAdminConversation.id, messageId);
       setAdminConvMessages(prev => prev.filter(m => m.id !== messageId));
-      showToast('P2P Message deleted.');
+      showToast('Direct message deleted.');
     } catch (e) {
-      alert('Failed to delete P2P message.');
+      alert('Failed to delete direct message.');
     } finally {
       setActionLoading(null);
     }
@@ -979,9 +980,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
         setSelectedAdminConversation(null);
       }
       setP2PConversations(prev => prev.filter(c => c.id !== conversationId));
-      showToast('P2P Conversation deleted.');
+      showToast('Direct conversation deleted.');
     } catch (e) {
-      alert('Failed to delete P2P conversation.');
+      alert('Failed to delete direct conversation.');
     } finally {
       setActionLoading(null);
     }
@@ -1221,32 +1222,32 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-3 sm:p-6 lg:p-8 space-y-6 pb-24 md:pb-12">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 p-3 sm:p-6 lg:p-8 space-y-6 pb-24 md:pb-12">
       
       {/* Toast Notification */}
       {actionSuccessMsg && (
-        <div className="fixed top-20 sm:top-24 right-3 left-3 sm:left-auto sm:right-6 sm:max-w-md z-50 p-3.5 sm:p-4 rounded-2xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-2xl flex items-center gap-2.5 animate-in slide-in-from-top-4 duration-200 overflow-hidden border border-emerald-400">
+        <div className="fixed top-20 sm:top-24 right-3 left-3 sm:left-auto sm:right-6 sm:max-w-md z-50 p-3.5 sm:p-4 rounded-2xl bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 font-bold text-xs shadow-2xl flex items-center gap-2.5 animate-in slide-in-from-top-4 duration-200 overflow-hidden border border-emerald-500 dark:border-emerald-400">
           <CheckCircle2 className="w-5 h-5 shrink-0" />
           <span className="break-words min-w-0 flex-1">{actionSuccessMsg}</span>
         </div>
       )}
 
       {/* Top Header & Admin HUD */}
-      <div className="rounded-3xl border border-amber-500/30 bg-slate-900/90 backdrop-blur-xl p-5 sm:p-6 shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div className="rounded-3xl border border-amber-500/30 bg-white/95 dark:bg-slate-900/90 backdrop-blur-xl p-5 sm:p-6 shadow-xl dark:shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-amber-400 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/10">
+          <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/30 dark:border-amber-500/40 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/10">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black font-display text-white tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-black font-display text-slate-900 dark:text-white tracking-tight">
                 Admin Control Center
               </h1>
-              <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/40 text-[10px] font-mono font-bold uppercase tracking-wider">
+              <span className="px-2 py-0.5 rounded-md bg-amber-500/15 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 dark:border-amber-500/40 text-[10px] font-mono font-bold uppercase tracking-wider">
                 Full Power Mode
               </span>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               Live Cloud Database • Direct Scholar Management • Universal Delete Powers • No Stored Caching
             </p>
           </div>
@@ -1257,10 +1258,10 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
           {onOpenDocs && (
             <button
               onClick={onOpenDocs}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95"
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95"
               title="Open Platform Documentation & Operating Manual"
             >
-              <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
+              <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Platform Guide</span>
             </button>
           )}
@@ -1268,7 +1269,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
           {onEnterMainWebsite && (
             <button
               onClick={onEnterMainWebsite}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-xs font-bold transition-all cursor-pointer shadow-md shadow-emerald-500/20 active:scale-95"
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 dark:bg-emerald-500 hover:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 text-xs font-bold transition-all cursor-pointer shadow-md active:scale-95"
               title="Open and browse the main website with administrator bypass privileges"
             >
               <Globe className="w-4 h-4" />
@@ -1279,7 +1280,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
           <button
             onClick={refreshAllAdminData}
             disabled={isLoading || isLoadingAllQuizzes}
-            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-50"
             title="Refresh All Database Records"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading || isLoadingAllQuizzes ? 'animate-spin' : ''}`} />
@@ -1291,7 +1292,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
               // Lock admin immediately on exit
               onExitAdmin();
             }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 border border-slate-700 text-slate-200 text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 dark:hover:bg-rose-500/20 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95"
           >
             <LogOut className="w-4 h-4" />
             <span>Lock & Exit Portal</span>
@@ -1301,17 +1302,17 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
       {/* Maintenance Mode Active Banner for Admin */}
       {maintenanceConfig.isActive && (
-        <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-amber-300 shadow-xl">
+        <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-amber-800 dark:text-amber-300 shadow-lg dark:shadow-xl">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 animate-pulse" />
+            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
             <div>
-              <h4 className="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+              <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <span>Maintenance Mode is Active Globally</span>
-                <span className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-mono uppercase">
+                <span className="px-2 py-0.5 rounded bg-rose-500/15 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-[10px] font-mono uppercase">
                   Scholars Blocked
                 </span>
               </h4>
-              <p className="text-[11px] text-amber-300/80">
+              <p className="text-[11px] text-amber-700 dark:text-amber-300/80">
                 Regular students are seeing the Maintenance screen. You can enter and test all features of the main website with administrator bypass.
               </p>
             </div>
@@ -1330,65 +1331,65 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
       {/* Quick Overview Metrics Bar */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
+        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none space-y-1">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
             <span>Total Scholars</span>
-            <Users className="w-4 h-4 text-emerald-400" />
+            <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-mono text-white">
+          <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white">
             {users.length}
           </div>
-          <span className="text-[10px] text-slate-400 font-mono">Google Signed-in</span>
+          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Google Signed-in</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
+        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none space-y-1">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
             <span>Attendance Today</span>
-            <CalendarCheck className="w-4 h-4 text-teal-400" />
+            <CalendarCheck className="w-4 h-4 text-teal-600 dark:text-teal-400" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-mono text-teal-400">
+          <div className="text-xl sm:text-2xl font-bold font-mono text-teal-600 dark:text-teal-400">
             {attendanceRecords.filter(r => r.date === todayIST).length}
           </div>
-          <span className="text-[10px] text-slate-400 font-mono">{attendanceRecords.length} Total Logs</span>
+          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{attendanceRecords.length} Total Logs</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
+        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none space-y-1">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
             <span>Shared Quizzes</span>
-            <Database className="w-4 h-4 text-purple-400" />
+            <Database className="w-4 h-4 text-purple-600 dark:text-purple-400" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-mono text-purple-400">
+          <div className="text-xl sm:text-2xl font-bold font-mono text-purple-600 dark:text-purple-400">
             {sharedQuizzes.length}
           </div>
-          <span className="text-[10px] text-slate-400 font-mono">Active Challenge Vault</span>
+          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Active Challenge Vault</span>
         </div>
 
-        <div className="p-4 rounded-2xl bg-slate-900/70 border border-slate-800/80 space-y-1">
-          <div className="flex items-center justify-between text-slate-400 text-xs">
+        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 shadow-sm dark:shadow-none space-y-1">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
             <span>Maintenance Mode</span>
-            <Power className={`w-4 h-4 ${maintenanceConfig.isActive ? 'text-rose-400' : 'text-slate-400'}`} />
+            <Power className={`w-4 h-4 ${maintenanceConfig.isActive ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'}`} />
           </div>
-          <div className={`text-xl sm:text-2xl font-bold font-mono ${maintenanceConfig.isActive ? 'text-rose-400' : 'text-emerald-400'}`}>
+          <div className={`text-xl sm:text-2xl font-bold font-mono ${maintenanceConfig.isActive ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
             {maintenanceConfig.isActive ? 'ACTIVE' : 'OFF'}
           </div>
-          <span className="text-[10px] text-slate-400 font-mono">Global Gate State</span>
+          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">Global Gate State</span>
         </div>
       </div>
 
       {/* Main Tabs Navigation */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-        <div className="flex flex-wrap items-center gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div className="flex flex-wrap items-center gap-1.5 bg-white dark:bg-slate-900 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none">
           <button
             onClick={() => setActiveTab('attendance')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'attendance'
-                ? 'bg-teal-500 text-slate-950 shadow-md shadow-teal-500/20'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                ? 'bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 shadow-md shadow-teal-500/20'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             <CalendarCheck className="w-4 h-4" />
             <span>Attendance Logs</span>
-            <span className="px-1.5 py-0.2 rounded bg-slate-950/40 text-[10px] font-mono">
+            <span className="px-1.5 py-0.2 rounded bg-black/15 dark:bg-slate-950/40 text-[10px] font-mono">
               {attendanceRecords.length}
             </span>
           </button>
@@ -1397,13 +1398,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             onClick={() => setActiveTab('scholars')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'scholars'
-                ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 shadow-md shadow-emerald-500/20'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             <Users className="w-4 h-4" />
             <span>Scholars & Accounts</span>
-            <span className="px-1.5 py-0.2 rounded bg-slate-950/40 text-[10px] font-mono">
+            <span className="px-1.5 py-0.2 rounded bg-black/15 dark:bg-slate-950/40 text-[10px] font-mono">
               {users.length}
             </span>
           </button>
@@ -1415,13 +1416,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             }}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'quizzes'
-                ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                ? 'bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950 shadow-md shadow-cyan-500/20'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             <BookOpen className="w-4 h-4" />
             <span>All Assessments</span>
-            <span className="px-1.5 py-0.2 rounded bg-slate-950/40 text-[10px] font-mono">
+            <span className="px-1.5 py-0.2 rounded bg-black/15 dark:bg-slate-950/40 text-[10px] font-mono">
               {allQuizzes.length}
             </span>
           </button>
@@ -1430,13 +1431,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             onClick={() => setActiveTab('shared')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'shared'
-                ? 'bg-purple-500 text-white shadow-md shadow-purple-500/20'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                ? 'bg-purple-600 dark:bg-purple-500 text-white shadow-md shadow-purple-500/20'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             <Database className="w-4 h-4" />
             <span>Shared Challenges</span>
-            <span className="px-1.5 py-0.2 rounded bg-slate-950/40 text-[10px] font-mono">
+            <span className="px-1.5 py-0.2 rounded bg-black/15 dark:bg-slate-950/40 text-[10px] font-mono">
               {sharedQuizzes.length}
             </span>
           </button>
@@ -1445,17 +1446,17 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             onClick={() => setActiveTab('feedback')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'feedback'
-                ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                ? 'bg-rose-600 dark:bg-rose-500 text-white shadow-md shadow-rose-500/20'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
-            <Bug className="w-4 h-4 text-rose-400 group-hover:text-white" />
+            <Bug className={`w-4 h-4 ${activeTab === 'feedback' ? 'text-white' : 'text-rose-600 dark:text-rose-400'}`} />
             <span>Feedback & Bugs</span>
-            <span className="px-1.5 py-0.2 rounded bg-slate-950/40 text-[10px] font-mono">
+            <span className="px-1.5 py-0.2 rounded bg-black/15 dark:bg-slate-950/40 text-[10px] font-mono">
               {feedbacks.length}
             </span>
             {feedbacks.filter(f => f.status === 'open').length > 0 && (
-              <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-rose-400" />
             )}
           </button>
 
@@ -1463,13 +1464,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             onClick={() => setActiveTab('chat')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'chat'
-                ? 'bg-blue-500 text-slate-950 shadow-md shadow-blue-500/20'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800'
+                ? 'bg-blue-600 dark:bg-blue-500 text-white dark:text-slate-950 shadow-md shadow-blue-500/20'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             <MessageSquare className="w-4 h-4" />
-            <span>Chats & P2P</span>
-            <span className="px-1.5 py-0.2 rounded bg-slate-950/40 text-[10px] font-mono">
+            <span>Direct & Public Chats</span>
+            <span className="px-1.5 py-0.2 rounded bg-black/15 dark:bg-slate-950/40 text-[10px] font-mono">
               {p2pConversations.length + chatMessages.length}
             </span>
           </button>
@@ -1478,17 +1479,17 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             onClick={() => setActiveTab('security')}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'security'
-                ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20'
-                : 'text-rose-400 hover:text-rose-300 hover:bg-rose-500/10'
+                ? 'bg-rose-600 dark:bg-rose-500 text-white shadow-md shadow-rose-500/20'
+                : 'text-rose-600 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 hover:bg-rose-500/10'
             }`}
           >
             <ShieldAlert className="w-4 h-4" />
             <span>Security Alerts</span>
-            <span className="px-1.5 py-0.2 rounded bg-slate-950/40 text-[10px] font-mono">
+            <span className="px-1.5 py-0.2 rounded bg-black/15 dark:bg-slate-950/40 text-[10px] font-mono">
               {securityAlerts.length}
             </span>
             {securityAlerts.filter(a => a.status === 'unreviewed' || a.status === 'investigating').length > 0 && (
-              <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-rose-400" />
             )}
           </button>
 
@@ -1497,7 +1498,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
               activeTab === 'godmode'
                 ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
-                : 'text-amber-400 hover:text-amber-300 hover:bg-amber-500/10'
+                : 'text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 hover:bg-amber-500/10'
             }`}
           >
             <Sliders className="w-4 h-4" />
@@ -1512,13 +1513,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={`Search ${activeTab}...`}
-            className="w-full pl-9 pr-4 py-2 bg-slate-900 border border-slate-800 rounded-xl text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
+            className="w-full pl-9 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-amber-500 dark:focus:border-amber-400 transition-colors"
           />
-          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="p-1 rounded hover:bg-slate-800 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2"
+              className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2"
             >
               <X className="w-3 h-3" />
             </button>
@@ -1531,10 +1532,10 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
         <div className="space-y-4">
           
           {/* Attendance Filters Bar */}
-          <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 shadow-sm dark:shadow-none">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-slate-400 flex items-center gap-1.5">
-                <Filter className="w-3.5 h-3.5 text-teal-400" />
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 flex items-center gap-1.5">
+                <Filter className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                 <span>Date Filter:</span>
               </span>
 
@@ -1542,8 +1543,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                 onClick={() => setAttendanceDateFilter('')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   attendanceDateFilter === ''
-                    ? 'bg-teal-500 text-slate-950 font-bold'
-                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    ? 'bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 font-bold'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
                 All Dates
@@ -1553,8 +1554,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                 onClick={() => setAttendanceDateFilter(todayIST)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   attendanceDateFilter === todayIST
-                    ? 'bg-teal-500 text-slate-950 font-bold'
-                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                    ? 'bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 font-bold'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                 }`}
               >
                 Today ({todayIST})
@@ -1564,16 +1565,16 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                 type="date"
                 value={attendanceDateFilter}
                 onChange={(e) => setAttendanceDateFilter(e.target.value)}
-                className="px-3 py-1 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-teal-400"
+                className="px-3 py-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-teal-500 dark:focus:border-teal-400"
               />
 
-              <div className="h-4 w-px bg-slate-800 mx-1 hidden sm:block" />
+              <div className="h-4 w-px bg-slate-200 dark:bg-slate-800 mx-1 hidden sm:block" />
 
               {/* Activity Type Filter */}
               <select
                 value={selectedActivityFilter}
                 onChange={(e) => setSelectedActivityFilter(e.target.value)}
-                className="px-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-teal-400"
+                className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-teal-500 dark:focus:border-teal-400"
               >
                 <option value="all">All Activities</option>
                 <option value="manual_checkin">Manual Check-in</option>
@@ -1586,7 +1587,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             <button
               onClick={handleDeleteAllAttendance}
               disabled={actionLoading === 'delete_all_attendance' || attendanceRecords.length === 0}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer disabled:opacity-40"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer disabled:opacity-40"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete All Attendance</span>
@@ -1594,11 +1595,11 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
           </div>
 
           {/* Records Table */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden shadow-xl">
-            <div className="p-4 border-b border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 overflow-hidden shadow-lg dark:shadow-xl">
+            <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
               <span className="font-semibold">Showing {filteredAttendance.length} of {attendanceRecords.length} Attendance Records</span>
               {attendanceDateFilter && (
-                <span className="px-2 py-0.5 rounded bg-teal-500/10 text-teal-400 border border-teal-500/20 font-mono">
+                <span className="px-2 py-0.5 rounded bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20 font-mono">
                   Filtered by Date: {attendanceDateFilter}
                 </span>
               )}
@@ -1606,14 +1607,14 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
             {filteredAttendance.length === 0 ? (
               <div className="p-12 text-center space-y-2">
-                <CalendarCheck className="w-10 h-10 text-slate-600 mx-auto" />
-                <p className="text-sm font-semibold text-slate-300">No attendance entries match this filter</p>
+                <CalendarCheck className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto" />
+                <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No attendance entries match this filter</p>
                 <p className="text-xs text-slate-500">Try clearing the date filter or searching for another student.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-950/80 text-slate-400 uppercase font-mono text-[10px] border-b border-slate-800">
+                  <thead className="bg-slate-100 dark:bg-slate-950/80 text-slate-600 dark:text-slate-400 uppercase font-mono text-[10px] border-b border-slate-200 dark:border-slate-800">
                     <tr>
                       <th className="px-4 py-3">Scholar & Email</th>
                       <th className="px-4 py-3">Date (IST)</th>
@@ -1623,9 +1624,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                       <th className="px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60">
                     {filteredAttendance.map((rec) => (
-                      <tr key={rec.id} className="hover:bg-slate-800/40 transition-colors">
+                      <tr key={rec.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
                             {rec.photoURL ? (
@@ -1633,43 +1634,43 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                                 src={rec.photoURL} 
                                 alt={rec.displayName}
                                 referrerPolicy="no-referrer"
-                                className="w-7 h-7 rounded-full object-cover border border-slate-700 shrink-0" 
+                                className="w-7 h-7 rounded-full object-cover border border-slate-300 dark:border-slate-700 shrink-0" 
                               />
                             ) : (
-                              <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 font-bold shrink-0">
+                              <div className="w-7 h-7 rounded-full bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 font-bold shrink-0">
                                 {rec.displayName ? rec.displayName.charAt(0) : 'U'}
                               </div>
                             )}
                             <div className="min-w-0">
-                              <div className="font-bold text-white truncate">{rec.displayName || 'Scholar'}</div>
-                              <div className="text-[11px] text-slate-400 font-mono truncate">{rec.email || 'No email provided'}</div>
+                              <div className="font-bold text-slate-900 dark:text-white truncate">{rec.displayName || 'Scholar'}</div>
+                              <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">{rec.email || 'No email provided'}</div>
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-3 font-mono text-emerald-400 font-bold">
+                        <td className="px-4 py-3 font-mono text-emerald-600 dark:text-emerald-400 font-bold">
                           {rec.date}
                         </td>
-                        <td className="px-4 py-3 font-mono text-slate-300">
+                        <td className="px-4 py-3 font-mono text-slate-700 dark:text-slate-300">
                           {rec.timeStr || new Date(rec.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                         </td>
                         <td className="px-4 py-3">
                           <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${
                             rec.activityType === 'quiz_completion'
-                              ? 'bg-purple-500/10 text-purple-400 border-purple-500/30'
+                              ? 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/30'
                               : rec.activityType === 'manual_checkin'
-                              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                              : 'bg-blue-500/10 text-blue-400 border-blue-500/30'
+                              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
+                              : 'bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/30'
                           }`}>
                             {rec.activityType === 'quiz_completion' ? `Quiz: ${rec.subjectAttempted || 'Assessment'}` : rec.activityType}
                           </span>
                         </td>
-                        <td className="px-4 py-3 font-mono text-orange-400 font-bold">
+                        <td className="px-4 py-3 font-mono text-orange-600 dark:text-orange-400 font-bold">
                           🔥 {safeNum(rec.currentStreak, 1)}d
                         </td>
                         <td className="px-4 py-3 text-right">
                           <button
                             onClick={() => handleDeleteAttendanceRecord(rec.id)}
-                            className="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg hover:bg-rose-500/15 dark:hover:bg-rose-500/20 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
                             title="Delete this record"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -1692,16 +1693,16 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
           <div className="space-y-4">
             
             {/* Header Action Bar */}
-            <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-3">
+            <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm dark:shadow-none">
               <div>
-                <h3 className="text-sm font-bold text-white">Registered Scholars Directory</h3>
-                <p className="text-xs text-slate-400">Total {users.length} verified accounts logged in via Google Auth</p>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Registered Scholars Directory</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400">Total {users.length} verified accounts logged in via Google Auth</p>
               </div>
 
               <button
                 onClick={handleDeleteAllUsers}
                 disabled={actionLoading === 'delete_all_users' || users.length === 0}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer disabled:opacity-40"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer disabled:opacity-40"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete All Scholars</span>
@@ -1709,16 +1710,16 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             </div>
 
             {/* Scholars Table */}
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 overflow-hidden shadow-xl">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 overflow-hidden shadow-lg dark:shadow-xl">
               {filteredUsers.length === 0 ? (
                 <div className="p-12 text-center space-y-2">
-                  <Users className="w-10 h-10 text-slate-600 mx-auto" />
-                  <p className="text-sm font-semibold text-slate-300">No scholars found</p>
+                  <Users className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto" />
+                  <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No scholars found</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-950/80 text-slate-400 uppercase font-mono text-[10px] border-b border-slate-800">
+                    <thead className="bg-slate-100 dark:bg-slate-950/80 text-slate-600 dark:text-slate-400 uppercase font-mono text-[10px] border-b border-slate-200 dark:border-slate-800">
                       <tr>
                         <th className="px-4 py-3">Scholar & Avatar</th>
                         <th className="px-4 py-3">Email Address</th>
@@ -1729,9 +1730,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                         <th className="px-4 py-3 text-right">Admin Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60">
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60">
                       {filteredUsers.map((u) => (
-                        <tr key={u.uid} className={`hover:bg-slate-800/40 transition-colors ${u.isBanned ? 'bg-rose-950/20' : ''}`}>
+                        <tr key={u.uid} className={`hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors ${u.isBanned ? 'bg-rose-50 dark:bg-rose-950/20' : ''}`}>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-3">
                               {u.photoURL ? (
@@ -1739,18 +1740,18 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                                   src={u.photoURL} 
                                   alt={u.displayName || ''} 
                                   referrerPolicy="no-referrer"
-                                  className={`w-8 h-8 rounded-full object-cover border shrink-0 ${u.isBanned ? 'border-rose-500' : 'border-emerald-400/30'}`} 
+                                  className={`w-8 h-8 rounded-full object-cover border shrink-0 ${u.isBanned ? 'border-rose-500' : 'border-emerald-500/40 dark:border-emerald-400/30'}`} 
                                 />
                               ) : (
-                                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold shrink-0 ${u.isBanned ? 'bg-rose-900/50 text-rose-300' : 'bg-slate-800 text-emerald-400'}`}>
+                                <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold shrink-0 ${u.isBanned ? 'bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300' : 'bg-slate-200 dark:bg-slate-800 text-emerald-700 dark:text-emerald-400'}`}>
                                   {u.displayName ? String(u.displayName).charAt(0) : 'U'}
                                 </div>
                               )}
                               <div className="min-w-0">
                                 <div className="flex items-center gap-1.5">
-                                  <span className="font-bold text-white truncate">{u.displayName || 'Google Scholar'}</span>
+                                  <span className="font-bold text-slate-900 dark:text-white truncate">{u.displayName || 'Google Scholar'}</span>
                                   {u.isBanned && (
-                                    <span className="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40">
+                                    <span className="px-1.5 py-0.2 rounded text-[9px] font-mono font-bold bg-rose-500/15 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-500/30 dark:border-rose-500/40">
                                       BANNED
                                     </span>
                                   )}
@@ -1760,32 +1761,32 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                             </div>
                           </td>
 
-                          <td className="px-4 py-3 font-mono text-emerald-400 font-medium">
+                          <td className="px-4 py-3 font-mono text-emerald-700 dark:text-emerald-400 font-medium">
                             {u.email || 'No email attached'}
                           </td>
 
                           <td className="px-4 py-3">
                             {u.isBanned ? (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-rose-500/15 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-500/30 dark:border-rose-500/40">
                                 Suspended
                               </span>
                             ) : (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
                                 Active
                               </span>
                             )}
                           </td>
 
                           <td className="px-4 py-3">
-                            <div className="font-bold text-white font-mono">{safeNum(u.totalScore)} pts</div>
-                            <div className="text-[10px] text-slate-400">{safeNum(u.quizzesCompleted)} quizzes • {safeNum(u.totalQuestionsAnswered)} Qs</div>
+                            <div className="font-bold text-slate-900 dark:text-white font-mono">{safeNum(u.totalScore)} pts</div>
+                            <div className="text-[10px] text-slate-500 dark:text-slate-400">{safeNum(u.quizzesCompleted)} quizzes • {safeNum(u.totalQuestionsAnswered)} Qs</div>
                           </td>
 
-                          <td className="px-4 py-3 font-mono text-orange-400 font-bold">
+                          <td className="px-4 py-3 font-mono text-orange-600 dark:text-orange-400 font-bold">
                             🔥 {safeNum(u.currentStreak, 1)}d
                           </td>
 
-                          <td className="px-4 py-3 text-slate-400 text-[11px] font-mono">
+                          <td className="px-4 py-3 text-slate-500 dark:text-slate-400 text-[11px] font-mono">
                             {safeFormatDate(u.lastLoginAt)}
                           </td>
 
@@ -1796,8 +1797,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                               disabled={actionLoading === `ban_${u.uid}`}
                               className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
                                 u.isBanned
-                                  ? 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/30'
-                                  : 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border-rose-500/30'
+                                  ? 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                                  : 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border-rose-500/30'
                               }`}
                               title={u.isBanned ? 'Lift Ban' : 'Ban User'}
                             >
@@ -1806,14 +1807,14 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
                             <button
                               onClick={() => handleInspectUser(u)}
-                              className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition-colors cursor-pointer"
+                              className="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition-colors cursor-pointer"
                             >
                               Inspect
                             </button>
 
                             <button
                               onClick={() => handleDeleteUser(u.uid, u.displayName || 'Scholar')}
-                              className="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg hover:bg-rose-500/15 dark:hover:bg-rose-500/20 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
                               title="Delete Scholar Account"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -1835,16 +1836,16 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
       {activeTab === 'quizzes' && (
         <div className="space-y-4">
           {/* Header & Controls Bar */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
+          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm dark:shadow-none">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm sm:text-base font-bold text-white">All Assessments & Quizzes</h3>
-                  <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-[10px] font-mono font-bold">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">All Assessments & Quizzes</h3>
+                  <span className="px-2 py-0.5 rounded-full bg-cyan-500/15 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 border border-cyan-500/30 text-[10px] font-mono font-bold">
                     {filteredAndSortedQuizzes.length} Quizzes Found
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                   Complete repository of quizzes created and attempted by scholars across all classes
                 </p>
               </div>
@@ -1853,25 +1854,25 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                 <button
                   onClick={loadAllQuizzes}
                   disabled={isLoadingAllQuizzes}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
                   title="Reload all assessments"
                 >
-                  <RefreshCw className={`w-3.5 h-3.5 ${isLoadingAllQuizzes ? 'animate-spin text-cyan-400' : ''}`} />
+                  <RefreshCw className={`w-3.5 h-3.5 ${isLoadingAllQuizzes ? 'animate-spin text-cyan-600 dark:text-cyan-400' : ''}`} />
                   <span>Refresh</span>
                 </button>
               </div>
             </div>
 
             {/* View Mode & Filter Controls */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800/80">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800/80">
               {/* View Mode Switcher */}
-              <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
                 <button
                   onClick={() => setQuizViewMode('all')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     quizViewMode === 'all'
-                      ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   Chronological List ({allQuizzes.length})
@@ -1880,8 +1881,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                   onClick={() => setQuizViewMode('by_user')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                     quizViewMode === 'by_user'
-                      ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950 shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   Group by Scholar ({quizzesGroupedByUser.length})
@@ -1891,56 +1892,56 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
               {/* Filters & Sorting */}
               <div className="flex flex-wrap items-center gap-2">
                 {/* Sort Dropdown */}
-                <div className="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-800 text-xs">
+                <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
                   <span className="text-slate-500">Sort:</span>
                   <select
                     value={quizSortBy}
                     onChange={(e) => setQuizSortBy(e.target.value as any)}
-                    className="bg-transparent text-white font-medium focus:outline-none cursor-pointer"
+                    className="bg-transparent text-slate-900 dark:text-white font-medium focus:outline-none cursor-pointer"
                   >
-                    <option value="date" className="bg-slate-900 text-white">Date (Newest)</option>
-                    <option value="score" className="bg-slate-900 text-white">Score (Highest %)</option>
-                    <option value="subject" className="bg-slate-900 text-white">Subject (A-Z)</option>
-                    <option value="user" className="bg-slate-900 text-white">Scholar Name</option>
+                    <option value="date" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Date (Newest)</option>
+                    <option value="score" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Score (Highest %)</option>
+                    <option value="subject" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Subject (A-Z)</option>
+                    <option value="user" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Scholar Name</option>
                   </select>
                 </div>
 
                 {/* Class Filter */}
-                <div className="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-800 text-xs">
+                <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
                   <span className="text-slate-500">Class:</span>
                   <select
                     value={quizClassFilter}
                     onChange={(e) => setQuizClassFilter(e.target.value)}
-                    className="bg-transparent text-white font-medium focus:outline-none cursor-pointer"
+                    className="bg-transparent text-slate-900 dark:text-white font-medium focus:outline-none cursor-pointer"
                   >
-                    <option value="all" className="bg-slate-900 text-white">All Classes</option>
-                    <option value="Class 6" className="bg-slate-900 text-white">Class 6</option>
-                    <option value="Class 7" className="bg-slate-900 text-white">Class 7</option>
-                    <option value="Class 8" className="bg-slate-900 text-white">Class 8</option>
-                    <option value="Class 9" className="bg-slate-900 text-white">Class 9</option>
-                    <option value="Class 10" className="bg-slate-900 text-white">Class 10</option>
+                    <option value="all" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">All Classes</option>
+                    <option value="Class 6" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Class 6</option>
+                    <option value="Class 7" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Class 7</option>
+                    <option value="Class 8" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Class 8</option>
+                    <option value="Class 9" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Class 9</option>
+                    <option value="Class 10" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Class 10</option>
                   </select>
                 </div>
 
                 {/* Subject Filter */}
-                <div className="flex items-center gap-1.5 bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-800 text-xs">
+                <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-950 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs">
                   <span className="text-slate-500">Subject:</span>
                   <select
                     value={quizSubjectFilter}
                     onChange={(e) => setQuizSubjectFilter(e.target.value)}
-                    className="bg-transparent text-white font-medium focus:outline-none cursor-pointer"
+                    className="bg-transparent text-slate-900 dark:text-white font-medium focus:outline-none cursor-pointer"
                   >
-                    <option value="all" className="bg-slate-900 text-white">All Subjects</option>
-                    <option value="Science" className="bg-slate-900 text-white">Science</option>
-                    <option value="Mathematics" className="bg-slate-900 text-white">Mathematics</option>
-                    <option value="Social Science" className="bg-slate-900 text-white">Social Science</option>
-                    <option value="Physics" className="bg-slate-900 text-white">Physics</option>
-                    <option value="Chemistry" className="bg-slate-900 text-white">Chemistry</option>
-                    <option value="Biology" className="bg-slate-900 text-white">Biology</option>
-                    <option value="History" className="bg-slate-900 text-white">History</option>
-                    <option value="Geography" className="bg-slate-900 text-white">Geography</option>
-                    <option value="Civics" className="bg-slate-900 text-white">Civics</option>
-                    <option value="Economics" className="bg-slate-900 text-white">Economics</option>
+                    <option value="all" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">All Subjects</option>
+                    <option value="Science" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Science</option>
+                    <option value="Mathematics" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Mathematics</option>
+                    <option value="Social Science" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Social Science</option>
+                    <option value="Physics" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Physics</option>
+                    <option value="Chemistry" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Chemistry</option>
+                    <option value="Biology" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Biology</option>
+                    <option value="History" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">History</option>
+                    <option value="Geography" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Geography</option>
+                    <option value="Civics" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Civics</option>
+                    <option value="Economics" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Economics</option>
                   </select>
                 </div>
               </div>
@@ -1949,18 +1950,18 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
           {/* Loading State */}
           {isLoadingAllQuizzes && (
-            <div className="p-12 text-center text-slate-400 space-y-3">
-              <RefreshCw className="w-8 h-8 animate-spin mx-auto text-cyan-400" />
+            <div className="p-12 text-center text-slate-500 dark:text-slate-400 space-y-3">
+              <RefreshCw className="w-8 h-8 animate-spin mx-auto text-cyan-600 dark:text-cyan-400" />
               <p className="text-sm">Fetching quizzes and assessments from database...</p>
             </div>
           )}
 
           {/* No Quizzes Match */}
           {!isLoadingAllQuizzes && filteredAndSortedQuizzes.length === 0 && (
-            <div className="p-12 rounded-3xl bg-slate-900/60 border border-slate-800 text-center space-y-3">
-              <BookOpen className="w-10 h-10 text-slate-600 mx-auto" />
-              <h4 className="text-base font-bold text-white">No Quizzes Found</h4>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto">
+            <div className="p-12 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+              <BookOpen className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto" />
+              <h4 className="text-base font-bold text-slate-900 dark:text-white">No Quizzes Found</h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                 No quiz assessments match the selected search query or filters.
               </p>
             </div>
@@ -1968,11 +1969,11 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
           {/* FLAT LIST VIEW */}
           {!isLoadingAllQuizzes && quizViewMode === 'all' && filteredAndSortedQuizzes.length > 0 && (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 overflow-hidden shadow-xl">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 overflow-hidden shadow-lg dark:shadow-xl">
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-800 bg-slate-900/90 text-[11px] font-mono text-slate-400 uppercase tracking-wider">
+                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/90 text-[11px] font-mono text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                       <th className="p-3.5 font-bold">Scholar</th>
                       <th className="p-3.5 font-bold">Curriculum</th>
                       <th className="p-3.5 font-bold">Topics / Description</th>
@@ -1981,30 +1982,30 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                       <th className="p-3.5 font-bold text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 text-xs">
+                  <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 text-xs">
                     {filteredAndSortedQuizzes.map((quiz) => {
                       const pct = quiz.total > 0 ? Math.round((quiz.score / quiz.total) * 100) : 0;
                       return (
-                        <tr key={quiz.id} className="hover:bg-slate-800/40 transition-colors">
+                        <tr key={quiz.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
                           <td className="p-3.5">
                             <div className="flex items-center gap-2.5">
                               {quiz.userPhoto ? (
                                 <img
                                   src={quiz.userPhoto}
                                   alt=""
-                                  className="w-7 h-7 rounded-full object-cover border border-slate-700"
+                                  className="w-7 h-7 rounded-full object-cover border border-slate-300 dark:border-slate-700"
                                   referrerPolicy="no-referrer"
                                 />
                               ) : (
-                                <div className="w-7 h-7 rounded-full bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 font-bold flex items-center justify-center text-[10px]">
+                                <div className="w-7 h-7 rounded-full bg-cyan-500/15 dark:bg-cyan-500/20 border border-cyan-500/30 text-cyan-700 dark:text-cyan-300 font-bold flex items-center justify-center text-[10px]">
                                   {(quiz.userDisplayName || 'S').charAt(0).toUpperCase()}
                                 </div>
                               )}
                               <div className="min-w-0">
-                                <div className="font-bold text-white truncate">
+                                <div className="font-bold text-slate-900 dark:text-white truncate">
                                   {quiz.userDisplayName || 'Scholar'}
                                 </div>
-                                <div className="text-[10px] text-slate-400 truncate">
+                                <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                                   {quiz.userEmail || quiz.userId || 'Guest'}
                                 </div>
                               </div>
@@ -2012,14 +2013,14 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                           </td>
 
                           <td className="p-3.5">
-                            <div className="font-bold text-slate-200">{quiz.subject}</div>
-                            <span className="inline-block px-1.5 py-0.2 rounded bg-slate-800 text-[10px] font-mono text-cyan-400 mt-0.5">
+                            <div className="font-bold text-slate-800 dark:text-slate-200">{quiz.subject}</div>
+                            <span className="inline-block px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-cyan-700 dark:text-cyan-400 mt-0.5">
                               {quiz.class || 'NCERT'}
                             </span>
                           </td>
 
                           <td className="p-3.5 max-w-xs">
-                            <div className="text-slate-300 truncate">
+                            <div className="text-slate-700 dark:text-slate-300 truncate">
                               {quiz.topics && quiz.topics.length > 0
                                 ? quiz.topics.join(', ')
                                 : `${quiz.subject} Assessment`}
@@ -2034,10 +2035,10 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                               <span
                                 className={`px-2 py-0.5 rounded-lg text-xs font-mono font-bold ${
                                   pct >= 80
-                                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                    ? 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                                     : pct >= 50
-                                    ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                                    : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                                    ? 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30'
+                                    : 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-500/30'
                                 }`}
                               >
                                 {quiz.score} / {quiz.total} ({pct}%)
@@ -2045,7 +2046,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                             </div>
                           </td>
 
-                          <td className="p-3.5 font-mono text-[11px] text-slate-400">
+                          <td className="p-3.5 font-mono text-[11px] text-slate-600 dark:text-slate-400">
                             <div>{quiz.date}</div>
                             <div className="text-[10px] text-slate-500">{quiz.timeIST || ''}</div>
                           </td>
@@ -2055,7 +2056,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                               {quiz.questions && quiz.questions.length > 0 && (
                                 <button
                                   onClick={() => setInspectingQuizRecord(quiz)}
-                                  className="px-2.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs font-semibold transition-colors cursor-pointer"
+                                  className="px-2.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 border border-cyan-500/30 text-xs font-semibold transition-colors cursor-pointer"
                                   title="Inspect questions and rationale"
                                 >
                                   Inspect
@@ -2065,7 +2066,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                               <button
                                 onClick={() => handleDeleteQuizAttempt(quiz)}
                                 disabled={actionLoading === `delete_quiz_${quiz.id}`}
-                                className="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 transition-colors cursor-pointer disabled:opacity-40"
+                                className="p-1.5 rounded-lg hover:bg-rose-500/15 dark:hover:bg-rose-500/20 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer disabled:opacity-40"
                                 title="Delete this quiz attempt"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -2085,39 +2086,39 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
           {!isLoadingAllQuizzes && quizViewMode === 'by_user' && quizzesGroupedByUser.length > 0 && (
             <div className="space-y-4">
               {quizzesGroupedByUser.map((group) => (
-                <div key={group.userId} className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-3 shadow-lg">
+                <div key={group.userId} className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 space-y-3 shadow-md dark:shadow-lg">
                   {/* Scholar Summary Header */}
-                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-800/80">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800/80">
                     <div className="flex items-center gap-3">
                       {group.photo ? (
                         <img
                           src={group.photo}
                           alt=""
-                          className="w-10 h-10 rounded-full object-cover border border-slate-700"
+                          className="w-10 h-10 rounded-full object-cover border border-slate-300 dark:border-slate-700"
                           referrerPolicy="no-referrer"
                         />
                       ) : (
-                        <div className="w-10 h-10 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 font-bold flex items-center justify-center text-sm">
+                        <div className="w-10 h-10 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold flex items-center justify-center text-sm">
                           {group.displayName.charAt(0).toUpperCase()}
                         </div>
                       )}
                       <div>
-                        <h4 className="font-bold text-white text-sm sm:text-base flex items-center gap-2">
+                        <h4 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base flex items-center gap-2">
                           {group.displayName}
-                          <span className="px-2 py-0.2 rounded bg-slate-800 text-[10px] font-mono text-slate-400 font-normal">
+                          <span className="px-2 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-500 dark:text-slate-400 font-normal">
                             {group.userId}
                           </span>
                         </h4>
-                        <div className="text-xs text-slate-400">{group.email || 'No email provided'}</div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400">{group.email || 'No email provided'}</div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-3">
                       <div className="text-right">
-                        <div className="text-xs font-mono font-bold text-cyan-400">
+                        <div className="text-xs font-mono font-bold text-cyan-700 dark:text-cyan-400">
                           {group.quizzes.length} Quizzes Taken
                         </div>
-                        <div className="text-[10px] text-slate-400 font-mono">
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                           Avg: {group.avgAccuracy}% ({group.totalScore}/{group.totalQuestions} Qs)
                         </div>
                       </div>
@@ -2131,27 +2132,27 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                       return (
                         <div
                           key={quiz.id}
-                          className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:bg-slate-950 transition-colors"
+                          className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:bg-slate-100 dark:hover:bg-slate-950 transition-colors"
                         >
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="font-bold text-xs text-white">{quiz.subject}</span>
-                              <span className="px-1.5 py-0.2 rounded bg-slate-800 text-[10px] font-mono text-cyan-400">
+                              <span className="font-bold text-xs text-slate-900 dark:text-white">{quiz.subject}</span>
+                              <span className="px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-800 text-[10px] font-mono text-cyan-700 dark:text-cyan-400">
                                 {quiz.class}
                               </span>
                               <span
                                 className={`px-2 py-0.2 rounded text-[11px] font-mono font-bold ${
                                   pct >= 80
-                                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                    ? 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                                     : pct >= 50
-                                    ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                                    : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                                    ? 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30'
+                                    : 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-500/30'
                                 }`}
                               >
                                 {quiz.score}/{quiz.total} ({pct}%)
                               </span>
                             </div>
-                            <p className="text-[11px] text-slate-400 mt-1 truncate">
+                            <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 truncate">
                               {quiz.topics && quiz.topics.length > 0 ? quiz.topics.join(', ') : 'Standard Assessment'} • {quiz.date} {quiz.timeIST || ''}
                             </p>
                           </div>
@@ -2160,7 +2161,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                             {quiz.questions && quiz.questions.length > 0 && (
                               <button
                                 onClick={() => setInspectingQuizRecord(quiz)}
-                                className="px-2.5 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs font-semibold transition-colors cursor-pointer"
+                                className="px-2.5 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 border border-cyan-500/30 text-xs font-semibold transition-colors cursor-pointer"
                               >
                                 Inspect Questions
                               </button>
@@ -2168,7 +2169,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                             <button
                               onClick={() => handleDeleteQuizAttempt(quiz)}
                               disabled={actionLoading === `delete_quiz_${quiz.id}`}
-                              className="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg hover:bg-rose-500/15 dark:hover:bg-rose-500/20 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
                               title="Delete Quiz"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -2188,15 +2189,15 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
       {/* ===================== TAB 3: SHARED CHALLENGES ===================== */}
       {activeTab === 'shared' && (
         <div className="space-y-4">
-          <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 shadow-sm dark:shadow-none">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-white">Community Challenge Vault</h3>
-                <span className="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px] font-mono font-bold">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Community Challenge Vault</h3>
+                <span className="px-2 py-0.5 rounded-full bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 text-[10px] font-mono font-bold">
                   {sharedQuizzes.length} Total
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 Public challenge quizzes created by scholars. Copy the actual link to share or test any challenge directly.
               </p>
             </div>
@@ -2204,7 +2205,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             <button
               onClick={handleDeleteAllSharedQuizzes}
               disabled={actionLoading === 'delete_all_shared' || sharedQuizzes.length === 0}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer disabled:opacity-40"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer disabled:opacity-40"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete All Shared Quizzes</span>
@@ -2212,9 +2213,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
           </div>
 
           {filteredSharedQuizzes.length === 0 ? (
-            <div className="p-12 text-center rounded-2xl bg-slate-900/50 border border-slate-800 space-y-3">
-              <Database className="w-10 h-10 text-slate-600 mx-auto" />
-              <div className="text-sm font-semibold text-white">No Shared Challenges Found</div>
+            <div className="p-12 text-center rounded-2xl bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 space-y-3">
+              <Database className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto" />
+              <div className="text-sm font-semibold text-slate-900 dark:text-white">No Shared Challenges Found</div>
               <p className="text-xs text-slate-500 max-w-sm mx-auto">
                 {searchQuery ? `No challenge matches "${searchQuery}". Try clearing search.` : 'No community challenge quizzes have been published yet.'}
               </p>
@@ -2229,26 +2230,26 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                 return (
                   <div 
                     key={quiz.id} 
-                    className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between gap-4 shadow-lg hover:border-slate-700/80 transition-all"
+                    className="p-5 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-4 shadow-md dark:shadow-lg hover:border-slate-300 dark:hover:border-slate-700/80 transition-all"
                   >
                     <div className="space-y-3">
                       {/* Code Badge, Copy Code & Delete */}
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px] font-mono font-bold">
+                            <span className="px-2 py-0.5 rounded bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 text-[10px] font-mono font-bold">
                               Code: {quiz.id}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleCopySharedCode(quiz.id)}
-                              className="px-1.5 py-0.5 rounded hover:bg-purple-500/20 text-purple-400 hover:text-purple-200 border border-purple-500/20 transition-colors text-[10px] font-medium flex items-center gap-1 cursor-pointer"
+                              className="px-1.5 py-0.5 rounded hover:bg-purple-500/15 dark:hover:bg-purple-500/20 text-purple-600 dark:text-purple-400 hover:text-purple-800 dark:hover:text-purple-200 border border-purple-500/25 dark:border-purple-500/20 transition-colors text-[10px] font-medium flex items-center gap-1 cursor-pointer"
                               title="Copy 6-char challenge access code"
                             >
                               {isCodeCopied ? (
                                 <>
-                                  <Check className="w-2.5 h-2.5 text-emerald-400" />
-                                  <span className="text-emerald-400">Copied</span>
+                                  <Check className="w-2.5 h-2.5 text-emerald-600 dark:text-emerald-400" />
+                                  <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
                                 </>
                               ) : (
                                 <>
@@ -2258,14 +2259,14 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                               )}
                             </button>
                           </div>
-                          <h4 className="font-bold text-sm text-white mt-1.5 line-clamp-2" title={quiz.title}>
+                          <h4 className="font-bold text-sm text-slate-900 dark:text-white mt-1.5 line-clamp-2" title={quiz.title}>
                             {quiz.title}
                           </h4>
                         </div>
 
                         <button
                           onClick={() => handleDeleteSharedQuiz(quiz.id)}
-                          className="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 transition-colors shrink-0"
+                          className="p-1.5 rounded-lg hover:bg-rose-500/15 dark:hover:bg-rose-500/20 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors shrink-0"
                           title="Delete Shared Quiz"
                         >
                           <Trash2 className="w-4 h-4" />
@@ -2273,29 +2274,29 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                       </div>
 
                       {/* Metadata Details */}
-                      <div className="text-xs text-slate-400 space-y-1 font-mono bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/60">
-                        <div className="text-slate-300 font-medium">{quiz.config.class} • {quiz.config.subject} • {quiz.config.strength}</div>
-                        <div className="flex items-center justify-between text-slate-400">
+                      <div className="text-xs text-slate-500 dark:text-slate-400 space-y-1 font-mono bg-slate-50 dark:bg-slate-950/50 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800/60">
+                        <div className="text-slate-700 dark:text-slate-300 font-medium">{quiz.config.class} • {quiz.config.subject} • {quiz.config.strength}</div>
+                        <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
                           <span>{quiz.questions?.length || 0} Questions</span>
-                          <span className="text-purple-400 font-semibold">{quiz.playsCount || 0} Plays</span>
+                          <span className="text-purple-600 dark:text-purple-400 font-semibold">{quiz.playsCount || 0} Plays</span>
                         </div>
                         <div className="text-slate-500 text-[10px] truncate">Author: {quiz.creatorName || 'Anonymous Scholar'}</div>
                       </div>
 
                       {/* Actual Link Preview */}
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                        <div className="flex items-center justify-between text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                           <span>Actual Link</span>
                           {isLinkCopied && (
-                            <span className="text-emerald-400 font-bold lowercase tracking-normal flex items-center gap-1">
+                            <span className="text-emerald-600 dark:text-emerald-400 font-bold lowercase tracking-normal flex items-center gap-1">
                               <Check className="w-3 h-3" /> copied!
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs">
-                          <Globe className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                        <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+                          <Globe className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" />
                           <span 
-                            className="text-[11px] font-mono text-slate-300 truncate flex-1 select-all cursor-pointer"
+                            className="text-[11px] font-mono text-slate-700 dark:text-slate-300 truncate flex-1 select-all cursor-pointer"
                             title={challengeUrl}
                             onClick={() => handleCopySharedLink(quiz.id, quiz.title)}
                           >
@@ -2306,20 +2307,20 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                     </div>
 
                     {/* Action Buttons: Copy Actual Link & Open in Tab */}
-                    <div className="pt-2 border-t border-slate-800/80 flex items-center gap-2">
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800/80 flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => handleCopySharedLink(quiz.id, quiz.title)}
                         className={`flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                           isLinkCopied
-                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-sm'
+                            ? 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40 shadow-sm'
                             : 'bg-purple-600 hover:bg-purple-500 text-white shadow-md shadow-purple-600/20 active:scale-[0.98]'
                         }`}
                         title="Copy the actual direct URL to share with scholars"
                       >
                         {isLinkCopied ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                             <span>Link Copied!</span>
                           </>
                         ) : (
@@ -2334,7 +2335,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                         href={challengeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 transition-colors flex items-center justify-center shrink-0"
+                        className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700/80 transition-colors flex items-center justify-center shrink-0"
                         title="Open challenge in new tab"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -2354,57 +2355,57 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
           
           {/* Header & Metrics */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1">
-              <span className="text-xs text-slate-400 font-semibold flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none space-y-1">
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-semibold flex items-center justify-between">
                 <span>Total Reports</span>
-                <Bug className="w-4 h-4 text-rose-400" />
+                <Bug className="w-4 h-4 text-rose-600 dark:text-rose-400" />
               </span>
-              <div className="text-2xl font-bold font-mono text-white">
+              <div className="text-2xl font-bold font-mono text-slate-900 dark:text-white">
                 {feedbacks.length}
               </div>
               <span className="text-[10px] text-slate-500 font-mono">All Submitted Tickets</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-900 border border-rose-500/30 space-y-1 bg-rose-500/5">
-              <span className="text-xs text-rose-300 font-semibold flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-500/5 border border-rose-200 dark:border-rose-500/30 space-y-1">
+              <span className="text-xs text-rose-700 dark:text-rose-300 font-semibold flex items-center justify-between">
                 <span>Open / Pending</span>
-                <Clock className="w-4 h-4 text-rose-400" />
+                <Clock className="w-4 h-4 text-rose-600 dark:text-rose-400" />
               </span>
-              <div className="text-2xl font-bold font-mono text-rose-400">
+              <div className="text-2xl font-bold font-mono text-rose-600 dark:text-rose-400">
                 {feedbacks.filter(f => f.status === 'open').length}
               </div>
-              <span className="text-[10px] text-rose-400/80 font-mono">Requires Triage</span>
+              <span className="text-[10px] text-rose-600/80 dark:text-rose-400/80 font-mono">Requires Triage</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-900 border border-cyan-500/30 space-y-1 bg-cyan-500/5">
-              <span className="text-xs text-cyan-300 font-semibold flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-cyan-50 dark:bg-cyan-500/5 border border-cyan-200 dark:border-cyan-500/30 space-y-1">
+              <span className="text-xs text-cyan-700 dark:text-cyan-300 font-semibold flex items-center justify-between">
                 <span>Under Review</span>
-                <RotateCw className="w-4 h-4 text-cyan-400" />
+                <RotateCw className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
               </span>
-              <div className="text-2xl font-bold font-mono text-cyan-400">
+              <div className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400">
                 {feedbacks.filter(f => f.status === 'under_review').length}
               </div>
-              <span className="text-[10px] text-cyan-400/80 font-mono">Being Investigated</span>
+              <span className="text-[10px] text-cyan-600/80 dark:text-cyan-400/80 font-mono">Being Investigated</span>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-900 border border-emerald-500/30 space-y-1 bg-emerald-500/5">
-              <span className="text-xs text-emerald-300 font-semibold flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-500/5 border border-emerald-200 dark:border-emerald-500/30 space-y-1">
+              <span className="text-xs text-emerald-700 dark:text-emerald-300 font-semibold flex items-center justify-between">
                 <span>Resolved & Fixed</span>
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               </span>
-              <div className="text-2xl font-bold font-mono text-emerald-400">
+              <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
                 {feedbacks.filter(f => f.status === 'resolved').length}
               </div>
-              <span className="text-[10px] text-emerald-400/80 font-mono">Completed</span>
+              <span className="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 font-mono">Completed</span>
             </div>
           </div>
 
           {/* Action Bar & Filters */}
-          <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-3">
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 shadow-sm dark:shadow-none">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-300 flex items-center gap-1.5">
-                  <Filter className="w-3.5 h-3.5 text-rose-400" />
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                  <Filter className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                   <span>Status Filter:</span>
                 </span>
                 
@@ -2424,12 +2425,12 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                       onClick={() => setFeedbackStatusFilter(st)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                         isSelected
-                          ? 'bg-rose-500 text-white font-bold shadow-md shadow-rose-500/20'
-                          : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                          ? 'bg-rose-600 dark:bg-rose-500 text-white font-bold shadow-md shadow-rose-500/20'
+                          : 'bg-slate-100 dark:bg-slate-950 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
                       }`}
                     >
                       <span>{labels[st]}</span>
-                      <span className="px-1.5 py-0.2 rounded-full bg-slate-900/60 text-[10px] font-mono">
+                      <span className="px-1.5 py-0.2 rounded-full bg-black/10 dark:bg-slate-900/60 text-[10px] font-mono">
                         {count}
                       </span>
                     </button>
@@ -2441,17 +2442,17 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                 <button
                   onClick={handlePurgeResolvedFeedbacks}
                   disabled={actionLoading === 'purge_resolved_fb' || feedbacks.filter(f => f.status === 'resolved' || f.status === 'closed').length === 0}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-all cursor-pointer disabled:opacity-40"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-all cursor-pointer disabled:opacity-40"
                   title="Remove resolved & closed tickets"
                 >
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Purge Resolved ({feedbacks.filter(f => f.status === 'resolved' || f.status === 'closed').length})</span>
                 </button>
 
                 <button
                   onClick={handleDeleteAllFeedbacks}
                   disabled={actionLoading === 'delete_all_feedbacks' || feedbacks.length === 0}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer disabled:opacity-40"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer disabled:opacity-40"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Purge All</span>
@@ -2460,13 +2461,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             </div>
 
             {/* Category & Severity Selectors */}
-            <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-800/80">
+            <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-slate-200 dark:border-slate-800/80">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-semibold text-slate-400">Category:</span>
+                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Category:</span>
                 <select
                   value={feedbackCategoryFilter}
                   onChange={(e) => setFeedbackCategoryFilter(e.target.value as any)}
-                  className="px-2.5 py-1 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-rose-400 cursor-pointer"
+                  className="px-2.5 py-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-rose-500 dark:focus:border-rose-400 cursor-pointer"
                 >
                   <option value="all">All Categories</option>
                   <option value="bug">Bug Reports</option>
@@ -2477,11 +2478,11 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-semibold text-slate-400">Severity:</span>
+                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">Severity:</span>
                 <select
                   value={feedbackSeverityFilter}
                   onChange={(e) => setFeedbackSeverityFilter(e.target.value as any)}
-                  className="px-2.5 py-1 bg-slate-950 border border-slate-800 rounded-lg text-xs text-slate-200 focus:outline-none focus:border-rose-400 cursor-pointer"
+                  className="px-2.5 py-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-rose-500 dark:focus:border-rose-400 cursor-pointer"
                 >
                   <option value="all">All Severities</option>
                   <option value="critical">Critical</option>
@@ -2499,12 +2500,12 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
           {/* Feedback Items List */}
           {filteredFeedbacks.length === 0 ? (
-            <div className="text-center py-16 bg-slate-900/60 rounded-3xl border border-slate-800 space-y-3">
-              <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-500 mx-auto">
+            <div className="text-center py-16 bg-white dark:bg-slate-900/60 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500 mx-auto">
                 <Bug className="w-6 h-6" />
               </div>
-              <h4 className="text-sm font-bold text-white">No Feedback Reports Found</h4>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto">
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">No Feedback Reports Found</h4>
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                 {searchQuery || feedbackStatusFilter !== 'all' 
                   ? 'No tickets match the current filters and search criteria.' 
                   : 'Scholars have not submitted any bug reports or feedback yet.'}
@@ -2514,24 +2515,24 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             <div className="space-y-3">
               {filteredFeedbacks.map((item) => {
                 const categoryBadge: Record<string, { label: string; color: string; icon: any }> = {
-                  bug: { label: 'Bug Report', color: 'bg-rose-500/10 text-rose-400 border-rose-500/30', icon: Bug },
-                  content_error: { label: 'NCERT Content', color: 'bg-amber-500/10 text-amber-400 border-amber-500/30', icon: BookOpen },
-                  feature_request: { label: 'Feature Request', color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30', icon: Sparkles },
-                  general: { label: 'General Feedback', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30', icon: MessageSquare }
+                  bug: { label: 'Bug Report', color: 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30', icon: Bug },
+                  content_error: { label: 'NCERT Content', color: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30', icon: BookOpen },
+                  feature_request: { label: 'Feature Request', color: 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border-cyan-500/30', icon: Sparkles },
+                  general: { label: 'General Feedback', color: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30', icon: MessageSquare }
                 };
 
                 const severityBadge: Record<string, { label: string; color: string }> = {
-                  critical: { label: 'CRITICAL', color: 'bg-rose-600 text-white font-black animate-pulse' },
-                  high: { label: 'HIGH', color: 'bg-orange-500/20 text-orange-400 border border-orange-500/40 font-bold' },
-                  medium: { label: 'MEDIUM', color: 'bg-amber-500/20 text-amber-400 border border-amber-500/40' },
-                  low: { label: 'LOW', color: 'bg-slate-800 text-slate-400 border border-slate-700' }
+                  critical: { label: 'CRITICAL', color: 'bg-rose-600 text-white font-black' },
+                  high: { label: 'HIGH', color: 'bg-orange-500/15 dark:bg-orange-500/20 text-orange-700 dark:text-orange-400 border border-orange-500/40 font-bold' },
+                  medium: { label: 'MEDIUM', color: 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/40' },
+                  low: { label: 'LOW', color: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700' }
                 };
 
                 const statusBadge: Record<string, { label: string; color: string }> = {
-                  open: { label: 'OPEN', color: 'bg-amber-500/20 text-amber-400 border-amber-500/40' },
-                  under_review: { label: 'UNDER REVIEW', color: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/40' },
-                  resolved: { label: 'RESOLVED', color: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' },
-                  closed: { label: 'CLOSED', color: 'bg-slate-800 text-slate-400 border-slate-700' }
+                  open: { label: 'OPEN', color: 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border-amber-500/40' },
+                  under_review: { label: 'UNDER REVIEW', color: 'bg-cyan-500/15 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 border-cyan-500/40' },
+                  resolved: { label: 'RESOLVED', color: 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border-emerald-500/40' },
+                  closed: { label: 'CLOSED', color: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700' }
                 };
 
                 const catInfo = categoryBadge[item.category] || categoryBadge.bug;
@@ -2543,16 +2544,16 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                 return (
                   <div
                     key={item.id}
-                    className={`p-5 rounded-2xl bg-slate-900/80 border transition-all space-y-4 shadow-lg ${
+                    className={`p-5 rounded-2xl bg-white dark:bg-slate-900/80 border transition-all space-y-4 shadow-md dark:shadow-lg ${
                       item.status === 'open' 
-                        ? 'border-slate-700 hover:border-slate-600' 
+                        ? 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-600' 
                         : item.status === 'resolved'
-                        ? 'border-emerald-500/20 bg-emerald-500/[0.02]'
-                        : 'border-slate-800'
+                        ? 'border-emerald-500/30 dark:border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-500/[0.02]'
+                        : 'border-slate-200 dark:border-slate-800'
                     }`}
                   >
                     {/* Top Meta Bar */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-slate-800/80">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-slate-200 dark:border-slate-800/80">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className={`px-2.5 py-0.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 ${catInfo.color}`}>
                           <CatIcon className="w-3.5 h-3.5" />
@@ -2568,13 +2569,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                         </span>
 
                         {(item.relatedClass || item.relatedSubject) && (
-                          <span className="px-2 py-0.5 rounded-lg bg-slate-950 text-[10px] font-mono text-slate-400 border border-slate-800">
+                          <span className="px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-950 text-[10px] font-mono text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-800">
                             {item.relatedClass ? `${item.relatedClass}` : ''} {item.relatedSubject ? `• ${item.relatedSubject}` : ''}
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-3 text-right text-[11px] font-mono text-slate-400">
+                      <div className="flex items-center gap-3 text-right text-[11px] font-mono text-slate-500 dark:text-slate-400">
                         <span>{item.timeIST || item.date}</span>
                         <span className="text-[9px] text-slate-400">ID: {item.id}</span>
                       </div>
@@ -2588,18 +2589,18 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                             src={item.userPhoto}
                             alt=""
                             referrerPolicy="no-referrer"
-                            className="w-9 h-9 rounded-xl object-cover border border-slate-700 shrink-0"
+                            className="w-9 h-9 rounded-xl object-cover border border-slate-300 dark:border-slate-700 shrink-0"
                           />
                         ) : (
-                          <div className="w-9 h-9 rounded-xl bg-slate-800 text-emerald-400 font-bold flex items-center justify-center text-sm shrink-0 border border-slate-700">
+                          <div className="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 font-bold flex items-center justify-center text-sm shrink-0 border border-slate-200 dark:border-slate-700">
                             {item.userDisplayName ? item.userDisplayName.charAt(0) : 'U'}
                           </div>
                         )}
                         <div className="min-w-0">
-                          <div className="font-bold text-xs text-white truncate">
+                          <div className="font-bold text-xs text-slate-900 dark:text-white truncate">
                             {item.userDisplayName}
                           </div>
-                          <div className="text-[11px] text-slate-400 font-mono truncate">
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
                             {item.userEmail || item.userId}
                           </div>
                         </div>
@@ -2608,7 +2609,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                       <button
                         onClick={() => handleDeleteFeedback(item.id)}
                         disabled={actionLoading === `delete_fb_${item.id}`}
-                        className="p-2 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
+                        className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-rose-500/15 dark:hover:bg-rose-500/20 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
                         title="Delete Report"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -2617,38 +2618,38 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
                     {/* Title & Description */}
                     <div className="space-y-2">
-                      <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                         <span>{item.title}</span>
                       </h4>
-                      <p className="text-xs text-slate-200 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800 leading-relaxed whitespace-pre-wrap">
+                      <p className="text-xs text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-950/70 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 leading-relaxed whitespace-pre-wrap">
                         {item.description}
                       </p>
                     </div>
 
                     {/* Diagnostics info if available */}
                     {item.deviceInfo && (
-                      <div className="text-[10px] text-slate-400 font-mono bg-slate-950/40 px-3 py-1.5 rounded-lg border border-slate-800/60 truncate">
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono bg-slate-50 dark:bg-slate-950/40 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800/60 truncate">
                         Client System: {item.deviceInfo}
                       </div>
                     )}
 
                     {/* Admin Response & Action Hub */}
-                    <div className="pt-2 border-t border-slate-800/60 space-y-3">
+                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800/60 space-y-3">
                       {/* Current Admin Notes if exist */}
                       {item.adminNotes && (
-                        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
-                          <div className="flex items-center justify-between text-[11px] font-bold text-emerald-400">
+                        <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 space-y-1">
+                          <div className="flex items-center justify-between text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
                             <span className="flex items-center gap-1.5">
                               <ShieldCheck className="w-3.5 h-3.5" />
                               <span>Admin Resolution Note:</span>
                             </span>
                             {item.resolvedAt && (
-                              <span className="text-[10px] font-mono text-slate-400">
+                              <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                                 Resolved: {new Date(item.resolvedAt).toLocaleDateString()}
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-slate-200 leading-relaxed">
+                          <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
                             {item.adminNotes}
                           </p>
                         </div>
@@ -2657,14 +2658,14 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                       {/* Status Update Quick Toggles */}
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[11px] font-semibold text-slate-400 mr-1">
+                          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mr-1">
                             Set Status:
                           </span>
 
                           <button
                             onClick={() => handleUpdateFeedbackStatus(item.id, 'open')}
                             disabled={item.status === 'open' || actionLoading === `fb_status_${item.id}`}
-                            className="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
+                            className="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
                           >
                             Open
                           </button>
@@ -2672,7 +2673,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                           <button
                             onClick={() => handleUpdateFeedbackStatus(item.id, 'under_review')}
                             disabled={item.status === 'under_review' || actionLoading === `fb_status_${item.id}`}
-                            className="px-2.5 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
+                            className="px-2.5 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
                           >
                             Under Review
                           </button>
@@ -2685,7 +2686,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                               }
                             }}
                             disabled={item.status === 'resolved' || actionLoading === `fb_status_${item.id}`}
-                            className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 flex items-center gap-1"
+                            className="px-2.5 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 flex items-center gap-1"
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             <span>Mark Resolved</span>
@@ -2694,7 +2695,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                           <button
                             onClick={() => handleUpdateFeedbackStatus(item.id, 'closed')}
                             disabled={item.status === 'closed' || actionLoading === `fb_status_${item.id}`}
-                            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40"
                           >
                             Close
                           </button>
@@ -2711,17 +2712,17 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                               setAdminReplyText(item.adminNotes || '');
                             }
                           }}
-                          className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1"
+                          className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1"
                         >
-                          <Edit3 className="w-3 h-3 text-amber-400" />
+                          <Edit3 className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                           <span>{item.adminNotes ? 'Edit Response Note' : 'Add Response Note'}</span>
                         </button>
                       </div>
 
                       {/* Expanded Inline Admin Note Editor */}
                       {isSelected && (
-                        <div className="p-3.5 rounded-xl bg-slate-950 border border-amber-500/30 space-y-2 animate-in fade-in">
-                          <label className="block text-xs font-semibold text-amber-300">
+                        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-amber-500/30 space-y-2 animate-in fade-in">
+                          <label className="block text-xs font-semibold text-amber-700 dark:text-amber-300">
                             Administrator Resolution Response (Visible to Scholar):
                           </label>
                           <textarea
@@ -2729,12 +2730,12 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                             value={adminReplyText}
                             onChange={(e) => setAdminReplyText(e.target.value)}
                             placeholder="e.g. Corrected the exponent formula for Question 2 in Class 10 Light chapter. Thank you for reporting!"
-                            className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white placeholder:text-slate-600 focus:outline-none focus:border-amber-400"
+                            className="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-amber-500 dark:focus:border-amber-400"
                           />
                           <div className="flex justify-end gap-2">
                             <button
                               onClick={() => setSelectedFeedbackForDetails(null)}
-                              className="px-3 py-1 rounded-lg bg-slate-800 text-slate-400 text-xs hover:bg-slate-700"
+                              className="px-3 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-400 text-xs hover:bg-slate-300 dark:hover:bg-slate-700"
                             >
                               Cancel
                             </button>
@@ -2760,23 +2761,23 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
         </div>
       )}
 
-      {/* ===================== TAB 5: CHATS & P2P MONITORING ===================== */}
+      {/* ===================== TAB 5: DIRECT & PUBLIC CHATS MONITORING ===================== */}
       {activeTab === 'chat' && (
         <div className="space-y-5">
           {/* Top Sub-navigation Switcher & Metrics */}
-          <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+          <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm dark:shadow-none">
+            <div className="flex items-center gap-2 bg-slate-100 dark:bg-slate-950 p-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
               <button
                 onClick={() => setAdminChatSubTab('p2p')}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   adminChatSubTab === 'p2p'
-                    ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 shadow-md shadow-emerald-500/20'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
-                <span>P2P Direct Scholar Chats</span>
-                <span className="px-1.5 py-0.2 rounded bg-slate-900/80 text-[10px] font-mono">
+                <span>Direct Scholar Chats</span>
+                <span className="px-1.5 py-0.2 rounded bg-black/15 dark:bg-slate-900/80 text-[10px] font-mono">
                   {p2pConversations.length}
                 </span>
               </button>
@@ -2785,13 +2786,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                 onClick={() => setAdminChatSubTab('public')}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   adminChatSubTab === 'public'
-                    ? 'bg-blue-500 text-slate-950 shadow-md shadow-blue-500/20'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-blue-600 dark:bg-blue-500 text-white dark:text-slate-950 shadow-md shadow-blue-500/20'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 <span>Public Study Room</span>
-                <span className="px-1.5 py-0.2 rounded bg-slate-900/80 text-[10px] font-mono">
+                <span className="px-1.5 py-0.2 rounded bg-black/15 dark:bg-slate-900/80 text-[10px] font-mono">
                   {chatMessages.length}
                 </span>
               </button>
@@ -2801,37 +2802,37 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
               <button
                 onClick={handleDeleteAllChatMessages}
                 disabled={actionLoading === 'delete_all_chat' || chatMessages.length === 0}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer disabled:opacity-40"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-xs font-bold transition-all cursor-pointer disabled:opacity-40"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Delete All Public Messages</span>
               </button>
             ) : (
               <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400 font-mono">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                   {p2pConversations.length} channel(s) recorded in cloud
                 </span>
               </div>
             )}
           </div>
 
-          {/* SUBTAB 1: P2P DIRECT SCHOLAR CHATS */}
+          {/* SUBTAB 1: DIRECT SCHOLAR CHATS */}
           {adminChatSubTab === 'p2p' && (
             <div className="space-y-4">
-              {/* Search Bar for P2P Conversations */}
-              <div className="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex items-center gap-3">
+              {/* Search Bar for Direct Conversations */}
+              <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 flex items-center gap-3 shadow-sm dark:shadow-none">
                 <Search className="w-4 h-4 text-slate-400 shrink-0" />
                 <input
                   type="text"
                   value={p2pSearchQuery}
                   onChange={(e) => setP2pSearchQuery(e.target.value)}
-                  placeholder="Search P2P chats by scholar name, @username, or message text..."
-                  className="bg-transparent text-xs text-white placeholder-slate-500 focus:outline-none flex-1 font-sans"
+                  placeholder="Search direct chats by scholar name, @username, or message text..."
+                  className="bg-transparent text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none flex-1 font-sans"
                 />
                 {p2pSearchQuery && (
                   <button
                     onClick={() => setP2pSearchQuery('')}
-                    className="p-1 hover:bg-slate-800 rounded-md text-slate-400 text-xs"
+                    className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md text-slate-400 text-xs"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -2844,9 +2845,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                 {/* Conversations List Column */}
                 <div className={`${selectedAdminConversation ? 'lg:col-span-5' : 'lg:col-span-12'} space-y-3`}>
                   {p2pConversations.length === 0 ? (
-                    <div className="p-12 text-center rounded-2xl bg-slate-900/60 border border-slate-800 text-slate-400 space-y-2">
-                      <Users className="w-8 h-8 mx-auto text-slate-600" />
-                      <p className="text-sm font-semibold text-slate-300">No P2P Conversations Recorded</p>
+                    <div className="p-12 text-center rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400 space-y-2">
+                      <Users className="w-8 h-8 mx-auto text-slate-400 dark:text-slate-600" />
+                      <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">No Direct Conversations Recorded</p>
                       <p className="text-xs text-slate-500">Students have not initiated any 1-on-1 direct chats yet.</p>
                     </div>
                   ) : (
@@ -2874,22 +2875,22 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                             key={conv.id}
                             className={`p-4 rounded-2xl border transition-all ${
                               isSelected
-                                ? 'bg-emerald-950/20 border-emerald-500/50 shadow-lg shadow-emerald-500/10'
-                                : 'bg-slate-900/80 border-slate-800 hover:border-slate-700'
+                                ? 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-500/50 shadow-lg shadow-emerald-500/10'
+                                : 'bg-white dark:bg-slate-900/80 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                             }`}
                           >
                             <div className="flex items-start justify-between gap-3">
                               <div className="flex items-center gap-3 min-w-0">
                                 {/* Overlapping Avatars for the 2 scholars */}
                                 <div className="flex -space-x-2 shrink-0">
-                                  <div className="w-9 h-9 rounded-full bg-emerald-600 border-2 border-slate-900 flex items-center justify-center text-xs font-black text-white shadow">
+                                  <div className="w-9 h-9 rounded-full bg-emerald-600 border-2 border-white dark:border-slate-900 flex items-center justify-center text-xs font-black text-white shadow">
                                     {p1?.photoURL ? (
                                       <img src={p1.photoURL} alt="" className="w-full h-full rounded-full object-cover" />
                                     ) : (
                                       p1?.displayName?.charAt(0) || '1'
                                     )}
                                   </div>
-                                  <div className="w-9 h-9 rounded-full bg-teal-600 border-2 border-slate-900 flex items-center justify-center text-xs font-black text-white shadow">
+                                  <div className="w-9 h-9 rounded-full bg-teal-600 border-2 border-white dark:border-slate-900 flex items-center justify-center text-xs font-black text-white shadow">
                                     {p2?.photoURL ? (
                                       <img src={p2.photoURL} alt="" className="w-full h-full rounded-full object-cover" />
                                     ) : (
@@ -2900,18 +2901,18 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-1.5 flex-wrap">
-                                    <span className="text-xs font-bold text-white truncate">
+                                    <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
                                       {p1?.displayName || 'Scholar 1'}
                                     </span>
-                                    <span className="text-[10px] text-emerald-400 font-mono">@{p1?.username || 'user'}</span>
-                                    <span className="text-slate-500 text-xs font-mono">↔</span>
-                                    <span className="text-xs font-bold text-white truncate">
+                                    <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono">@{p1?.username || 'user'}</span>
+                                    <span className="text-slate-400 dark:text-slate-500 text-xs font-mono">↔</span>
+                                    <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
                                       {p2?.displayName || 'Scholar 2'}
                                     </span>
-                                    <span className="text-[10px] text-teal-400 font-mono">@{p2?.username || 'user'}</span>
+                                    <span className="text-[10px] text-teal-700 dark:text-teal-400 font-mono">@{p2?.username || 'user'}</span>
                                   </div>
 
-                                  <p className="text-xs text-slate-300 mt-1 line-clamp-1 break-words">
+                                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 line-clamp-1 break-words">
                                     {conv.lastMessage || 'No messages exchanged'}
                                   </p>
 
@@ -2932,8 +2933,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                                   onClick={() => setSelectedAdminConversation(isSelected ? null : conv)}
                                   className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition-all cursor-pointer ${
                                     isSelected
-                                      ? 'bg-emerald-500 text-slate-950'
-                                      : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+                                      ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950'
+                                      : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
                                   }`}
                                   title="Inspect live chat messages thread"
                                 >
@@ -2944,7 +2945,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                                 <button
                                   onClick={() => handleDeleteAdminP2PConversation(conv.id)}
                                   disabled={actionLoading === `delete_p2p_conv_${conv.id}`}
-                                  className="p-1.5 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700 transition-colors cursor-pointer"
+                                  className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 dark:hover:bg-rose-500/20 text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
                                   title="Delete entire conversation"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -2959,16 +2960,16 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
                 {/* Live Thread Inspector Column (When a conversation is chosen) */}
                 {selectedAdminConversation && (
-                  <div className="lg:col-span-7 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col h-[650px] overflow-hidden shadow-2xl">
+                  <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col h-[650px] overflow-hidden shadow-xl dark:shadow-2xl">
                     {/* Header */}
-                    <div className="p-3.5 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between gap-3 shrink-0">
+                    <div className="p-3.5 bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-3 h-3 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                        <div className="w-3 h-3 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0" />
                         <div className="min-w-0">
-                          <h4 className="text-xs font-bold text-white truncate">
+                          <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">
                             Live Thread: {Object.values(selectedAdminConversation.participants || {}).map(p => p.displayName).join(' ↔ ')}
                           </h4>
-                          <span className="text-[10px] text-slate-400 font-mono">
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                             Channel ID: {selectedAdminConversation.id} • {adminConvMessages.length} message(s)
                           </span>
                         </div>
@@ -2977,7 +2978,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => handleDeleteAdminP2PConversation(selectedAdminConversation.id)}
-                          className="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1"
+                          className="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30 text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1"
                         >
                           <Trash2 className="w-3 h-3" />
                           <span>Delete Channel</span>
@@ -2985,7 +2986,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
                         <button
                           onClick={() => setSelectedAdminConversation(null)}
-                          className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
                           title="Close inspector"
                         >
                           <X className="w-4 h-4" />
@@ -2994,25 +2995,25 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                     </div>
 
                     {/* Messages Body */}
-                    <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 bg-[#0b141a]/90 custom-scrollbar">
+                    <div className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 bg-slate-100 dark:bg-[#0b141a]/90 custom-scrollbar">
                       {isLoadingConvMessages ? (
                         <div className="h-full flex items-center justify-center text-slate-500 text-xs">
                           Loading message thread...
                         </div>
                       ) : adminConvMessages.length === 0 ? (
                         <div className="h-full flex flex-col items-center justify-center text-slate-500 text-xs space-y-2">
-                          <MessageSquare className="w-8 h-8 text-slate-700" />
+                          <MessageSquare className="w-8 h-8 text-slate-400 dark:text-slate-700" />
                           <span>No messages exchanged in this conversation yet.</span>
                         </div>
                       ) : (
                         adminConvMessages.map((msg) => (
                           <div
                             key={msg.id}
-                            className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800/80 space-y-2 relative group hover:border-slate-700 transition-colors"
+                            className="p-3.5 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800/80 space-y-2 relative group hover:border-slate-300 dark:hover:border-slate-700 transition-colors shadow-sm dark:shadow-none"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
-                                <span className="font-bold text-xs text-emerald-400">{msg.senderName}</span>
+                                <span className="font-bold text-xs text-emerald-700 dark:text-emerald-400">{msg.senderName}</span>
                                 {msg.senderUsername && (
                                   <span className="text-[10px] text-slate-500 font-mono">@{msg.senderUsername}</span>
                                 )}
@@ -3024,7 +3025,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                                 </span>
                                 <button
                                   onClick={() => handleDeleteAdminP2PMessage(msg.id)}
-                                  className="p-1 rounded hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 transition-colors cursor-pointer"
+                                  className="p-1 rounded hover:bg-rose-500/15 dark:hover:bg-rose-500/20 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
                                   title="Delete message from chat"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -3033,13 +3034,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                             </div>
 
                             {/* Message text */}
-                            <div className="text-xs text-slate-200 select-text">
+                            <div className="text-xs text-slate-800 dark:text-slate-200 select-text">
                               <MathText content={msg.message} />
                             </div>
 
                             {/* Image attachment if present */}
                             {msg.imageUrl && (
-                              <div className="mt-2 rounded-lg overflow-hidden max-w-xs border border-slate-700">
+                              <div className="mt-2 rounded-lg overflow-hidden max-w-xs border border-slate-200 dark:border-slate-700">
                                 <img
                                   src={msg.imageUrl}
                                   alt="Attachment"
@@ -3055,7 +3056,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                                 {Object.entries(msg.reactions).map(([emoji, uids]) => (
                                   <span
                                     key={emoji}
-                                    className="px-1.5 py-0.5 rounded-md bg-slate-800 text-[10px] text-slate-300 border border-slate-700"
+                                    className="px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700"
                                   >
                                     {emoji} {uids.length}
                                   </span>
@@ -3075,28 +3076,28 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
           {/* SUBTAB 2: PUBLIC COMMUNITY CHAT FEED */}
           {adminChatSubTab === 'public' && (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 divide-y divide-slate-800/60">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 divide-y divide-slate-200 dark:divide-slate-800/60 shadow-sm dark:shadow-none">
               {filteredChatMessages.length === 0 ? (
                 <div className="p-12 text-center text-slate-500 text-xs">
                   No public chat messages found matching your criteria.
                 </div>
               ) : (
                 filteredChatMessages.map((msg) => (
-                  <div key={msg.id} className="p-4 flex items-center justify-between gap-4 hover:bg-slate-800/30 transition-colors">
+                  <div key={msg.id} className="p-4 flex items-center justify-between gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
                     <div className="flex items-start gap-3 min-w-0">
-                      <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-teal-400 font-bold shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-teal-700 dark:text-teal-400 font-bold shrink-0">
                         {msg.userName ? msg.userName.charAt(0) : 'U'}
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-xs text-white">{msg.userName}</span>
-                          <span className="px-1.5 py-0.2 rounded bg-slate-800 text-[10px] font-mono text-slate-400">{msg.subjectTag || 'General'}</span>
+                          <span className="font-bold text-xs text-slate-900 dark:text-white">{msg.userName}</span>
+                          <span className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-[10px] font-mono text-slate-600 dark:text-slate-400">{msg.subjectTag || 'General'}</span>
                           <span className="text-[10px] text-slate-500 font-mono">{msg.createdAt ? new Date(msg.createdAt).toLocaleTimeString() : ''}</span>
                         </div>
-                        <p className="text-xs text-slate-300 mt-1 break-words">{msg.message}</p>
+                        <p className="text-xs text-slate-700 dark:text-slate-300 mt-1 break-words">{msg.message}</p>
                         {msg.imageUrl && (
                           <div className="mt-1.5 max-w-xs">
-                            <img src={msg.imageUrl} alt="" className="rounded-lg max-h-32 object-cover border border-slate-700" />
+                            <img src={msg.imageUrl} alt="" className="rounded-lg max-h-32 object-cover border border-slate-200 dark:border-slate-700" />
                           </div>
                         )}
                       </div>
@@ -3104,7 +3105,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
                     <button
                       onClick={() => handleDeleteChatMessage(msg.id)}
-                      className="p-1.5 rounded-lg hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 transition-colors shrink-0"
+                      className="p-1.5 rounded-lg hover:bg-rose-500/15 dark:hover:bg-rose-500/20 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors shrink-0"
                       title="Delete public message"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -3138,15 +3139,15 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
         <div className="space-y-6">
           
           {/* Maintenance Killswitch Card */}
-          <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
+          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm dark:shadow-none">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${maintenanceConfig.isActive ? 'bg-rose-500/20 text-rose-400' : 'bg-slate-800 text-slate-400'}`}>
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${maintenanceConfig.isActive ? 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'}`}>
                   <Power className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-white">Platform Maintenance Mode</h3>
-                  <p className="text-xs text-slate-400">Lock the platform with custom notice for non-admin students.</p>
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">Platform Maintenance Mode</h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">Lock the platform with custom notice for non-admin students.</p>
                 </div>
               </div>
 
@@ -3154,8 +3155,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                 onClick={() => handleToggleMaintenance(!maintenanceConfig.isActive)}
                 className={`px-6 py-3 rounded-2xl font-bold text-xs transition-all cursor-pointer ${
                   maintenanceConfig.isActive
-                    ? 'bg-rose-500 hover:bg-rose-400 text-white shadow-lg shadow-rose-500/30'
-                    : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20'
+                    ? 'bg-rose-600 dark:bg-rose-500 hover:bg-rose-500 dark:hover:bg-rose-400 text-white shadow-lg shadow-rose-500/30'
+                    : 'bg-emerald-600 dark:bg-emerald-500 hover:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 shadow-lg shadow-emerald-500/20'
                 }`}
               >
                 {maintenanceConfig.isActive ? 'DEACTIVATE MAINTENANCE' : 'ACTIVATE MAINTENANCE'}
@@ -3163,47 +3164,47 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             </div>
 
             <div className="space-y-3 pt-2">
-              <label className="block text-xs font-semibold text-slate-300">Custom Maintenance Notice Message</label>
+              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">Custom Maintenance Notice Message</label>
               <textarea
                 value={customMaintenanceMsg}
                 onChange={(e) => setCustomMaintenanceMsg(e.target.value)}
                 placeholder="Message displayed to users when maintenance is active..."
                 rows={2}
-                className="w-full p-3 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-amber-400"
+                className="w-full p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-amber-500 dark:focus:border-amber-400"
               />
             </div>
           </div>
 
           {/* ================= GRANULAR FEATURE & BUTTON MAINTENANCE CONTROLS ================= */}
-          <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-6">
+          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-6 shadow-sm dark:shadow-none">
             
             {/* Header with Title, Status Badges, and Bulk Action Controls */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
               <div className="space-y-1">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                  <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
                     <Sliders className="w-5 h-5" />
                   </div>
-                  <h3 className="text-lg font-bold text-white">Granular Feature & Button Maintenance</h3>
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-800 border border-slate-700 text-slate-300">
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">Granular Feature & Button Maintenance</h3>
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
                     {PLATFORM_FEATURES.length} Controlled Features
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 max-w-2xl">
+                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-2xl">
                   Put individual buttons and modules (such as Wikipedia fetching, Quiz generation, or OCR) under maintenance without taking the entire website offline.
                 </p>
               </div>
 
               {/* Status Counters & Bulk Actions */}
               <div className="flex items-center gap-3 flex-wrap">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono">
-                  <span className="flex items-center gap-1.5 text-emerald-400">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono">
+                  <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400" />
                     <strong>{featureStats.online}</strong> Online
                   </span>
-                  <span className="text-slate-600">|</span>
-                  <span className="flex items-center gap-1.5 text-amber-400">
-                    <span className="w-2 h-2 rounded-full bg-amber-400" />
+                  <span className="text-slate-300 dark:text-slate-600">|</span>
+                  <span className="flex items-center gap-1.5 text-amber-700 dark:text-amber-400">
+                    <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400" />
                     <strong>{featureStats.underMaintenance}</strong> In Maintenance
                   </span>
                 </div>
@@ -3212,7 +3213,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                   <button
                     onClick={() => handleBulkFeatureMaintenance(false)}
                     disabled={featureActionLoading === 'bulk' || featureStats.underMaintenance === 0}
-                    className="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-xs font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5"
                     title="Restore all platform features to live online status"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
@@ -3222,7 +3223,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                   <button
                     onClick={() => handleBulkFeatureMaintenance(true)}
                     disabled={featureActionLoading === 'bulk' || featureStats.online === 0}
-                    className="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-xs font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5"
+                    className="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5"
                     title="Put all platform features in scheduled maintenance"
                   >
                     <Wrench className="w-3.5 h-3.5" />
@@ -3243,7 +3244,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                     className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                       featureCategoryFilter === cat
                         ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
-                        : 'bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700'
                     }`}
                   >
                     {cat === 'all' ? 'All Modules' : cat}
@@ -3259,7 +3260,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                   value={featureSearchQuery}
                   onChange={(e) => setFeatureSearchQuery(e.target.value)}
                   placeholder="Search buttons or features..."
-                  className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                  className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-amber-500 dark:focus:border-amber-400"
                 />
               </div>
             </div>
@@ -3278,8 +3279,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                     key={feature.key}
                     className={`p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4 ${
                       isUnder
-                        ? 'bg-amber-950/20 border-amber-500/50 shadow-lg shadow-amber-500/5'
-                        : 'bg-slate-950/80 border-slate-800 hover:border-slate-700'
+                        ? 'bg-amber-50 dark:bg-amber-950/20 border-amber-400 dark:border-amber-500/50 shadow-lg shadow-amber-500/5'
+                        : 'bg-slate-50 dark:bg-slate-950/80 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                     }`}
                   >
                     {/* Top Row: Meta Badge, Name, Status & Toggle Button */}
@@ -3287,22 +3288,22 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-1">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
                               {feature.category}
                             </span>
                             {isUnder ? (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 flex items-center gap-1">
                                 <Wrench className="w-3 h-3" />
                                 Maintenance Active
                               </span>
                             ) : (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
                                 <CheckCircle2 className="w-3 h-3" />
                                 Live Online
                               </span>
                             )}
                           </div>
-                          <h4 className="text-sm font-bold text-white font-display">
+                          <h4 className="text-sm font-bold text-slate-900 dark:text-white font-display">
                             {feature.name}
                           </h4>
                         </div>
@@ -3314,7 +3315,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                           className={`px-3 py-1.5 rounded-xl font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
                             isUnder
                               ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md shadow-amber-500/20'
-                              : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
+                              : 'bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
                           }`}
                           title={isUnder ? 'Deactivate maintenance for this feature' : 'Put this feature into maintenance mode'}
                         >
@@ -3323,13 +3324,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                           ) : isUnder ? (
                             <ToggleRight className="w-4 h-4 text-slate-950" />
                           ) : (
-                            <ToggleLeft className="w-4 h-4 text-slate-400" />
+                            <ToggleLeft className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                           )}
                           <span>{isUnder ? 'MAINTENANCE ON' : 'PUT IN MAINTENANCE'}</span>
                         </button>
                       </div>
 
-                      <p className="text-xs text-slate-400 leading-relaxed">
+                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                         {feature.description}
                       </p>
 
@@ -3344,8 +3345,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                               key={idx}
                               className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-medium border ${
                                 isUnder
-                                  ? 'bg-amber-500/15 border-amber-500/30 text-amber-200'
-                                  : 'bg-slate-900 border-slate-800 text-slate-400'
+                                  ? 'bg-amber-500/15 border-amber-500/30 text-amber-800 dark:text-amber-200'
+                                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
                               }`}
                             >
                               {btn}
@@ -3356,9 +3357,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                     </div>
 
                     {/* Notice Message Customizer */}
-                    <div className="space-y-2 pt-2 border-t border-slate-800/80">
+                    <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800/80">
                       <div className="flex items-center justify-between">
-                        <label className="text-[11px] font-semibold text-slate-300 flex items-center gap-1">
+                        <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
                           <span>Custom Student Notice</span>
                         </label>
                         <button
@@ -3368,7 +3369,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                               [feature.key]: feature.defaultMessage,
                             }));
                           }}
-                          className="text-[10px] text-amber-400 hover:text-amber-300 underline cursor-pointer"
+                          className="text-[10px] text-amber-700 dark:text-amber-400 hover:text-amber-600 dark:hover:text-amber-300 underline cursor-pointer"
                         >
                           Reset Default
                         </button>
@@ -3385,30 +3386,30 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                         }}
                         placeholder={feature.defaultMessage}
                         rows={2}
-                        className="w-full p-2.5 bg-slate-900 border border-slate-800 rounded-xl text-[11px] text-white focus:outline-none focus:border-amber-400 leading-snug resize-none"
+                        className="w-full p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-[11px] text-slate-900 dark:text-white focus:outline-none focus:border-amber-500 dark:focus:border-amber-400 leading-snug resize-none"
                       />
 
                       {/* Card Bottom Controls */}
                       <div className="flex items-center justify-between gap-2 pt-1">
                         <button
                           onClick={() => setPreviewFeatureModalKey(feature.key)}
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+                          className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer"
                           title="Preview how students see this maintenance popup"
                         >
-                          <Eye className="w-3.5 h-3.5 text-slate-400" />
+                          <Eye className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                           <span>Preview Modal</span>
                         </button>
 
                         <button
                           onClick={() => handleSaveFeatureMessage(feature.key)}
                           disabled={isSavingMsg}
-                          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-[11px] font-semibold transition-colors flex items-center gap-1 cursor-pointer"
                           title="Save custom notice message to database"
                         >
                           {isSavingMsg ? (
                             <RefreshCw className="w-3 h-3 animate-spin" />
                           ) : (
-                            <Save className="w-3 h-3 text-emerald-400" />
+                            <Save className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                           )}
                           <span>Save Notice</span>
                         </button>
@@ -3423,80 +3424,80 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
           </div>
 
           {/* Universal Dangerous Actions Grid */}
-          <div className="p-6 rounded-3xl bg-slate-900 border border-rose-500/30 space-y-4">
-            <div className="flex items-center gap-2 text-rose-400 font-bold text-base">
+          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-500/30 space-y-4 shadow-sm dark:shadow-none">
+            <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold text-base">
               <AlertTriangle className="w-5 h-5" />
               <span>Universal Platform Reset & Purge Tools</span>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
               High-impact administrative commands. Use with extreme caution.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
               <button
                 onClick={handleResetLeaderboards}
-                className="p-4 rounded-2xl bg-slate-950 border border-amber-500/30 hover:bg-amber-500/10 text-left space-y-1 transition-all cursor-pointer"
+                className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-amber-300 dark:border-amber-500/30 hover:bg-amber-500/10 text-left space-y-1 transition-all cursor-pointer"
               >
-                <div className="font-bold text-xs text-amber-400 flex items-center gap-1.5">
+                <div className="font-bold text-xs text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
                   <Award className="w-4 h-4" />
                   <span>Reset All Leaderboards</span>
                 </div>
-                <p className="text-[11px] text-slate-400">Sets all scholars' scores, streaks, and quiz counts to 0.</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Sets all scholars' scores, streaks, and quiz counts to 0.</p>
               </button>
 
               <button
                 onClick={handleDeleteAllAttendance}
-                className="p-4 rounded-2xl bg-slate-950 border border-rose-500/30 hover:bg-rose-500/10 text-left space-y-1 transition-all cursor-pointer"
+                className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-rose-300 dark:border-rose-500/30 hover:bg-rose-500/10 text-left space-y-1 transition-all cursor-pointer"
               >
-                <div className="font-bold text-xs text-rose-400 flex items-center gap-1.5">
+                <div className="font-bold text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                   <CalendarCheck className="w-4 h-4" />
                   <span>Purge All Attendance</span>
                 </div>
-                <p className="text-[11px] text-slate-400">Clears all check-in logs and timestamps globally.</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Clears all check-in logs and timestamps globally.</p>
               </button>
 
               <button
                 onClick={handleDeleteAllChatMessages}
-                className="p-4 rounded-2xl bg-slate-950 border border-rose-500/30 hover:bg-rose-500/10 text-left space-y-1 transition-all cursor-pointer"
+                className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-rose-300 dark:border-rose-500/30 hover:bg-rose-500/10 text-left space-y-1 transition-all cursor-pointer"
               >
-                <div className="font-bold text-xs text-rose-400 flex items-center gap-1.5">
+                <div className="font-bold text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                   <MessageSquare className="w-4 h-4" />
                   <span>Purge All Public Chat</span>
                 </div>
-                <p className="text-[11px] text-slate-400">Wipes all peer study messages from the database.</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Wipes all peer study messages from the database.</p>
               </button>
 
               <button
                 onClick={handleDeleteAllFeedbacks}
-                className="p-4 rounded-2xl bg-slate-950 border border-rose-500/30 hover:bg-rose-500/10 text-left space-y-1 transition-all cursor-pointer"
+                className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-rose-300 dark:border-rose-500/30 hover:bg-rose-500/10 text-left space-y-1 transition-all cursor-pointer"
               >
-                <div className="font-bold text-xs text-rose-400 flex items-center gap-1.5">
+                <div className="font-bold text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                   <Bug className="w-4 h-4" />
                   <span>Purge All Bug/Feedback Tickets</span>
                 </div>
-                <p className="text-[11px] text-slate-400">Deletes all student bug reports and feedback from the database.</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Deletes all student bug reports and feedback from the database.</p>
               </button>
 
               <button
                 onClick={handleDeleteAllSharedQuizzes}
-                className="p-4 rounded-2xl bg-slate-950 border border-rose-500/30 hover:bg-rose-500/10 text-left space-y-1 transition-all cursor-pointer"
+                className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-rose-300 dark:border-rose-500/30 hover:bg-rose-500/10 text-left space-y-1 transition-all cursor-pointer"
               >
-                <div className="font-bold text-xs text-rose-400 flex items-center gap-1.5">
+                <div className="font-bold text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                   <Database className="w-4 h-4" />
                   <span>Purge All Shared Quizzes</span>
                 </div>
-                <p className="text-[11px] text-slate-400">Deletes all community challenge links and codes.</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Deletes all community challenge links and codes.</p>
               </button>
 
               <button
                 onClick={handleDeleteAllUsers}
-                className="p-4 rounded-2xl bg-slate-950 border border-rose-500/50 hover:bg-rose-500/15 text-left space-y-1 transition-all cursor-pointer col-span-1 sm:col-span-2"
+                className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-rose-400 dark:border-rose-500/50 hover:bg-rose-500/15 text-left space-y-1 transition-all cursor-pointer col-span-1 sm:col-span-2"
               >
-                <div className="font-bold text-xs text-rose-400 flex items-center gap-1.5">
+                <div className="font-bold text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                   <Trash2 className="w-4 h-4" />
                   <span>Purge All Scholar Accounts</span>
                 </div>
-                <p className="text-[11px] text-slate-400">Deletes all user accounts, quiz history, saved quizzes, and cloud records.</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Deletes all user accounts, quiz history, saved quizzes, and cloud records.</p>
               </button>
             </div>
           </div>
@@ -3506,13 +3507,14 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
       {/* ===================== USER INSPECTION & EDIT MODAL ===================== */}
       {selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-          <div className="relative w-full max-w-3xl bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] flex flex-col">
+        <ModalPortal>
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 dark:bg-slate-950/80 backdrop-blur-md" onClick={() => setSelectedUser(null)}>
+            <div className="relative w-full max-w-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 max-h-[90dvh] flex flex-col" onClick={(e) => e.stopPropagation()}>
             
             {/* Close Button */}
             <button
               onClick={() => setSelectedUser(null)}
-              className="absolute top-5 right-5 p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors"
+              className="absolute top-5 right-5 p-1.5 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -3524,18 +3526,18 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                   src={selectedUser.photoURL} 
                   alt={selectedUser.displayName || ''} 
                   referrerPolicy="no-referrer"
-                  className="w-14 h-14 rounded-2xl object-cover border-2 border-emerald-400 shrink-0" 
+                  className="w-14 h-14 rounded-2xl object-cover border-2 border-emerald-500 dark:border-emerald-400 shrink-0" 
                 />
               ) : (
-                <div className="w-14 h-14 rounded-2xl bg-slate-800 flex items-center justify-center text-emerald-400 font-bold text-xl shrink-0">
+                <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400 font-bold text-xl shrink-0">
                   {selectedUser.displayName ? selectedUser.displayName.charAt(0) : 'U'}
                 </div>
               )}
               <div className="min-w-0">
-                <h3 className="text-xl font-bold font-display text-white truncate">
+                <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white truncate">
                   {selectedUser.displayName || 'Scholar Profile'}
                 </h3>
-                <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 truncate">
+                <div className="flex items-center gap-2 text-xs font-mono text-emerald-700 dark:text-emerald-400 truncate">
                   <Mail className="w-3.5 h-3.5" />
                   <span>{selectedUser.email || 'No email attached'}</span>
                 </div>
@@ -3544,16 +3546,16 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             </div>
 
             {/* Editable Stats Card */}
-            <div className="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-3">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Edit3 className="w-3.5 h-3.5 text-amber-400" />
+                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <Edit3 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                   <span>God-Mode Scholar Stats Editor</span>
                 </span>
                 {!isEditingUserStats ? (
                   <button
                     onClick={() => setIsEditingUserStats(true)}
-                    className="px-3 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-semibold"
+                    className="px-3 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 text-xs font-semibold"
                   >
                     Edit Values
                   </button>
@@ -3561,13 +3563,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                   <div className="flex gap-2">
                     <button
                       onClick={() => setIsEditingUserStats(false)}
-                      className="px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold"
+                      className="px-3 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold"
                     >
                       Cancel
                     </button>
                     <button
                       onClick={handleSaveUserStats}
-                      className="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs"
+                      className="px-3 py-1 rounded-lg bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 font-bold text-xs"
                     >
                       Save
                     </button>
@@ -3578,58 +3580,58 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
               {isEditingUserStats ? (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                   <div>
-                    <label className="text-[10px] text-slate-400 block font-mono">Display Name</label>
+                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block font-mono">Display Name</label>
                     <input
                       type="text"
                       value={editUserName}
                       onChange={(e) => setEditUserName(e.target.value)}
-                      className="w-full p-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white"
+                      className="w-full p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-slate-400 block font-mono">Total Score</label>
+                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block font-mono">Total Score</label>
                     <input
                       type="number"
                       value={editTotalScore}
                       onChange={(e) => setEditTotalScore(Number(e.target.value))}
-                      className="w-full p-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white font-mono"
+                      className="w-full p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white font-mono"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-slate-400 block font-mono">Quizzes Done</label>
+                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block font-mono">Quizzes Done</label>
                     <input
                       type="number"
                       value={editQuizzesCount}
                       onChange={(e) => setEditQuizzesCount(Number(e.target.value))}
-                      className="w-full p-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white font-mono"
+                      className="w-full p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white font-mono"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] text-slate-400 block font-mono">Day Streak</label>
+                    <label className="text-[10px] text-slate-500 dark:text-slate-400 block font-mono">Day Streak</label>
                     <input
                       type="number"
                       value={editStreak}
                       onChange={(e) => setEditStreak(Number(e.target.value))}
-                      className="w-full p-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white font-mono"
+                      className="w-full p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white font-mono"
                     />
                   </div>
                 </div>
               ) : (
                 <div className="grid grid-cols-4 gap-3 text-center">
-                  <div className="p-2 rounded-xl bg-slate-900 border border-slate-800/80">
-                    <div className="text-emerald-400 font-bold font-mono text-sm">{safeNum(selectedUser.totalScore)}</div>
+                  <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80">
+                    <div className="text-emerald-600 dark:text-emerald-400 font-bold font-mono text-sm">{safeNum(selectedUser.totalScore)}</div>
                     <span className="text-[10px] text-slate-500">Total Points</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-slate-900 border border-slate-800/80">
-                    <div className="text-purple-400 font-bold font-mono text-sm">{safeNum(selectedUser.quizzesCompleted)}</div>
+                  <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80">
+                    <div className="text-purple-600 dark:text-purple-400 font-bold font-mono text-sm">{safeNum(selectedUser.quizzesCompleted)}</div>
                     <span className="text-[10px] text-slate-500">Quizzes</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-slate-900 border border-slate-800/80">
-                    <div className="text-sky-400 font-bold font-mono text-sm">{safeNum(selectedUser.totalQuestionsAnswered)}</div>
+                  <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80">
+                    <div className="text-sky-600 dark:text-sky-400 font-bold font-mono text-sm">{safeNum(selectedUser.totalQuestionsAnswered)}</div>
                     <span className="text-[10px] text-slate-500">Questions</span>
                   </div>
-                  <div className="p-2 rounded-xl bg-slate-900 border border-slate-800/80">
-                    <div className="text-orange-400 font-bold font-mono text-sm">🔥 {safeNum(selectedUser.currentStreak, 1)}d</div>
+                  <div className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800/80">
+                    <div className="text-orange-600 dark:text-orange-400 font-bold font-mono text-sm">🔥 {safeNum(selectedUser.currentStreak, 1)}d</div>
                     <span className="text-[10px] text-slate-500">Streak</span>
                   </div>
                 </div>
@@ -3638,12 +3640,12 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
             {/* Quiz Attempt History List */}
             <div className="flex-1 overflow-hidden flex flex-col min-h-0 space-y-2">
-              <div className="flex items-center justify-between text-xs text-slate-400 font-semibold px-1">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-semibold px-1">
                 <span>Quiz Attempts & History ({selectedUserHistory.length})</span>
                 {selectedUserHistory.length > 0 && (
                   <button
                     onClick={handleDeleteAllHistoryForUser}
-                    className="text-rose-400 hover:text-rose-300 text-[11px] font-bold"
+                    className="text-rose-600 dark:text-rose-400 hover:text-rose-500 dark:hover:text-rose-300 text-[11px] font-bold"
                   >
                     Delete All History
                   </button>
@@ -3657,11 +3659,11 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                   <div className="p-8 text-center text-xs text-slate-500">No recorded quiz attempts for this scholar.</div>
                 ) : (
                   selectedUserHistory.map((att) => (
-                    <div key={att.id} className="p-3 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between gap-3 text-xs">
+                    <div key={att.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
                       <div>
-                        <div className="font-bold text-white">{att.config.class} • {att.config.subject}</div>
-                        <div className="text-[10px] text-slate-400 font-mono">
-                          Score: <span className="text-emerald-400 font-bold">{att.score}/{att.total}</span> ({Math.round((att.score / (att.total || 1)) * 100)}%) • {att.date}
+                        <div className="font-bold text-slate-900 dark:text-white">{att.config.class} • {att.config.subject}</div>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                          Score: <span className="text-emerald-600 dark:text-emerald-400 font-bold">{att.score}/{att.total}</span> ({Math.round((att.score / (att.total || 1)) * 100)}%) • {att.date}
                         </div>
                       </div>
 
@@ -3672,13 +3674,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                             setEditScoreVal(att.score);
                             setEditTotalVal(att.total);
                           }}
-                          className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px]"
+                          className="px-2 py-1 rounded bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[10px]"
                         >
                           Edit Score
                         </button>
                         <button
                           onClick={() => handleDeleteUserAttempt(att.id)}
-                          className="p-1 rounded hover:bg-rose-500/20 text-slate-500 hover:text-rose-400"
+                          className="p-1 rounded hover:bg-rose-500/15 dark:hover:bg-rose-500/20 text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -3691,66 +3693,68 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
             {/* Score Edit Sub-Modal */}
             {editingResult && (
-              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 text-xs">
+              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/30 flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2">
-                  <span>New Score:</span>
+                  <span className="text-slate-700 dark:text-slate-200 font-semibold">New Score:</span>
                   <input
                     type="number"
                     value={editScoreVal}
                     onChange={(e) => setEditScoreVal(Number(e.target.value))}
-                    className="w-16 p-1 bg-slate-950 border border-slate-700 rounded text-center font-mono text-white"
+                    className="w-16 p-1 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-center font-mono text-slate-900 dark:text-white"
                   />
                   <span>/</span>
                   <input
                     type="number"
                     value={editTotalVal}
                     onChange={(e) => setEditTotalVal(Number(e.target.value))}
-                    className="w-16 p-1 bg-slate-950 border border-slate-700 rounded text-center font-mono text-white"
+                    className="w-16 p-1 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-center font-mono text-slate-900 dark:text-white"
                   />
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => setEditingResult(null)} className="px-3 py-1 rounded bg-slate-800 text-slate-300">Cancel</button>
-                  <button onClick={handleSaveAttemptScore} className="px-3 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Apply</button>
+                  <button onClick={() => setEditingResult(null)} className="px-3 py-1 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Cancel</button>
+                  <button onClick={handleSaveAttemptScore} className="px-3 py-1 rounded bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 font-bold">Apply</button>
                 </div>
               </div>
             )}
 
             {/* Modal Footer */}
-            <div className="pt-2 border-t border-slate-800 flex justify-end">
+            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-end">
               <button
                 onClick={() => setSelectedUser(null)}
-                className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer"
               >
                 Close Inspector
               </button>
             </div>
 
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
       {/* ===================== QUIZ ATTEMPT QUESTION INSPECTION MODAL ===================== */}
       {inspectingQuizRecord && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl p-6 max-w-3xl w-full max-h-[85vh] flex flex-col shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200">
+        <ModalPortal>
+          <div className="fixed inset-0 z-50 bg-slate-900/50 dark:bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onClick={() => setInspectingQuizRecord(null)}>
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-3xl p-5 sm:p-6 max-w-3xl w-full max-h-[88dvh] flex flex-col shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200" onClick={(e) => e.stopPropagation()}>
             
             {/* Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-base text-white">Quiz Question Breakdown</h3>
-                  <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs font-mono font-bold">
+                  <h3 className="font-bold text-base text-slate-900 dark:text-white">Quiz Question Breakdown</h3>
+                  <span className="px-2 py-0.5 rounded bg-cyan-500/15 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 border border-cyan-500/30 text-xs font-mono font-bold">
                     {inspectingQuizRecord.subject} ({inspectingQuizRecord.class})
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Score: <span className="text-emerald-400 font-bold font-mono">{inspectingQuizRecord.score}/{inspectingQuizRecord.total}</span> • Completed on {inspectingQuizRecord.date} {inspectingQuizRecord.timeIST || ''}
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+                  Score: <span className="text-emerald-600 dark:text-emerald-400 font-bold font-mono">{inspectingQuizRecord.score}/{inspectingQuizRecord.total}</span> • Completed on {inspectingQuizRecord.date} {inspectingQuizRecord.timeIST || ''}
                 </p>
               </div>
 
               <button
                 onClick={() => setInspectingQuizRecord(null)}
-                className="p-1.5 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -3766,24 +3770,24 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                   return (
                     <div
                       key={idx}
-                      className="p-4 rounded-2xl bg-slate-950 border border-slate-800/80 space-y-2.5"
+                      className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 space-y-2.5"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className="font-bold text-xs text-cyan-400 font-mono">Q{idx + 1}.</span>
+                        <span className="font-bold text-xs text-cyan-700 dark:text-cyan-400 font-mono">Q{idx + 1}.</span>
                         <span
                           className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
                             isCorrect
-                              ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                              ? 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                               : userAnswer !== undefined && userAnswer !== null
-                              ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
-                              : 'bg-slate-800 text-slate-400'
+                              ? 'bg-rose-500/15 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-500/30'
+                              : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                           }`}
                         >
                           {isCorrect ? 'Correct' : userAnswer !== undefined && userAnswer !== null ? 'Incorrect' : 'Skipped'}
                         </span>
                       </div>
 
-                      <div className="text-sm font-semibold text-white">
+                      <div className="text-sm font-semibold text-slate-900 dark:text-white">
                         <MathText content={q.question} />
                       </div>
 
@@ -3797,10 +3801,10 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                               key={optIdx}
                               className={`p-2.5 rounded-xl text-xs border ${
                                 isOptionCorrect
-                                  ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300 font-bold'
+                                  ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-400 dark:border-emerald-500/40 text-emerald-800 dark:text-emerald-300 font-bold'
                                   : isOptionSelected && !isOptionCorrect
-                                  ? 'bg-rose-500/10 border-rose-500/40 text-rose-300'
-                                  : 'bg-slate-900/60 border-slate-800 text-slate-300'
+                                  ? 'bg-rose-50 dark:bg-rose-500/10 border-rose-400 dark:border-rose-500/40 text-rose-800 dark:text-rose-300'
+                                  : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'
                               }`}
                             >
                               <div className="flex items-center gap-2">
@@ -3818,8 +3822,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
                       {/* Explanation */}
                       {q.explanation && (
-                        <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300 space-y-1">
-                          <span className="font-bold text-[10px] uppercase font-mono text-cyan-400">NCERT Solution / Rationale:</span>
+                        <div className="p-3 rounded-xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 space-y-1">
+                          <span className="font-bold text-[10px] uppercase font-mono text-cyan-700 dark:text-cyan-400">NCERT Solution / Rationale:</span>
                           <div>
                             <MathText content={q.explanation} />
                           </div>
@@ -3836,32 +3840,35 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             </div>
 
             {/* Modal Footer */}
-            <div className="pt-2 border-t border-slate-800 flex justify-end">
+            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex justify-end">
               <button
                 onClick={() => setInspectingQuizRecord(null)}
-                className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer"
               >
                 Close
               </button>
             </div>
 
           </div>
-        </div>
+          </div>
+        </ModalPortal>
       )}
 
       {/* ===================== FEATURE MAINTENANCE MODAL LIVE PREVIEW ===================== */}
       {previewFeatureModalKey && (
-        <FeatureMaintenanceModal
-          isOpen={!!previewFeatureModalKey}
-          featureKey={previewFeatureModalKey}
-          maintenanceConfig={maintenanceConfig}
-          isAdminUnlocked={true}
-          onClose={() => setPreviewFeatureModalKey(null)}
-          onAdminBypass={() => {
-            showToast(`Admin bypass preview test verified for "${previewFeatureModalKey}".`);
-            setPreviewFeatureModalKey(null);
-          }}
-        />
+        <ModalPortal>
+          <FeatureMaintenanceModal
+            isOpen={!!previewFeatureModalKey}
+            featureKey={previewFeatureModalKey}
+            maintenanceConfig={maintenanceConfig}
+            isAdminUnlocked={true}
+            onClose={() => setPreviewFeatureModalKey(null)}
+            onAdminBypass={() => {
+              showToast(`Admin bypass preview test verified for "${previewFeatureModalKey}".`);
+              setPreviewFeatureModalKey(null);
+            }}
+          />
+        </ModalPortal>
       )}
 
     </div>

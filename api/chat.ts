@@ -1,4 +1,10 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import {
+  getOrderedCandidateModels,
+  isTransientDemandError as sharedIsTransientDemandError,
+  markModelRateLimited,
+} from './_geminiModels';
+import { generateContextualFollowUps } from './_chatFollowups';
 
 export const config = {
   api: {
@@ -27,7 +33,7 @@ function getAIClient(): { ai: GoogleGenAI; keyFound: boolean } {
           apiKey: key.trim(),
           httpOptions: {
             headers: {
-              'User-Agent': 'aistudio-build-vercel',
+              'User-Agent': 'aistudio-build',
             },
           },
         }),
@@ -39,6 +45,60 @@ function getAIClient(): { ai: GoogleGenAI; keyFound: boolean } {
   return {
     ai: null as any,
     keyFound: false,
+  };
+}
+
+const isTransientDemandError = sharedIsTransientDemandError;
+
+function formatGeminiHttpError(err: any, fallbackMessage: string): { status: number; message: string } {
+  let rawMsg = String(err?.message || err || '').trim();
+  let code = Number(err?.status || err?.code || err?.response?.status || 0);
+
+  for (let depth = 0; depth < 3; depth++) {
+    const jsonMatch = rawMsg.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) break;
+    try {
+      const parsed = JSON.parse(jsonMatch[0]);
+      if (parsed?.error) {
+        if (parsed.error.code && !code) code = Number(parsed.error.code);
+        if (typeof parsed.error.message === 'string' && parsed.error.message.trim()) {
+          rawMsg = parsed.error.message.trim();
+          continue;
+        }
+      } else if (typeof parsed?.message === 'string' && parsed.message.trim()) {
+        if (parsed.code && !code) code = Number(parsed.code);
+        rawMsg = parsed.message.trim();
+        continue;
+      }
+    } catch {
+      break;
+    }
+    break;
+  }
+
+  const lower = rawMsg.toLowerCase();
+  if (
+    code === 503 ||
+    lower.includes('503') ||
+    lower.includes('high demand') ||
+    lower.includes('unavailable') ||
+    lower.includes('overloaded') ||
+    lower.includes('spikes in demand')
+  ) {
+    return {
+      status: 503,
+      message: 'Error 503 (High Demand): Service is experiencing temporary high demand. Please retry in a few seconds.',
+    };
+  }
+  if (code === 429 || lower.includes('429') || lower.includes('resource_exhausted') || lower.includes('quota')) {
+    return {
+      status: 429,
+      message: 'Rate limit reached (Error 429). Please wait a moment and try again.',
+    };
+  }
+  return {
+    status: code >= 400 && code < 600 ? code : 500,
+    message: rawMsg || fallbackMessage,
   };
 }
 
@@ -94,7 +154,21 @@ export default async function handler(req: any, res: any) {
 
   try {
     const body = await parseBody(req);
-    const { messages, classContext, subjectContext, syllabusYear = '2026-27' } = body || {};
+    const { action, messages, classContext, subjectContext, syllabusYear = '2026-27', questionContext } = body || {};
+
+    if (action === 'followups') {
+      const { ai, keyFound } = getAIClient();
+      if (!keyFound || !ai) {
+        return res.status(200).json({ followUps: [], modelUsed: null });
+      }
+      const result = await generateContextualFollowUps(ai, {
+        messages: Array.isArray(messages) ? messages : [],
+        questionContext: questionContext || null,
+        classContext,
+        subjectContext,
+      });
+      return res.status(200).json(result);
+    }
 
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: 'Messages array is required' });
@@ -111,10 +185,30 @@ export default async function handler(req: any, res: any) {
     const effectiveClass = (classContext && !classContext.toLowerCase().includes('all')) ? classContext : null;
     const effectiveSubject = (subjectContext && !subjectContext.toLowerCase().includes('all') && !subjectContext.toLowerCase().includes('general')) ? subjectContext : null;
 
+    const qCtx = questionContext && typeof questionContext === 'object' ? questionContext : null;
+    const questionFocusBlock = qCtx?.question
+      ? `
+      FOCUSED QUESTION DISCUSSION MODE (ACTIVE):
+      The student is reviewing Question ${(Number(qCtx.questionIndex) || 0) + 1} from their quiz results and wants to discuss this specific question:
+      - Question: ${String(qCtx.question || '').slice(0, 1000)}
+      - Options: ${Array.isArray(qCtx.options) ? qCtx.options.map((o: any, i: number) => `${String.fromCharCode(65 + i)}) ${String(o)}`).join(' | ') : 'N/A'}
+      - Correct Answer: ${String(qCtx.correctAnswer || '').slice(0, 400)}
+      - Student's Selected Answer: ${qCtx.userAnswer ? String(qCtx.userAnswer).slice(0, 400) : 'Skipped / Not Answered'}
+      - Existing Rationale: ${String(qCtx.explanation || '').slice(0, 1200)}
+      ${qCtx.subject ? `- Subject: ${String(qCtx.subject)}` : ''}
+      ${qCtx.className ? `- Class/Level: ${String(qCtx.className)}` : ''}
+
+      DISCUSSION GUIDELINES:
+      - Directly address THIS exact question, explain why the correct option works, and clarify why any mistaken choice fails.
+      - Keep explanations intuitive, structured, and responsive to every follow-up doubt about this question.
+      `
+      : '';
+
     const systemInstruction = `
-      You are the official U-Quiz NCERT AI Study Tutor and Academic Mentor, aligned with the latest ${syllabusYear} NCF-SE and NCERT curriculum across all Grades (Classes 1 to 12).
+      You are the official U-Quiz NCERT Study Tutor and Academic Mentor, aligned with the latest ${syllabusYear} NCF-SE and NCERT curriculum across all Grades (Classes 1 to 12).
       ${effectiveClass ? `Student Target Grade: ${effectiveClass}.` : 'Scope: All NCERT Grades (Classes 1 to 12). Do NOT assume any specific grade unless asked by the student. Adapt explanations to whichever grade or concept the student asks about.'}
       ${effectiveSubject ? `Subject Focus: ${effectiveSubject}.` : 'Subject: Open academic inquiry across all NCERT subjects (Mathematics, Science, Social Sciences, Languages, and Senior Electives).'}
+      ${questionFocusBlock}
       
       CHAT FORMATTING GUIDELINES (CRITICAL):
       - Format your response cleanly like an expert human tutor chatting with a student.
@@ -135,38 +229,47 @@ export default async function handler(req: any, res: any) {
       parts: [{ text: m.content || '' }],
     }));
 
-    const modelsToTry = [
-      'gemini-2.5-flash',
-      'gemini-2.0-flash',
-      'gemini-flash-latest',
-      'gemini-3.7-flash',
-      'gemini-1.5-flash',
-    ];
+    const modelsToTry = getOrderedCandidateModels([
+      'gemini-4-hydrogen',
+      'gemini-3.5-flash-lite',
+    ]);
 
     let response: any = null;
     let lastErr: any = null;
 
     for (const model of modelsToTry) {
-      try {
-        response = await ai.models.generateContent({
-          model,
-          contents: formattedContents,
-          config: {
-            systemInstruction,
-            temperature: 0.7,
-            topP: 0.95,
-          },
-        });
-        if (response && response.text) {
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          response = await ai.models.generateContent({
+            model,
+            contents: formattedContents,
+            config: {
+              ...(model === 'gemini-4-hydrogen'
+                ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+                : {}),
+              systemInstruction,
+            },
+          });
+          if (response && response.text) {
+            break;
+          }
+          throw new Error(`Empty response from ${model}`);
+        } catch (err: any) {
+          lastErr = err;
+          markModelRateLimited(model, err);
+          if (isTransientDemandError(err) && attempt < 2) {
+            const jitter = Math.floor(Math.random() * 250);
+            await new Promise((resolve) => setTimeout(resolve, 600 + jitter));
+            continue;
+          }
           break;
         }
-      } catch (err) {
-        lastErr = err;
       }
+      if (response && response.text) break;
     }
 
     if (!response || !response.text) {
-      throw new Error(lastErr?.message || 'Empty response from AI study mentor.');
+      throw lastErr || new Error('Empty response from study mentor.');
     }
 
     const rawText = response.text || '';
@@ -190,8 +293,9 @@ export default async function handler(req: any, res: any) {
     return res.status(200).json({ reply: cleanReply, isTestable });
   } catch (error: any) {
     console.error('Serverless Chat API error:', error);
-    return res.status(500).json({
-      error: error.message || 'Failed to generate AI study tutor response',
+    const formatted = formatGeminiHttpError(error, 'Failed to generate study tutor response.');
+    return res.status(formatted.status).json({
+      error: formatted.message,
     });
   }
 }

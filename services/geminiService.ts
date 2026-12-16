@@ -1,10 +1,125 @@
-import { QuizConfig, Question } from "../types";
+import { QuizConfig, Question, QuestionDiscussionContext } from "../types";
+import {
+  sanitizeFullWebpageHtml,
+  extractReadableTextFromHtml,
+  markdownToStyledHtml,
+  cleanVisiblePageText,
+  stripMarkdownToPlainText,
+} from "./webpageHtmlFormatter";
+
+function extractCleanErrorText(rawInput: string, statusCode?: number): string {
+  let text = String(rawInput || '').trim();
+  let code = statusCode || 0;
+
+  for (let depth = 0; depth < 3; depth++) {
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) break;
+    try {
+      const parsed = JSON.parse(jsonMatch[0]);
+      if (parsed?.error) {
+        if (parsed.error.code && !code) code = Number(parsed.error.code);
+        if (typeof parsed.error.message === 'string' && parsed.error.message.trim()) {
+          text = parsed.error.message.trim();
+          continue;
+        }
+      } else if (typeof parsed?.message === 'string' && parsed.message.trim()) {
+        if (parsed.code && !code) code = Number(parsed.code);
+        text = parsed.message.trim();
+        continue;
+      }
+    } catch {
+      break;
+    }
+    break;
+  }
+
+  const lower = text.toLowerCase();
+  if (
+    code === 503 ||
+    lower.includes('503') ||
+    lower.includes('high demand') ||
+    lower.includes('unavailable') ||
+    lower.includes('overloaded') ||
+    lower.includes('spikes in demand')
+  ) {
+    return 'Error 503 (High Demand): Service is experiencing temporary high demand. Please retry in a few seconds.';
+  }
+  if (code === 429 || lower.includes('429') || lower.includes('resource_exhausted') || lower.includes('quota')) {
+    return 'Rate limit reached (Error 429). Please wait a moment and try again.';
+  }
+  return text;
+}
+
+async function fetchWithTransientRetry(
+  endpoint: string,
+  init: RequestInit,
+  signal?: AbortSignal
+): Promise<Response> {
+  const res = await fetch(endpoint, { ...init, signal });
+  if (![502, 503, 504].includes(res.status) || signal?.aborted) {
+    return res;
+  }
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, 1100);
+    if (signal) {
+      const onAbort = () => {
+        clearTimeout(timer);
+        reject(new DOMException('Aborted', 'AbortError'));
+      };
+      if (signal.aborted) {
+        clearTimeout(timer);
+        reject(new DOMException('Aborted', 'AbortError'));
+      } else {
+        signal.addEventListener('abort', onAbort, { once: true });
+      }
+    }
+  });
+  return fetch(endpoint, { ...init, signal });
+}
+
+class NonJsonResponseError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'NonJsonResponseError';
+  }
+}
+
+/**
+ * Safely parse a fetch Response as JSON, giving a clear error instead of
+ * `Unexpected token '<', "<!doctype "... is not valid JSON` when HTML is returned.
+ */
+async function parseJsonSafe<T = any>(res: Response, endpointLabel: string): Promise<T> {
+  const rawText = await res.text();
+  const trimmed = rawText.trimStart();
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+
+  if (
+    !trimmed ||
+    trimmed.startsWith('<') ||
+    contentType.includes('text/html')
+  ) {
+    throw new NonJsonResponseError(
+      `Endpoint ${endpointLabel} returned HTML instead of JSON (HTTP ${res.status}). Ensure the API server is running and try again.`
+    );
+  }
+
+  try {
+    return JSON.parse(rawText) as T;
+  } catch {
+    throw new NonJsonResponseError(
+      `Invalid JSON response received from ${endpointLabel} (HTTP ${res.status}). Please retry.`
+    );
+  }
+}
 
 /**
  * Extract human-readable error description from a fetch response (handles JSON or HTML error pages)
  */
 async function parseResponseError(res: Response): Promise<string> {
   let message = `Server responded with HTTP ${res.status} (${res.statusText || 'Error'})`;
+  if (res.status === 503) {
+    message = 'Error 503 (High Demand): Service is experiencing temporary high demand. Please retry in a few seconds.';
+  }
   try {
     const rawText = await res.text();
     if (!rawText) return message;
@@ -16,7 +131,7 @@ async function parseResponseError(res: Response): Promise<string> {
         if (res.status === 413 || errStr.toLowerCase().includes('entity too large') || errStr.toLowerCase().includes('payload too large')) {
           return 'Request entity too large (HTTP 413). Upload has been automatically optimized to fit within gateway limits.';
         }
-        return errStr;
+        return extractCleanErrorText(errStr, res.status);
       }
     } catch {
       // If it's an HTML error page (e.g. Vercel 504 / 502 / 500 / 413 error page)
@@ -29,18 +144,18 @@ async function parseResponseError(res: Response): Promise<string> {
 
       if (cleanText) {
         if (cleanText.includes('404 NOT_FOUND') || cleanText.includes('This page doesn’t exist') || cleanText.includes('bom1::') || res.status === 404) {
-          return 'Webpage extraction endpoint route was temporarily unreachable (HTTP 404 Gateway Notice). You can paste your study notes or article text directly into the input area.';
+          return 'Service endpoint route was temporarily unreachable (HTTP 404). Please retry in a moment.';
         }
         if (res.status === 413 || cleanText.includes('FUNCTION_PAYLOAD_TOO_LARGE') || cleanText.includes('Entity Too Large') || cleanText.includes('Payload Too Large') || cleanText.includes('413')) {
           return 'Uploaded content exceeded server gateway payload limits (HTTP 413: Entity Too Large). Files are now automatically optimized before transmission.';
         }
         if (cleanText.includes('FUNCTION_INVOCATION_TIMEOUT') || cleanText.includes('504') || cleanText.includes('Gateway Timeout')) {
-          return 'Serverless generation timed out on Vercel (504). The AI model took longer than the serverless limit. Please try selecting fewer chapters or smaller question quantity.';
+          return 'Serverless generation timed out (504). Please try selecting fewer chapters or smaller question quantity.';
         }
         if (cleanText.includes('405') || cleanText.includes('Method Not Allowed')) {
           return 'API route returned 405 Method Not Allowed. Please ensure the serverless function is deployed.';
         }
-        return `${message}: ${cleanText.slice(0, 180)}`;
+        return extractCleanErrorText(`${message}: ${cleanText.slice(0, 180)}`, res.status);
       }
     }
   } catch {
@@ -56,17 +171,37 @@ export const generateQuestions = async (
   const endpoints = ['/api/generate-quiz', '/generate-quiz'];
   let lastError: Error | null = null;
 
+  const sanitizedRetryItems =
+    Array.isArray(config.retryIncorrectQuestions) && config.retryIncorrectQuestions.length > 0
+      ? config.retryIncorrectQuestions.map((item) => ({
+          question: (item.question || '').slice(0, 800),
+          options: Array.isArray(item.options) ? item.options.slice(0, 6).map((o) => String(o).slice(0, 300)) : [],
+          correctAnswer: (item.correctAnswer || '').slice(0, 400),
+          userAnswer: (item.userAnswer || '').slice(0, 400),
+          explanation: item.explanation ? item.explanation.slice(0, 350) : undefined,
+        }))
+      : undefined;
+
+  const payloadConfig: QuizConfig = {
+    ...config,
+    includeWebImages: Boolean(config.includeWebImages),
+    ...(sanitizedRetryItems ? { retryIncorrectQuestions: sanitizedRetryItems } : {}),
+  };
+
   for (const endpoint of endpoints) {
     try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
+      const res = await fetchWithTransientRetry(
+        endpoint,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({ config: payloadConfig }),
         },
-        body: JSON.stringify({ config }),
-        signal,
-      });
+        signal
+      );
 
       if (!res.ok) {
         const errorDetail = await parseResponseError(res);
@@ -78,9 +213,9 @@ export const generateQuestions = async (
         throw new Error(errorDetail);
       }
 
-      const data = await res.json();
+      const data = await parseJsonSafe(res, endpoint);
       if (!data || !Array.isArray(data.questions) || data.questions.length === 0) {
-        throw new Error('AI returned an empty question list. Please try again with different topics.');
+        throw new Error('No questions could be generated. Please try again with different topics.');
       }
 
       return data.questions;
@@ -89,14 +224,17 @@ export const generateQuestions = async (
         throw new Error('Assessment generation was cancelled.');
       }
       lastError = err;
-      // If it wasn't a 404/405 route error, don't silently loop through other endpoints
-      if (!err.message?.includes('404') && !err.message?.includes('405')) {
+      const shouldRetryNextEndpoint =
+        err instanceof NonJsonResponseError ||
+        err.message?.includes('404') ||
+        err.message?.includes('405');
+      if (!shouldRetryNextEndpoint) {
         break;
       }
     }
   }
 
-  throw lastError || new Error('Failed to generate assessment questions. Please check your connection and API key configuration.');
+  throw lastError || new Error('Failed to generate assessment questions. Please check your connection and configuration.');
 };
 
 export interface GeminiChatQueryOptions {
@@ -104,6 +242,7 @@ export interface GeminiChatQueryOptions {
   classContext?: string;
   subjectContext?: string;
   syllabusYear?: string;
+  questionContext?: QuestionDiscussionContext;
 }
 
 export interface GeminiChatResponse {
@@ -115,32 +254,41 @@ export const sendGeminiStudyQuery = async (
   options: GeminiChatQueryOptions,
   signal?: AbortSignal
 ): Promise<GeminiChatResponse> => {
-  const endpoints = ['/api/chat', '/api/gemini/chat', '/gemini/chat'];
+  const endpoints = ['/api/chat', '/chat', '/api/gemini/chat', '/gemini/chat'];
+  let primaryError: Error | null = null;
   let lastError: Error | null = null;
 
   for (const endpoint of endpoints) {
     try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
+      const res = await fetchWithTransientRetry(
+        endpoint,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'Cache-Control': 'no-store',
+          },
+          cache: 'no-store',
+          body: JSON.stringify(options),
         },
-        body: JSON.stringify(options),
-        signal,
-      });
+        signal
+      );
 
       if (!res.ok) {
         const errorDetail = await parseResponseError(res);
+        if (!primaryError) {
+          primaryError = new Error(errorDetail);
+        }
         if ((res.status === 404 || res.status === 405) && endpoint !== endpoints[endpoints.length - 1]) {
           continue;
         }
         throw new Error(errorDetail);
       }
 
-      const data = await res.json();
+      const data = await parseJsonSafe(res, endpoint);
       if (!data || typeof data.reply !== 'string') {
-        throw new Error('No response received from AI Study Tutor.');
+        throw new Error('No response received from NCERT Study Mentor.');
       }
 
       const rawReply = data.reply || '';
@@ -169,14 +317,75 @@ export const sendGeminiStudyQuery = async (
       if (err.name === 'AbortError') {
         throw new Error('Query was cancelled.');
       }
+      if (!primaryError) {
+        primaryError = err;
+      }
       lastError = err;
-      if (!err.message?.includes('404') && !err.message?.includes('405')) {
+      const shouldRetryNextEndpoint =
+        err instanceof NonJsonResponseError ||
+        err.message?.includes('404') ||
+        err.message?.includes('405');
+      if (!shouldRetryNextEndpoint) {
         break;
       }
     }
   }
 
-  throw lastError || new Error('Failed to communicate with AI Study Tutor.');
+  throw primaryError || lastError || new Error('Failed to communicate with NCERT Study Mentor.');
+};
+
+export interface ChatFollowUpItem {
+  label: string;
+  prompt: string;
+}
+
+/**
+ * Generates contextual follow-up chips matching the current discussion using high-RPD model routing.
+ */
+export const fetchChatFollowUps = async (
+  options: GeminiChatQueryOptions,
+  signal?: AbortSignal
+): Promise<ChatFollowUpItem[]> => {
+  const endpoints = ['/api/chat', '/chat', '/api/gemini/chat', '/gemini/chat'];
+  for (const endpoint of endpoints) {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'Cache-Control': 'no-store',
+        },
+        cache: 'no-store',
+        body: JSON.stringify({
+          action: 'followups',
+          ...options,
+        }),
+        signal,
+      });
+      if (!res.ok) {
+        if ((res.status === 404 || res.status === 405) && endpoint !== endpoints[endpoints.length - 1]) {
+          continue;
+        }
+        return [];
+      }
+      const data = await parseJsonSafe(res, endpoint);
+      const list = Array.isArray(data?.followUps) ? data.followUps : [];
+      return list
+        .filter(
+          (item: any) =>
+            item &&
+            typeof item.label === 'string' &&
+            item.label.trim().length > 0 &&
+            typeof item.prompt === 'string' &&
+            item.prompt.trim().length > 0
+        )
+        .slice(0, 4);
+    } catch (err: any) {
+      if (err?.name === 'AbortError') return [];
+    }
+  }
+  return [];
 };
 
 /**
@@ -192,15 +401,18 @@ export const transcribeNotesImage = async (
 
   for (const endpoint of endpoints) {
     try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
+      const res = await fetchWithTransientRetry(
+        endpoint,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({ imageBase64, mimeType }),
         },
-        body: JSON.stringify({ imageBase64, mimeType }),
-        signal,
-      });
+        signal
+      );
 
       if (!res.ok) {
         const errorDetail = await parseResponseError(res);
@@ -210,7 +422,7 @@ export const transcribeNotesImage = async (
         throw new Error(errorDetail);
       }
 
-      const data = await res.json();
+      const data = await parseJsonSafe(res, endpoint);
       return {
         transcribedText: data.transcribedText || '',
         wordCount: data.wordCount || 0,
@@ -220,7 +432,11 @@ export const transcribeNotesImage = async (
         throw new Error('Transcription was cancelled.');
       }
       lastError = err;
-      if (!err.message?.includes('404') && !err.message?.includes('405')) {
+      const shouldRetryNextEndpoint =
+        err instanceof NonJsonResponseError ||
+        err.message?.includes('404') ||
+        err.message?.includes('405');
+      if (!shouldRetryNextEndpoint) {
         break;
       }
     }
@@ -269,57 +485,103 @@ export function parseWikipediaUrl(rawUrl: string): { lang: string; title: string
   }
 }
 
+export interface WebpageFetchResult {
+  title: string;
+  text: string;
+  html?: string;
+  wordCount: number;
+  url: string;
+  siteName?: string;
+  description?: string;
+  fetchMethod?: 'wikipedia' | 'gdoc' | 'direct' | 'reader' | 'search';
+}
+
 /**
  * Direct client-side Wikipedia extraction with CORS (origin=*)
- * Bypasses serverless 404 gateway issues, edge blocks, and datacenter limits.
+ * Fetches BOTH clean text (for question formulation) and full REST article HTML (for visual webpage viewing).
  */
 export const fetchWikipediaDirect = async (
   rawUrl: string,
   signal?: AbortSignal
-): Promise<{ title: string; text: string; wordCount: number; url: string }> => {
+): Promise<WebpageFetchResult> => {
   const parsed = parseWikipediaUrl(rawUrl);
   if (!parsed) {
     throw new Error('Not a recognized Wikipedia article URL format.');
   }
 
   const { lang, title, domain } = parsed;
+  const wikiBaseUrl = `https://${lang}.${domain}/wiki/`;
 
-  // Step 1: Query Action API extracts with automatic redirects and CORS origin=*
+  // Step 1: Fetch plain-text extract AND complete REST v1 article HTML in parallel
   try {
     const apiUrl = `https://${lang}.${domain}/w/api.php?action=query&format=json&prop=extracts&explaintext=1&titles=${encodeURIComponent(title)}&redirects=1&origin=*`;
-    const res = await fetch(apiUrl, {
-      method: 'GET',
-      headers: { 'Accept': 'application/json' },
-      signal,
-    });
+    const restHtmlUrl = `https://${lang}.${domain}/api/rest_v1/page/html/${encodeURIComponent(title)}`;
 
-    if (res.ok) {
-      const data = await res.json();
+    const [textSettled, htmlSettled] = await Promise.allSettled([
+      fetch(apiUrl, { method: 'GET', headers: { Accept: 'application/json' }, signal }),
+      fetch(restHtmlUrl, { method: 'GET', headers: { Accept: 'text/html' }, signal }),
+    ]);
+
+    if (signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+
+    let resolvedTitle = title;
+    let resolvedText = '';
+    let resolvedHtml = '';
+
+    if (textSettled.status === 'fulfilled' && textSettled.value.ok) {
+      const data = await textSettled.value.json();
       const pages = data.query?.pages || {};
       const pageId = Object.keys(pages)[0];
       const page = pages[pageId];
-
       if (page && pageId !== '-1' && page.extract && page.extract.trim().length >= 40) {
-        let cleanExtract = page.extract
+        resolvedTitle = page.title || title;
+        resolvedText = page.extract
           .replace(/={2,4}\s*(References|External links|See also|Notes|Further reading|Bibliography)\s*={2,4}[\s\S]*/i, '')
           .trim();
-
-        // Handle disambiguation pages by noting broad scope for examination
-        const isDisambig = /often refers to:|may also refer to:|may refer to:/i.test(cleanExtract);
-        if (isDisambig) {
-          cleanExtract += '\n\n[Encyclopedia Scope: Multi-disciplinary overview. Assessment questions will synthesize facts across the referenced terms.]';
-        }
-
-        const words = cleanExtract.split(/\s+/).filter(Boolean).length;
-        if (words >= 15) {
-          return {
-            title: page.title || title,
-            text: cleanExtract.slice(0, 50000),
-            wordCount: words,
-            url: `https://${lang}.${domain}/wiki/${encodeURIComponent(page.title || title)}`,
-          };
+        if (/often refers to:|may also refer to:|may refer to:/i.test(resolvedText)) {
+          resolvedText += '\n\n[Encyclopedia Scope: Multi-disciplinary overview. Assessment questions will synthesize facts across the referenced terms.]';
         }
       }
+    }
+
+    if (htmlSettled.status === 'fulfilled' && htmlSettled.value.ok) {
+      const rawHtml = await htmlSettled.value.text();
+      if (rawHtml && rawHtml.length > 200) {
+        const extracted = extractReadableTextFromHtml(rawHtml, title);
+        if (!resolvedTitle || resolvedTitle === title) {
+          resolvedTitle = extracted.title.replace(/\s*-\s*Wikipedia$/i, '').trim() || title;
+        }
+        if (!resolvedText && extracted.text.length >= 40) {
+          resolvedText = extracted.text;
+        }
+        resolvedHtml = sanitizeFullWebpageHtml(rawHtml, wikiBaseUrl, {
+          title: resolvedTitle,
+          isWikipedia: true,
+        });
+      }
+    }
+
+    const cleanedPlainText = cleanVisiblePageText(resolvedText);
+    const words = cleanedPlainText.split(/\s+/).filter(Boolean).length;
+    if (words >= 15) {
+      const canonicalUrl = `https://${lang}.${domain}/wiki/${encodeURIComponent(resolvedTitle.replace(/ /g, '_'))}`;
+      return {
+        title: resolvedTitle,
+        text: cleanedPlainText.slice(0, 50000),
+        html:
+          resolvedHtml ||
+          markdownToStyledHtml(resolvedText, {
+            title: resolvedTitle,
+            url: canonicalUrl,
+            subtitle: `${lang.toUpperCase()} Wikipedia Article`,
+          }),
+        wordCount: words,
+        url: canonicalUrl,
+        siteName: 'Wikipedia',
+        fetchMethod: 'wikipedia',
+      };
     }
   } catch (err: any) {
     if (err.name === 'AbortError') throw err;
@@ -330,7 +592,7 @@ export const fetchWikipediaDirect = async (
     const searchUrl = `https://${lang}.${domain}/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(title)}&gsrlimit=1&prop=extracts&explaintext=1&format=json&origin=*`;
     const res = await fetch(searchUrl, {
       method: 'GET',
-      headers: { 'Accept': 'application/json' },
+      headers: { Accept: 'application/json' },
       signal,
     });
 
@@ -341,16 +603,47 @@ export const fetchWikipediaDirect = async (
       const page = pages[pageId];
 
       if (page && page.extract && page.extract.trim().length >= 40) {
+        const resolvedTitle = page.title || title;
         const cleanExtract = page.extract
           .replace(/={2,4}\s*(References|External links|See also|Notes|Further reading|Bibliography)\s*={2,4}[\s\S]*/i, '')
           .trim();
 
-        const words = cleanExtract.split(/\s+/).filter(Boolean).length;
+        let resolvedHtml = '';
+        try {
+          const restRes = await fetch(
+            `https://${lang}.${domain}/api/rest_v1/page/html/${encodeURIComponent(resolvedTitle)}`,
+            { method: 'GET', headers: { Accept: 'text/html' }, signal }
+          );
+          if (restRes.ok) {
+            const rawHtml = await restRes.text();
+            if (rawHtml && rawHtml.length > 200) {
+              resolvedHtml = sanitizeFullWebpageHtml(rawHtml, wikiBaseUrl, {
+                title: resolvedTitle,
+                isWikipedia: true,
+              });
+            }
+          }
+        } catch {
+          // fallback below
+        }
+
+        const canonicalUrl = `https://${lang}.${domain}/wiki/${encodeURIComponent(resolvedTitle.replace(/ /g, '_'))}`;
+        const cleanedPlainExtract = cleanVisiblePageText(cleanExtract);
+        const words = cleanedPlainExtract.split(/\s+/).filter(Boolean).length;
         return {
-          title: page.title || title,
-          text: cleanExtract.slice(0, 50000),
+          title: resolvedTitle,
+          text: cleanedPlainExtract.slice(0, 50000),
+          html:
+            resolvedHtml ||
+            markdownToStyledHtml(cleanExtract, {
+              title: resolvedTitle,
+              url: canonicalUrl,
+              subtitle: `${lang.toUpperCase()} Wikipedia Article`,
+            }),
           wordCount: words,
-          url: `https://${lang}.${domain}/wiki/${encodeURIComponent(page.title || title)}`,
+          url: canonicalUrl,
+          siteName: 'Wikipedia',
+          fetchMethod: 'wikipedia',
         };
       }
     }
@@ -358,55 +651,12 @@ export const fetchWikipediaDirect = async (
     if (err.name === 'AbortError') throw err;
   }
 
-  // Step 3: Wikipedia REST v1 HTML endpoint (extracts comprehensive raw article text)
-  try {
-    const restHtmlUrl = `https://${lang}.${domain}/api/rest_v1/page/html/${encodeURIComponent(title)}`;
-    const res = await fetch(restHtmlUrl, {
-      method: 'GET',
-      headers: { 'Accept': 'text/html' },
-      signal,
-    });
-
-    if (res.ok) {
-      const html = await res.text();
-      const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
-      const articleTitle = titleMatch ? titleMatch[1].replace(/\s*-\s*Wikipedia$/i, '').trim() : title;
-      const cleanText = html
-        .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
-        .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, '')
-        .replace(/<noscript[^>]*>[\s\S]*?<\/noscript>/gi, '')
-        .replace(/<table class="metadata.*?<\/table>/gi, '')
-        .replace(/<section data-mw-section-id="[^"]*"(?:[^>]*)(?:id="(?:References|External_links|See_also|Notes)")[\s\S]*?<\/section>/gi, '')
-        .replace(/<[^>]*>?/gm, ' ')
-        .replace(/&nbsp;/gi, ' ')
-        .replace(/&amp;/gi, '&')
-        .replace(/&lt;/gi, '<')
-        .replace(/&gt;/gi, '>')
-        .replace(/&quot;/gi, '"')
-        .replace(/&#39;/gi, "'")
-        .replace(/\s+/g, ' ')
-        .trim();
-
-      const words = cleanText.split(/\s+/).filter(Boolean).length;
-      if (words >= 30) {
-        return {
-          title: articleTitle,
-          text: cleanText.slice(0, 50000),
-          wordCount: words,
-          url: `https://${lang}.${domain}/wiki/${encodeURIComponent(title)}`,
-        };
-      }
-    }
-  } catch (err: any) {
-    if (err.name === 'AbortError') throw err;
-  }
-
-  // Step 4: Wikipedia REST v1 page summary endpoint
+  // Step 3: Wikipedia REST v1 page summary fallback
   try {
     const restUrl = `https://${lang}.${domain}/api/rest_v1/page/summary/${encodeURIComponent(title)}`;
     const res = await fetch(restUrl, {
       method: 'GET',
-      headers: { 'Accept': 'application/json' },
+      headers: { Accept: 'application/json' },
       signal,
     });
 
@@ -414,11 +664,15 @@ export const fetchWikipediaDirect = async (
       const data = await res.json();
       if (data && data.extract && data.extract.trim().length >= 40) {
         const fullContent = `${data.title}\n\n${data.description ? `Overview: ${data.description}\n\n` : ''}${data.extract}`;
+        const pageUrl = data.content_urls?.desktop?.page || `https://${lang}.${domain}/wiki/${encodeURIComponent(title)}`;
         return {
           title: data.title || title,
           text: fullContent,
+          html: markdownToStyledHtml(fullContent, { title: data.title || title, url: pageUrl }),
           wordCount: fullContent.split(/\s+/).filter(Boolean).length,
-          url: data.content_urls?.desktop?.page || `https://${lang}.${domain}/wiki/${encodeURIComponent(title)}`,
+          url: pageUrl,
+          siteName: 'Wikipedia',
+          fetchMethod: 'wikipedia',
         };
       }
     }
@@ -430,47 +684,24 @@ export const fetchWikipediaDirect = async (
 };
 
 /**
- * Fetch and extract readable study text from an article or webpage URL
+ * Fetch and scrape both complete HTML webpage view and clean extracted study text from a URL.
  */
 export const fetchWebpageContent = async (
   url: string,
   signal?: AbortSignal
-): Promise<{ title: string; text: string; wordCount: number; url: string }> => {
+): Promise<WebpageFetchResult> => {
   let cleanUrl = url.trim().replace(/^["'<(\[]+|[>"')\]]+$/g, '').trim();
   if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
     cleanUrl = `https://${cleanUrl}`;
   }
 
-  // If the target is a Wikipedia/Wikimedia URL, prioritize direct browser extraction
+  // If the target is a Wikipedia/Wikimedia URL, prioritize direct browser extraction (includes full REST HTML)
   if (/wiki(pedia|books|versity|media)\.org/i.test(cleanUrl)) {
     try {
       return await fetchWikipediaDirect(cleanUrl, signal);
     } catch (wikiErr: any) {
       if (wikiErr.name === 'AbortError') throw wikiErr;
       console.warn('Direct Wikipedia fetch encountered issue, attempting backend endpoint fallback:', wikiErr);
-    }
-  }
-
-  // Direct Google Docs public export check
-  const gdocsMatch = cleanUrl.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/i);
-  if (gdocsMatch) {
-    try {
-      const docId = gdocsMatch[1];
-      const gdocRes = await fetch(`https://docs.google.com/document/d/${docId}/export?format=txt`, { signal });
-      if (gdocRes.ok) {
-        const text = await gdocRes.text();
-        if (text && text.trim().length >= 50) {
-          const words = text.trim().split(/\s+/).filter(Boolean).length;
-          return {
-            title: 'Google Doc Study Material',
-            text: text.slice(0, 45000),
-            wordCount: words,
-            url: cleanUrl,
-          };
-        }
-      }
-    } catch {
-      // Continue to endpoints
     }
   }
 
@@ -483,7 +714,7 @@ export const fetchWebpageContent = async (
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json',
+          Accept: 'application/json',
         },
         body: JSON.stringify({ url: cleanUrl }),
         signal,
@@ -497,13 +728,25 @@ export const fetchWebpageContent = async (
         throw new Error(errorDetail);
       }
 
-      const data = await res.json();
-      if (data && data.text && data.text.trim().length >= 40) {
+      const data = await parseJsonSafe(res, endpoint);
+      if (data && data.text && data.text.trim().length >= 30) {
+        const title = data.title || cleanUrl;
+        const resolvedUrl = data.url || cleanUrl;
         return {
-          title: data.title || cleanUrl,
+          title,
           text: data.text || '',
+          html:
+            data.html ||
+            markdownToStyledHtml(data.text || '', {
+              title,
+              url: resolvedUrl,
+              subtitle: data.siteName || undefined,
+            }),
           wordCount: data.wordCount || data.text.split(/\s+/).filter(Boolean).length,
-          url: data.url || cleanUrl,
+          url: resolvedUrl,
+          siteName: data.siteName,
+          description: data.description,
+          fetchMethod: data.fetchMethod,
         };
       }
     } catch (err: any) {
@@ -511,24 +754,26 @@ export const fetchWebpageContent = async (
         throw new Error('Webpage extraction was cancelled.');
       }
       lastError = err;
-      if (!err.message?.includes('404') && !err.message?.includes('405')) {
-        // Try next fallback if status error
+      const shouldRetryNextEndpoint =
+        err instanceof NonJsonResponseError ||
+        err.message?.includes('404') ||
+        err.message?.includes('405');
+      if (!shouldRetryNextEndpoint) {
         break;
       }
     }
   }
 
-  // High-resilience client-side reader mode fallback
-  // Automatically extracts academic article contents if the serverless endpoint is unreachable
+  // High-resilience client-side reader mode fallback (renders JS SPAs into full HTML + text)
   try {
     const readerRes = await fetch(`https://r.jina.ai/${cleanUrl}`, {
-      headers: { 'Accept': 'text/plain' },
+      headers: { Accept: 'text/plain' },
       signal,
     });
     if (readerRes.ok) {
       const markdown = await readerRes.text();
       if (markdown && markdown.length > 80 && !markdown.includes('Target URL returned error 404')) {
-        const titleMatch = markdown.match(/Title:\s*(.+)$/im) || markdown.match(/^#+\s+(.+)$/m);
+        const titleMatch = markdown.match(/^Title:\s*(.+)$/im) || markdown.match(/^#+\s+(.+)$/m);
         let hostname = cleanUrl;
         try {
           hostname = new URL(cleanUrl).hostname;
@@ -536,17 +781,21 @@ export const fetchWebpageContent = async (
           // ignore
         }
         const title = titleMatch ? titleMatch[1].trim() : hostname;
-        const cleanContent = markdown
-          .replace(/URL Source:[\s\S]*?Markdown Content:/i, '')
-          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-          .trim();
+        const cleanContent = stripMarkdownToPlainText(markdown);
         const words = cleanContent.split(/\s+/).filter(Boolean).length;
         if (words >= 20) {
           return {
             title,
-            text: cleanContent.slice(0, 45000),
+            text: cleanContent.slice(0, 48000),
+            html: markdownToStyledHtml(markdown, {
+              title,
+              url: cleanUrl,
+              subtitle: `Rendered Page View · ${hostname}`,
+            }),
             wordCount: words,
             url: cleanUrl,
+            siteName: hostname,
+            fetchMethod: 'reader',
           };
         }
       }
@@ -557,4 +806,16 @@ export const fetchWebpageContent = async (
 
   throw lastError || new Error('Failed to fetch webpage content. Please check the URL or paste notes manually.');
 };
+
+/**
+ * Builds a same-origin image proxy URL to bypass external hotlink/Referer errors.
+ */
+export function buildProxyImageUrl(rawUrl: string): string | null {
+  if (!rawUrl || rawUrl.startsWith('data:') || rawUrl.includes('/api/diagram-image?proxyUrl=')) {
+    return null;
+  }
+  if (!/^https?:\/\//i.test(rawUrl)) return null;
+  return `/api/diagram-image?proxyUrl=${encodeURIComponent(rawUrl)}`;
+}
+
 

@@ -1,4 +1,9 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
+import {
+  getOrderedCandidateModels,
+  isTransientDemandError as sharedIsTransientDemandError,
+  markModelRateLimited,
+} from './_geminiModels';
 
 export const config = {
   api: {
@@ -28,12 +33,66 @@ function getAIClient(): GoogleGenAI {
       apiKey: apiKey.trim(),
       httpOptions: {
         headers: {
-          'User-Agent': 'aistudio-build-vercel',
+          'User-Agent': 'aistudio-build',
         },
       },
     });
   }
   return aiClient;
+}
+
+const isTransientDemandError = sharedIsTransientDemandError;
+
+function formatGeminiHttpError(err: any, fallbackMessage: string): { status: number; message: string } {
+  let rawMsg = String(err?.message || err || '').trim();
+  let code = Number(err?.status || err?.code || err?.response?.status || 0);
+
+  for (let depth = 0; depth < 3; depth++) {
+    const jsonMatch = rawMsg.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) break;
+    try {
+      const parsed = JSON.parse(jsonMatch[0]);
+      if (parsed?.error) {
+        if (parsed.error.code && !code) code = Number(parsed.error.code);
+        if (typeof parsed.error.message === 'string' && parsed.error.message.trim()) {
+          rawMsg = parsed.error.message.trim();
+          continue;
+        }
+      } else if (typeof parsed?.message === 'string' && parsed.message.trim()) {
+        if (parsed.code && !code) code = Number(parsed.code);
+        rawMsg = parsed.message.trim();
+        continue;
+      }
+    } catch {
+      break;
+    }
+    break;
+  }
+
+  const lower = rawMsg.toLowerCase();
+  if (
+    code === 503 ||
+    lower.includes('503') ||
+    lower.includes('high demand') ||
+    lower.includes('unavailable') ||
+    lower.includes('overloaded') ||
+    lower.includes('spikes in demand')
+  ) {
+    return {
+      status: 503,
+      message: 'Error 503 (High Demand): Service is experiencing temporary high demand. Please retry in a few seconds.',
+    };
+  }
+  if (code === 429 || lower.includes('429') || lower.includes('resource_exhausted') || lower.includes('quota')) {
+    return {
+      status: 429,
+      message: 'Rate limit reached (Error 429). Please wait a moment and try again.',
+    };
+  }
+  return {
+    status: code >= 400 && code < 600 ? code : 500,
+    message: rawMsg || fallbackMessage,
+  };
 }
 
 async function parseBody(req: any): Promise<any> {
@@ -94,68 +153,80 @@ export default async function handler(req: any, res: any) {
     const cleanBase64 = imageBase64.replace(/^data:[a-zA-Z0-9/+-]+;base64,/, '');
 
     const ocrPrompt = `
-You are a master handwriting recognition expert, paleographer, and academic OCR engine specialized in deciphering cursive handwriting, rapid lecture shorthand, cursive ligatures, messy scribbles, and student notes.
-Transcribe all handwritten and printed text in this image verbatim with maximum fidelity.
+You are a master handwriting recognition expert, paleographer, and academic OCR engine specialized in deciphering cursive handwriting, rapid lecture shorthand, printed textbooks, and scientific equations.
+Analyze the entire image and extract a faithful, complete transcription of all handwritten and printed text ("transcribedText").
 
-HOW TO ACCURATELY DECIPHER CURSIVE & FAST WRITTEN NOTES:
-1. CURSIVE LIGATURES & SLOPED WRITING:
-   - Carefully follow connecting strokes and loops. Accurately disambiguate difficult cursive letter pairs: 'm' vs 'rn'/'nn', 'cl' vs 'd', 'u' vs 'v'/'w', 'a' vs 'o'/'u', 'b' vs 'l'/'f', looped 'e' vs 'l'.
-   - In fast writing, dots on 'i'/'j' and crosses on 't' are often omitted, misplaced, or tied to subsequent letters. Reconstruct words accurately using academic context.
-   - For words written with high momentum or cursive slant, read whole word shapes and letter counts.
-
-2. RAPID LECTURE ABBREVIATIONS & SHORTHAND:
-   - Faithfully transcribe student abbreviations (e.g., "w/", "w/o", "b/c", "eqn", "diff", "temp", "approx", "prop to", "def", "i.e.", "e.g.", "pt", "const", "vol", "conc", "soln", "rxn", "wt").
-   - Preserve the exact student notes structure and terminology.
-
-3. CONTEXT-GUIDED SUBJECT RECONSTRUCTION:
-   - Use scientific and academic domain knowledge (Physics, Chemistry, Biology, Mathematics, Social Sciences) to accurately resolve hurriedly scribbled terminology, laws, and definitions.
-   - e.g., in a Biology context, rapid cursive resembling "mit...dria" is "mitochondria"; in Physics, "res...ance" is "resistance".
-
-4. MATHEMATICAL & SCIENTIFIC FORMULAS:
-   - Convert all math equations, variables, powers, indices, fractions, square roots, and Greek symbols into clean standard LaTeX enclosed in single dollar signs: $...$ (e.g., $E = mc^2$, $v = u + at$, $F = G \\frac{m_1 m_2}{r^2}$, $x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$, $\\sin^2\\theta + \\cos^2\\theta = 1$).
-   - Transcribe Greek symbols accurately: $\\alpha, \\beta, \\gamma, \\theta, \\lambda, \\mu, \\pi, \\sigma, \\omega, \\Delta$.
-
-5. CHEMICAL REACTIONS:
-   - Format chemical reactions and molecular formulas properly (e.g., $\\ce{2H2 + O2 -> 2H2O}$, $\\ce{CaCO3 -> CaO + CO2}$, $\\ce{SO4^{2-}}$).
-
-6. MARGIN NOTES, CALLOUTS, & DIAGRAMS:
-   - Transcribe side margins, starred notes, underlined keywords, and bullet points in logical reading sequence.
-   - If a sketch, diagram, or circuit is present, provide a concise bracketed description: [Diagram: Description of sketch, labels, and flow].
-
-7. CLEAN OUTPUT:
-   - Output only the transcribed academic text directly. Do NOT include conversational preamble, greetings, or markdown code blocks.
+TEXT TRANSCRIPTION RULES:
+- CURSIVE & SHORTHAND: Carefully disambiguate cursive letter pairs ('m' vs 'rn'/'nn', 'cl' vs 'd', 'u' vs 'v'/'w', 'a' vs 'o'/'u', 'b' vs 'l'/'f'). Preserve student abbreviations and margin notes faithfully.
+- MATH FORMULAS: Convert all equations, powers, fractions, roots, and Greek symbols into clean standard LaTeX inside single dollar signs $...$ (e.g., $E = mc^2$, $\\frac{a}{b}$, $\\sqrt{x}$).
+- CHEMISTRY: Format reactions and formulas with mhchem inside dollar signs (e.g., $\\ce{2H2 + O2 -> 2H2O}$, $\\ce{SO4^{2-}}$).
+- STRUCTURE & LABELS: Preserve headings, bullet lists, numbered steps, table rows, and any textual annotations/labels clearly in reading order.
 `.trim();
 
-    // Fallback models if primary model is rate limited
-    const modelsToTry = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.1-flash-lite'];
+    const modelsToTry = getOrderedCandidateModels(['gemini-4-hydrogen', 'gemini-3.5-flash-lite']);
     let lastError: Error | null = null;
-    let transcribedText = '';
+    let rawOutput = '';
 
     for (const model of modelsToTry) {
-      try {
-        const response = await ai.models.generateContent({
-          model,
-          contents: [
-            {
-              role: 'user',
-              parts: [
-                { inlineData: { mimeType, data: cleanBase64 } },
-                { text: ocrPrompt },
-              ],
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const response = await ai.models.generateContent({
+            model,
+            contents: [
+              {
+                role: 'user',
+                parts: [
+                  { inlineData: { mimeType, data: cleanBase64 } },
+                  { text: ocrPrompt },
+                ],
+              },
+            ],
+            config: {
+              ...(model === 'gemini-4-hydrogen'
+                ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+                : {}),
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: Type.OBJECT,
+                properties: {
+                  transcribedText: { type: Type.STRING },
+                },
+                required: ['transcribedText'],
+              },
             },
-          ],
-        });
+          });
 
-        transcribedText = response.text || '';
-        break;
-      } catch (err: any) {
-        console.warn(`OCR model ${model} failed, trying fallback:`, err.message);
-        lastError = err;
+          rawOutput = response.text || '';
+          if (rawOutput) break;
+          throw new Error(`Empty response from ${model}`);
+        } catch (err: any) {
+          lastError = err;
+          markModelRateLimited(model, err);
+          if (isTransientDemandError(err) && attempt < 2) {
+            const jitter = Math.floor(Math.random() * 250);
+            await new Promise((resolve) => setTimeout(resolve, 600 + jitter));
+            continue;
+          }
+          break;
+        }
       }
+      if (rawOutput) break;
     }
 
-    if (!transcribedText && lastError) {
+    if (!rawOutput && lastError) {
       throw lastError;
+    }
+
+    let transcribedText = '';
+    try {
+      const cleanedJson = rawOutput
+        .replace(/^```json\s*/i, '')
+        .replace(/```$/i, '')
+        .trim();
+      const parsed = JSON.parse(cleanedJson);
+      transcribedText = typeof parsed?.transcribedText === 'string' ? parsed.transcribedText : '';
+    } catch {
+      transcribedText = rawOutput;
     }
 
     const wordCount = transcribedText.trim().split(/\s+/).filter(Boolean).length;
@@ -163,11 +234,13 @@ HOW TO ACCURATELY DECIPHER CURSIVE & FAST WRITTEN NOTES:
     return res.status(200).json({
       transcribedText,
       wordCount,
+      diagrams: [],
     });
   } catch (error: any) {
     console.error('OCR transcription error:', error);
-    return res.status(500).json({
-      error: error.message || 'Failed to transcribe notes from image',
+    const formatted = formatGeminiHttpError(error, 'Failed to transcribe notes from image.');
+    return res.status(formatted.status).json({
+      error: formatted.message,
     });
   }
 }

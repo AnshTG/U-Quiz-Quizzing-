@@ -11,6 +11,14 @@ export interface NCERTEntry {
 
 export type QuizSourceType = 'syllabus' | 'pdf' | 'notes' | 'webpage' | 'text';
 
+export interface RetryIncorrectQuestion {
+  question: string;
+  options: string[];
+  correctAnswer: string;
+  userAnswer: string;
+  explanation?: string;
+}
+
 export interface QuizConfig {
   class: string;
   subject: string;
@@ -20,12 +28,26 @@ export interface QuizConfig {
   timeLimitMinutes?: number; // 0 = untimed
   syllabusYear?: SyllabusYear;
   questionType?: 'single' | 'multiple' | 'both';
+  includeWebImages?: boolean; // Look up verified internet images first and author image-grounded questions
   customInstructions?: string; // User custom instructions strictly bounded by system instructions
   sourceType?: QuizSourceType; // Origin of the quiz content: NCERT syllabus or custom source
   sourceTitle?: string; // Title or file name of the custom source
   sourceContent?: string; // Transcribed notes, PDF text, or webpage content
   sourceMimeType?: string; // e.g., 'image/png', 'image/jpeg', 'application/pdf'
   sourceFileBase64?: string; // Base64 representation of uploaded image or PDF document
+  retryIncorrectQuestions?: RetryIncorrectQuestion[]; // Targeted retry generation for previously incorrectly answered questions
+}
+
+export interface QuestionDiagram {
+  id?: string;
+  title: string;
+  caption?: string;
+  source?: 'ocr_crop' | 'ai_image' | 'web_image';
+  imageUrl?: string;
+  fallbackImageUrl?: string;
+  wikipediaPage?: string;
+  labels?: string[];
+  attribution?: string;
 }
 
 export interface Question {
@@ -34,6 +56,19 @@ export interface Question {
   correctAnswer: string;
   explanation: string;
   isMultiple?: boolean;
+  diagram?: QuestionDiagram;
+}
+
+export interface QuestionDiscussionContext {
+  questionIndex: number;
+  question: string;
+  options: string[];
+  correctAnswer: string;
+  userAnswer: string | null;
+  explanation: string;
+  subject?: string;
+  className?: string;
+  sourceTitle?: string;
 }
 
 export interface QuizResultRecord {
@@ -262,7 +297,7 @@ export const PLATFORM_FEATURES: FeatureMetadata[] = [
   },
   {
     key: 'quiz_generation',
-    name: 'AI Quiz Generation',
+    name: 'Adaptive Quiz Generation',
     category: 'AI & Generation',
     description: 'Generates NCERT syllabus-aligned multiple choice and numerical quizzes.',
     affectedButtons: ['"Generate Quiz"', '"Custom Source Quiz"', '"Start Practice Quiz"'],
@@ -272,7 +307,7 @@ export const PLATFORM_FEATURES: FeatureMetadata[] = [
     key: 'test_me_practice',
     name: 'Test Me On This (Concept Quiz Launch)',
     category: 'AI & Generation',
-    description: 'Instant launch of targeted practice quizzes formulated directly from AI Study Tutor concept explanations on the dedicated quiz screen.',
+    description: 'Instant launch of targeted practice quizzes formulated directly from Study Mentor concept explanations on the dedicated quiz screen.',
     affectedButtons: ['"Test me on this"'],
     defaultMessage: 'Targeted concept quizzing is temporarily undergoing upgrades. You can practice custom quizzes from the Quiz Setup screen.'
   },
@@ -302,17 +337,17 @@ export const PLATFORM_FEATURES: FeatureMetadata[] = [
   },
   {
     key: 'ai_chat',
-    name: 'AI Study Tutor (NCERT Chat)',
+    name: 'Study Mentor (NCERT Chat)',
     category: 'AI & Generation',
-    description: 'Conversational AI tutor for doubts, formulas, step-by-step math, and reactions.',
-    affectedButtons: ['"Ask AI Tutor"', '"NCERT AI Mentor"', '"Chat View"'],
-    defaultMessage: 'The AI Study Tutor is temporarily unavailable for scheduled model updates. Please try again shortly.'
+    description: 'Conversational study mentor for doubts, formulas, step-by-step math, and reactions.',
+    affectedButtons: ['"Ask Mentor"', '"NCERT Study Mentor"', '"Chat View"'],
+    defaultMessage: 'The NCERT Study Mentor is temporarily unavailable for scheduled platform updates. Please try again shortly.'
   },
   {
     key: 'ocr_scan',
     name: 'OCR Notes & Handwriting Scanner',
     category: 'Input & Media',
-    description: 'AI vision extraction from uploaded notebook photos and scanned exam sheets.',
+    description: 'Optical text extraction from uploaded notebook photos and scanned exam sheets.',
     affectedButtons: ['"Scan Notes Photo"', '"Upload Document"'],
     defaultMessage: 'Handwriting and photo OCR scanner is temporarily in maintenance mode. You can paste study text directly.'
   },
@@ -362,7 +397,7 @@ export const PLATFORM_FEATURES: FeatureMetadata[] = [
     category: 'Social & Competition',
     description: '1-on-1 private scholar study conversations and peer doubt resolution.',
     affectedButtons: ['"Direct Chat"', '"Message Scholar"', '"P2P Chat"'],
-    defaultMessage: 'Peer-to-peer scholar direct messaging is undergoing temporary routine database maintenance. Public Study Room and Quiz AI remain available.'
+    defaultMessage: 'Peer-to-peer scholar direct messaging is undergoing temporary routine database maintenance. Public Study Room and Study Mentor remain available.'
   },
   {
     key: 'public_chat',
@@ -475,10 +510,13 @@ export enum AppState {
   QUIZ = 'QUIZ',
   RESULTS = 'RESULTS',
   CURRICULUM = 'CURRICULUM',
+  SENIOR_SYLLABUS = 'SENIOR_SYLLABUS',
   HISTORY = 'HISTORY',
   SAVED_QUIZZES = 'SAVED_QUIZZES',
   LEADERBOARD = 'LEADERBOARD',
   CHAT = 'CHAT',
+  GAME = 'GAME',
+  SETTINGS = 'SETTINGS',
   ADMIN = 'ADMIN',
   SHARED_PREVIEW = 'SHARED_PREVIEW',
   MAINTENANCE = 'MAINTENANCE'

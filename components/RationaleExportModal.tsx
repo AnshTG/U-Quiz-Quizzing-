@@ -18,6 +18,9 @@ import {
   Sun,
   Moon
 } from 'lucide-react';
+import { CopyErrorButton } from './CopyErrorButton';
+import { copyTextToClipboard } from '../services/clipboard';
+import { ModalPortal } from './ModalPortal';
 
 interface RationaleExportModalProps {
   config: QuizConfig;
@@ -114,7 +117,7 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           title: `NCERT Solution Rationale: Q${currentIndex + 1} (${config.class} ${config.subject})`,
-          text: `NCERT Solution & Step-by-Step Rationale for ${config.class} ${config.subject} from U Quiz AI.`,
+          text: `NCERT Solution & Step-by-Step Rationale for ${config.class} ${config.subject} from U Quiz.`,
           files: [file],
         });
       } else if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
@@ -139,37 +142,38 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
   };
 
   // Copy raw text rationale
-  const handleCopyText = () => {
-    const text = `NCERT Question Q${currentIndex + 1} (${config.class} ${config.subject})\n\nQuestion: ${currentQ.question}\n\nCorrect Answer: ${currentQ.correctAnswer}\n\nNCERT Concept Rationale: ${currentQ.explanation}\n\nGenerated via U Quiz AI (https://uquizzes.vercel.app)`;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(text);
+  const handleCopyText = async () => {
+    const origin = 'https://uquizzes.vercel.app';
+    const text = `NCERT Question Q${currentIndex + 1} (${config.class || 'NCERT'} ${config.subject || 'Study'})\n\nQuestion: ${currentQ.question}\n\nCorrect Answer: ${currentQ.correctAnswer}\n\nNCERT Concept Rationale: ${currentQ.explanation}\n\nGenerated via U Quiz (${origin})`;
+    if (await copyTextToClipboard(text)) {
       setCopiedText(true);
       setTimeout(() => setCopiedText(false), 2500);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200">
-      <div className="w-full max-w-2xl bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-7 space-y-5 shadow-2xl relative my-auto">
+    <ModalPortal>
+      <div className="fixed inset-0 z-50 bg-black/60 dark:bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in duration-200" onClick={onClose}>
+        <div className="w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 space-y-5 shadow-2xl relative my-auto max-h-[92dvh] overflow-y-auto custom-scrollbar" onClick={(e) => e.stopPropagation()}>
         
         {/* Modal Top Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/30">
+            <div className="p-2 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/30">
               <BookOpen className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold font-display text-white">
+              <h3 className="text-base sm:text-lg font-bold font-display text-slate-900 dark:text-white">
                 Save Quiz Rationale Solution in Image Format
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400">
                 High-resolution NCERT study card with step-by-step conceptual solution
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-5 h-5" />
@@ -177,14 +181,14 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
         </div>
 
         {/* Question Selector Tabs & Theme Toggle */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-950/60 p-2.5 rounded-2xl border border-slate-800/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-slate-950/60 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800/80">
           
           {/* Question pagination pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-none">
             <button
               onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
               disabled={currentIndex === 0}
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:hover:bg-slate-800 text-slate-300 text-xs transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 text-slate-700 dark:text-slate-300 text-xs transition-colors cursor-pointer shrink-0"
               title="Previous question"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
@@ -203,8 +207,8 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
                     isSelected
                       ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20 scale-105'
                       : correct
-                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'
-                      : 'bg-slate-800 text-slate-400 border border-slate-700 hover:text-white'
+                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25'
+                      : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
                   Q{idx + 1}
@@ -215,7 +219,7 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
             <button
               onClick={() => setCurrentIndex((prev) => Math.min(questions.length - 1, prev + 1))}
               disabled={currentIndex === questions.length - 1}
-              className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:hover:bg-slate-800 text-slate-300 text-xs transition-colors cursor-pointer shrink-0"
+              className="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40 text-slate-700 dark:text-slate-300 text-xs transition-colors cursor-pointer shrink-0"
               title="Next question"
             >
               <ChevronRight className="w-3.5 h-3.5" />
@@ -224,14 +228,14 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
 
           {/* Theme Switcher: Dark Flashcard vs Clean Light Print */}
           <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
-            <span className="text-[11px] text-slate-400 font-mono">Style:</span>
-            <div className="flex items-center bg-slate-900 p-0.5 rounded-xl border border-slate-800">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Style:</span>
+            <div className="flex items-center bg-slate-200/70 dark:bg-slate-900 p-0.5 rounded-xl border border-slate-200 dark:border-slate-800">
               <button
                 onClick={() => setTheme('dark')}
                 className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   theme === 'dark'
                     ? 'bg-emerald-500 text-slate-950 font-bold'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Moon className="w-3 h-3" />
@@ -242,7 +246,7 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
                 className={`flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   theme === 'light'
                     ? 'bg-white text-slate-950 font-bold shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Sun className="w-3 h-3" />
@@ -254,8 +258,9 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
 
         {/* Error Alert */}
         {error && (
-          <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs">
-            {error}
+          <div className="p-3 rounded-xl bg-rose-500/10 dark:bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
+            <span className="break-words">{error}</span>
+            <CopyErrorButton compact errorText={error} />
           </div>
         )}
 
@@ -263,36 +268,29 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
         <div className="flex justify-center overflow-x-auto py-1">
           <div 
             ref={cardRef}
-            className={`w-full max-w-xl rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden space-y-4 border transition-colors ${
+            className={`w-full max-w-xl rounded-2xl p-6 sm:p-7 relative overflow-hidden space-y-4 border transition-colors ${
               theme === 'dark' 
-                ? 'bg-[#0b1019] border-slate-800 text-white' 
-                : 'bg-white border-slate-200 text-slate-900 shadow-xl'
+                ? 'bg-[#07090E] border-slate-800 text-white' 
+                : 'bg-white border-slate-200 text-slate-900'
             }`}
             style={{ fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif' }}
           >
-            {/* Ambient Accent Gradients (Dark Mode Only) */}
-            {theme === 'dark' && (
-              <>
-                <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
-                <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-48 h-48 rounded-full bg-teal-500/10 blur-3xl pointer-events-none" />
-              </>
-            )}
-
             {/* Brand Header & Tag */}
             <div className="flex items-center justify-between border-b pb-3.5 relative z-10"
                  style={{ borderColor: theme === 'dark' ? 'rgba(51, 65, 85, 0.6)' : '#e2e8f0' }}>
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 to-lime-400 p-0.5 shadow-md shrink-0">
-                  <div className={`w-full h-full rounded-[10px] flex items-center justify-center ${theme === 'dark' ? 'bg-slate-950' : 'bg-slate-900'}`}>
-                    <span className="font-extrabold text-sm text-emerald-400">U</span>
-                  </div>
-                </div>
+                <img
+                  src="/uquiz-logo.jpg"
+                  alt="U Quiz Official Logo"
+                  referrerPolicy="no-referrer"
+                  className="w-9 h-9 rounded-lg object-cover border border-emerald-500/40 shrink-0"
+                />
                 <div>
                   <div className="flex items-center gap-1.5">
                     <span className={`font-bold text-sm tracking-tight ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>
-                      U Quiz AI
+                      U Quiz
                     </span>
-                    <span className={`text-[9px] font-mono px-1.5 py-0.2 rounded font-bold uppercase border ${
+                    <span className={`text-[9px] font-mono px-1.5 py-0.5 rounded font-bold uppercase border ${
                       theme === 'dark' 
                         ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40' 
                         : 'bg-emerald-100 text-emerald-800 border-emerald-300'
@@ -403,7 +401,7 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
             <button
               onClick={handleDownloadImage}
               disabled={isGenerating}
-              className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 to-lime-400 hover:from-emerald-300 hover:to-lime-300 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 transition-all hover:scale-[1.01] active:scale-95 cursor-pointer disabled:opacity-50"
+              className="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap"
             >
               {downloadSuccess ? (
                 <>
@@ -422,16 +420,16 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
             <button
               onClick={handleShareOrCopyImage}
               disabled={isGenerating}
-              className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-xs transition-all hover:scale-[1.01] active:scale-95 cursor-pointer disabled:opacity-50"
+              className="flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold text-xs transition-all hover:scale-[1.01] active:scale-95 cursor-pointer disabled:opacity-50"
             >
               {copiedImage ? (
                 <>
-                  <Check className="w-4 h-4 text-emerald-400" />
+                  <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span>Image Copied to Clipboard!</span>
                 </>
               ) : (
                 <>
-                  <Share2 className="w-4 h-4 text-emerald-400" />
+                  <Share2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   <span>Share / Copy Image</span>
                 </>
               )}
@@ -439,14 +437,14 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
           </div>
 
           {/* Quick Copy Text Button & Navigation Helper */}
-          <div className="flex items-center justify-between gap-2 pt-1 text-xs text-slate-400">
+          <div className="flex items-center justify-between gap-2 pt-1 text-xs text-slate-600 dark:text-slate-400">
             <button
               onClick={handleCopyText}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-950 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer"
             >
               {copiedText ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   <span>Text Copied!</span>
                 </>
               ) : (
@@ -464,6 +462,7 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
         </div>
 
       </div>
-    </div>
+      </div>
+    </ModalPortal>
   );
 };

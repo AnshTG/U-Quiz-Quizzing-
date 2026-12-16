@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { QuizResultRecord, AppState, UserProfile } from '../types';
-import { fetchUserQuizHistory, deleteUserQuizResult } from '../services/firebase';
+import { subscribeToUserQuizHistory, getCachedUserHistory, deleteUserQuizResult } from '../services/firebase';
 import { 
   History, 
   Trash2, 
@@ -28,6 +28,7 @@ interface HistoryViewProps {
   onNewQuiz: () => void;
   onSignIn: () => void;
   onBackHome?: () => void;
+  backLabel?: string;
 }
 
 export const HistoryView: React.FC<HistoryViewProps> = ({
@@ -39,30 +40,37 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   onNewQuiz,
   onSignIn,
   onBackHome,
+  backLabel,
 }) => {
   const [tab, setTab] = useState<'all' | 'cloud' | 'local'>('all');
-  const [cloudHistory, setCloudHistory] = useState<QuizResultRecord[]>([]);
+  const [cloudHistory, setCloudHistory] = useState<QuizResultRecord[]>(() =>
+    user?.uid ? getCachedUserHistory(user.uid) : []
+  );
   const [loadingCloud, setLoadingCloud] = useState<boolean>(false);
 
-  // Fetch Cloud History from Firestore when user is logged in
+  // Real-time & Cache-First Cloud History Sync when user is logged in
   useEffect(() => {
-    if (user?.uid) {
-      const loadCloud = async () => {
-        try {
-          setLoadingCloud(true);
-          const data = await fetchUserQuizHistory(user.uid);
-          setCloudHistory(data);
-        } catch (e) {
-          console.error('Failed to load cloud history:', e);
-        } finally {
-          setLoadingCloud(false);
-        }
-      };
-      loadCloud();
-    } else {
+    if (!user?.uid) {
       setCloudHistory([]);
+      setLoadingCloud(false);
+      return;
     }
-  }, [user]);
+
+    const cached = getCachedUserHistory(user.uid);
+    if (cached.length > 0) {
+      setCloudHistory(cached);
+      setLoadingCloud(false);
+    } else {
+      setLoadingCloud(true);
+    }
+
+    const unsubscribe = subscribeToUserQuizHistory(user.uid, (data) => {
+      setCloudHistory(data);
+      setLoadingCloud(false);
+    });
+
+    return () => unsubscribe();
+  }, [user?.uid]);
 
   // Combine and deduplicate records (limit to 10 most recent)
   const displayRecords = React.useMemo(() => {
@@ -111,39 +119,39 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               <button
                 type="button"
                 onClick={onBackHome}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-emerald-400 text-xs font-semibold transition-all cursor-pointer shadow-sm active:scale-95"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-semibold transition-all cursor-pointer shadow-sm active:scale-95"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to Dashboard</span>
+                <span>{backLabel || 'Back to Dashboard'}</span>
               </button>
-              <span className="text-slate-600">•</span>
-              <span className="text-xs text-slate-400">Personal Records</span>
+              <span className="text-slate-400 dark:text-slate-600">•</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Personal Records</span>
             </div>
           )}
-          <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 uppercase tracking-wider mb-1">
+          <div className="flex items-center gap-2 text-xs font-mono text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-1">
             <History className="w-3.5 h-3.5" />
             <span>Progress & Analytics Dashboard</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-slate-900 dark:text-white tracking-tight">
             Assessment Records & Cloud Sync
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
             Track concept mastery progress and revisit previous NCERT evaluations
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {user ? (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-mono">
               <Cloud className="w-3.5 h-3.5" />
               <span>Synced with Cloud</span>
             </div>
           ) : (
             <button
               onClick={onSignIn}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs font-semibold transition-colors"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
             >
-              <LogIn className="w-3.5 h-3.5 text-emerald-400" />
+              <LogIn className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span>Sign in with Google to Sync</span>
             </button>
           )}
@@ -151,7 +159,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           {history.length > 0 && (
             <button
               onClick={onClearHistory}
-              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-rose-500/20 hover:text-rose-400 text-slate-400 text-xs font-semibold border border-slate-800 transition-colors"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-rose-500/15 hover:text-rose-700 dark:hover:text-rose-400 text-slate-600 dark:text-slate-400 text-xs font-semibold border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Clear Local</span>
@@ -160,7 +168,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
           <button
             onClick={onNewQuiz}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md shadow-emerald-500/20 transition-all"
+            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md shadow-emerald-500/20 transition-all cursor-pointer"
           >
             <PlusCircle className="w-4 h-4" />
             <span>Create Quiz</span>
@@ -170,23 +178,23 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
       {/* Cloud vs Local Switcher Tabs */}
       {user && (
-        <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
+        <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
           <button
             onClick={() => setTab('all')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
               tab === 'all'
                 ? 'bg-emerald-500 text-slate-950 font-bold'
-                : 'text-slate-400 hover:text-white bg-slate-900/60'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-900/60'
             }`}
           >
             All Quizzes ({displayRecords.length})
           </button>
           <button
             onClick={() => setTab('cloud')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
               tab === 'cloud'
                 ? 'bg-emerald-500 text-slate-950 font-bold'
-                : 'text-slate-400 hover:text-white bg-slate-900/60'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-900/60'
             }`}
           >
             <Cloud className="w-3.5 h-3.5" />
@@ -194,10 +202,10 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
           </button>
           <button
             onClick={() => setTab('local')}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
               tab === 'local'
                 ? 'bg-emerald-500 text-slate-950 font-bold'
-                : 'text-slate-400 hover:text-white bg-slate-900/60'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-900/60'
             }`}
           >
             <HardDrive className="w-3.5 h-3.5" />
@@ -208,47 +216,47 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
 
       {/* Analytics Snapshot */}
       {displayRecords.length > 0 && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-5 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-1">
-            <span className="text-xs text-slate-400 font-medium">Completed Quizzes</span>
-            <p className="text-3xl font-extrabold font-display text-white">{totalQuizzes}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 stagger-children">
+          <div className="anim-card-hover p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 space-y-1 shadow-sm dark:shadow-none">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Completed Quizzes</span>
+            <p className="text-3xl font-extrabold font-display text-slate-900 dark:text-white">{totalQuizzes}</p>
           </div>
-          <div className="p-5 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-1">
-            <span className="text-xs text-slate-400 font-medium">Cumulative Accuracy</span>
-            <p className="text-3xl font-extrabold font-display text-emerald-400">{avgAccuracy}%</p>
+          <div className="anim-card-hover p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 space-y-1 shadow-sm dark:shadow-none">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Cumulative Accuracy</span>
+            <p className="text-3xl font-extrabold font-display text-emerald-600 dark:text-emerald-400">{avgAccuracy}%</p>
           </div>
-          <div className="p-5 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-1">
-            <span className="text-xs text-slate-400 font-medium">High Score Record</span>
-            <p className="text-3xl font-extrabold font-display text-cyan-400">{highestAccuracy}%</p>
+          <div className="anim-card-hover p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 space-y-1 shadow-sm dark:shadow-none">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">High Score Record</span>
+            <p className="text-3xl font-extrabold font-display text-cyan-600 dark:text-cyan-400">{highestAccuracy}%</p>
           </div>
-          <div className="p-5 rounded-2xl border border-slate-800 bg-slate-900/60 space-y-1">
-            <span className="text-xs text-slate-400 font-medium">Questions Attempted</span>
-            <p className="text-3xl font-extrabold font-display text-white">{totalItems}</p>
+          <div className="anim-card-hover p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 space-y-1 shadow-sm dark:shadow-none">
+            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Questions Attempted</span>
+            <p className="text-3xl font-extrabold font-display text-slate-900 dark:text-white">{totalItems}</p>
           </div>
         </div>
       )}
 
       {/* History Items List */}
-      <div className="space-y-4">
+      <div className="space-y-4 stagger-children">
         {loadingCloud ? (
-          <div className="text-center py-12 text-slate-400 flex items-center justify-center gap-2">
-            <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
+          <div className="text-center py-12 text-slate-500 dark:text-slate-400 flex items-center justify-center gap-2">
+            <Loader2 className="w-5 h-5 animate-spin text-emerald-600 dark:text-emerald-400" />
             <span className="text-xs">Fetching cloud records...</span>
           </div>
         ) : displayRecords.length === 0 ? (
-          <div className="text-center py-16 rounded-3xl border border-slate-800 bg-slate-900/30 p-8 space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-500 mx-auto">
+          <div className="text-center py-16 rounded-3xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/30 p-8 space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-500 mx-auto">
               <History className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-lg font-bold font-display text-white">No Assessment Records Found</h3>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto">
+              <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white">No Assessment Records Found</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
                 Take your first NCERT quiz to track performance analytics, export scorecard images, and challenge your friends.
               </p>
             </div>
             <button
               onClick={onNewQuiz}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-md"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-md cursor-pointer"
             >
               <span>Take a Quiz</span>
               <ArrowRight className="w-4 h-4" />
@@ -260,28 +268,28 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             return (
               <div
                 key={record.id}
-                className="rounded-2xl border border-slate-800 bg-slate-900/50 hover:bg-slate-900/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all"
+                className="anim-card-hover rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:bg-slate-50 dark:hover:bg-slate-900/90 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all shadow-sm dark:shadow-none"
               >
                 <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-xs font-bold">
+                    <span className="px-2.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 font-mono text-xs font-bold">
                       {record.config.class}
                     </span>
-                    <span className="text-xs font-semibold text-white">
+                    <span className="text-xs font-semibold text-slate-900 dark:text-white">
                       {record.config.subject}
                     </span>
-                    <span className="text-slate-600">•</span>
-                    <span className="text-xs text-slate-400 font-mono">
+                    <span className="text-slate-400 dark:text-slate-600">•</span>
+                    <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                       {new Date(record.date).toLocaleDateString()} at {new Date(record.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                     {record.config.syllabusYear && (
-                      <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-slate-800 text-slate-300">
+                      <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                         {record.config.syllabusYear}
                       </span>
                     )}
                   </div>
 
-                  <p className="text-xs text-slate-400 line-clamp-1">
+                  <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1">
                     Topics: {record.config.topics.join(', ')}
                   </p>
                 </div>
@@ -289,8 +297,8 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                 <div className="flex flex-wrap items-center gap-4 sm:gap-6 self-start sm:self-auto">
                   {/* Score */}
                   <div className="text-right">
-                    <div className="text-lg font-bold font-display text-white">
-                      {record.score}/{record.total} <span className="text-emerald-400 text-sm">({acc}%)</span>
+                    <div className="text-lg font-bold font-display text-slate-900 dark:text-white">
+                      {record.score}/{record.total} <span className="text-emerald-600 dark:text-emerald-400 text-sm">({acc}%)</span>
                     </div>
                     <span className="text-[11px] text-slate-500 font-mono">
                       Time: {formatTime(record.timeSpentSeconds)}
@@ -301,16 +309,16 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => onReviewRecord(record)}
-                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
                       title="Review Answers & Rationales"
                     >
-                      <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                      <Eye className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>Review</span>
                     </button>
 
                     <button
                       onClick={() => onRetakeRecord(record)}
-                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500 border border-emerald-500/30 text-emerald-400 hover:text-slate-950 text-xs font-bold transition-all"
+                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 hover:text-slate-950 text-xs font-bold transition-all cursor-pointer"
                       title="Retake Quiz"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
