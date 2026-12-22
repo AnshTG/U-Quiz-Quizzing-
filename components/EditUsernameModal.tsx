@@ -51,17 +51,17 @@ export const EditUsernameModal: React.FC<EditUsernameModalProps> = ({
     }
 
     if (clean.length < 3) {
-      setAvailability({ available: false, error: 'Must be at least 3 characters.' });
+      setAvailability({ available: false, error: 'Too short.' });
       return;
     }
 
     if (clean.length > 25) {
-      setAvailability({ available: false, error: 'Maximum 25 characters allowed.' });
+      setAvailability({ available: false, error: 'Too long.' });
       return;
     }
 
     if (!/^[a-z0-9_]+$/.test(clean)) {
-      setAvailability({ available: false, error: 'Only letters, numbers, and underscores allowed.' });
+      setAvailability({ available: false, error: 'Use letters, numbers, or _.' });
       return;
     }
 
@@ -142,12 +142,9 @@ export const EditUsernameModal: React.FC<EditUsernameModalProps> = ({
             <AtSign className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-              Customize Scholar Handle
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              Edit Username
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Your unique handle for Direct Chat and leaderboards
-            </p>
           </div>
         </div>
 
@@ -155,7 +152,7 @@ export const EditUsernameModal: React.FC<EditUsernameModalProps> = ({
           {/* Input field */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Unique Username
+              Username
             </label>
             <div className="relative flex items-center">
               <span className="absolute left-3 text-slate-400 font-mono font-bold text-sm select-none">
@@ -237,13 +234,6 @@ export const EditUsernameModal: React.FC<EditUsernameModalProps> = ({
             </div>
           </div>
 
-          {/* Rules info */}
-          <ul className="text-[11px] text-slate-500 dark:text-slate-400 space-y-1 list-disc list-inside">
-            <li>3–25 characters in length</li>
-            <li>Lowercase letters, numbers, and underscores only</li>
-            <li>Guaranteed unique across all scholars on the platform</li>
-          </ul>
-
           {saveError && (
             <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-700 dark:text-rose-300 text-xs flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -257,7 +247,7 @@ export const EditUsernameModal: React.FC<EditUsernameModalProps> = ({
           {saveSuccess && (
             <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs flex items-center gap-2">
               <Check className="w-4 h-4 shrink-0" />
-              <span>Handle successfully reserved and updated!</span>
+              <span>Saved.</span>
             </div>
           )}
 
@@ -283,7 +273,7 @@ export const EditUsernameModal: React.FC<EditUsernameModalProps> = ({
               ) : (
                 <>
                   <Check className="w-3.5 h-3.5" />
-                  <span>Save Handle</span>
+                  <span>Save</span>
                 </>
               )}
             </button>

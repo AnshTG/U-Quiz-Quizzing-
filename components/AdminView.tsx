@@ -1264,17 +1264,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-black font-display text-slate-900 dark:text-white tracking-tight">
-                Admin Control Center
-              </h1>
-              <span className="px-2 py-0.5 rounded-md bg-amber-500/15 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 dark:border-amber-500/40 text-[10px] font-mono font-bold uppercase tracking-wider">
-                Full Power Mode
-              </span>
-            </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              Live Cloud Database • Direct Scholar Management • Universal Delete Powers • No Stored Caching
-            </p>
+            <h1 className="text-xl sm:text-2xl font-black font-display text-slate-900 dark:text-white tracking-tight">
+              Admin
+            </h1>
           </div>
         </div>
 
@@ -1283,22 +1275,22 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
           {onOpenDocs && (
             <button
               onClick={onOpenDocs}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95"
-              title="Open Platform Documentation & Operating Manual"
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer active:scale-95"
+              title="Manual"
             >
               <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Platform Guide</span>
+              <span>Manual</span>
             </button>
           )}
 
           {onEnterMainWebsite && (
             <button
               onClick={onEnterMainWebsite}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 dark:bg-emerald-500 hover:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 text-xs font-bold transition-all cursor-pointer shadow-md active:scale-95"
-              title="Open and browse the main website with administrator bypass privileges"
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 dark:bg-emerald-500 hover:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 text-xs font-bold transition-all cursor-pointer active:scale-95"
+              title="Open site"
             >
               <Globe className="w-4 h-4" />
-              <span>Enter Main Website</span>
+              <span>Open Site</span>
             </button>
           )}
 
@@ -1307,20 +1299,20 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             onClick={handleBackfillPublicProfiles}
             disabled={actionLoading === 'backfill_profiles'}
             className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
-            title="Sync non-PII public leaderboard profiles from user accounts"
+            title="Update public leaderboard profiles"
           >
             <Users className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${actionLoading === 'backfill_profiles' ? 'animate-spin' : ''}`} />
-            <span>{actionLoading === 'backfill_profiles' ? 'Syncing Profiles...' : 'Sync Public Profiles'}</span>
+            <span>{actionLoading === 'backfill_profiles' ? 'Updating...' : 'Update Profiles'}</span>
           </button>
 
           <button
             onClick={refreshAllAdminData}
             disabled={isLoading || isLoadingAllQuizzes}
-            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-50"
-            title="Refresh All Database Records"
+            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer active:scale-95 disabled:opacity-50"
+            title="Refresh"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading || isLoadingAllQuizzes ? 'animate-spin' : ''}`} />
-            <span>Sync Cloud Data</span>
+            <span>Refresh</span>
           </button>
 
           <button
@@ -1328,10 +1320,10 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
               // Lock admin immediately on exit
               onExitAdmin();
             }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 dark:hover:bg-rose-500/20 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer shadow-sm active:scale-95"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-500/15 dark:hover:bg-rose-500/20 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer active:scale-95"
           >
             <LogOut className="w-4 h-4" />
-            <span>Lock & Exit Portal</span>
+            <span>Exit</span>
           </button>
         </div>
       </div>
@@ -2846,7 +2838,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
             ) : (
               <div className="flex items-center gap-2">
                 <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-                  {p2pConversations.length} channel(s) recorded in cloud
+                  {p2pConversations.length} chats
                 </span>
               </div>
             )}
@@ -3463,11 +3455,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
           <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-500/30 space-y-4 shadow-sm dark:shadow-none">
             <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400 font-bold text-base">
               <AlertTriangle className="w-5 h-5" />
-              <span>Universal Platform Reset & Purge Tools</span>
+              <span>Reset Tools</span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              High-impact administrative commands. Use with extreme caution.
-            </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2">
               <button
@@ -3476,9 +3465,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
               >
                 <div className="font-bold text-xs text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
                   <Award className="w-4 h-4" />
-                  <span>Reset All Leaderboards</span>
+                  <span>Reset Leaderboards</span>
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400">Sets all scholars' scores, streaks, and quiz counts to 0.</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Zeroes scores, streaks, and quiz counts.</p>
               </button>
 
               <button
@@ -3487,9 +3476,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
               >
                 <div className="font-bold text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                   <CalendarCheck className="w-4 h-4" />
-                  <span>Purge All Attendance</span>
+                  <span>Clear Attendance</span>
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400">Clears all check-in logs and timestamps globally.</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Deletes all attendance logs.</p>
               </button>
 
               <button
@@ -3498,9 +3487,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
               >
                 <div className="font-bold text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                   <MessageSquare className="w-4 h-4" />
-                  <span>Purge All Public Chat</span>
+                  <span>Clear Public Chat</span>
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400">Wipes all peer study messages from the database.</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Deletes all public messages.</p>
               </button>
 
               <button
@@ -3509,9 +3498,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
               >
                 <div className="font-bold text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                   <Bug className="w-4 h-4" />
-                  <span>Purge All Bug/Feedback Tickets</span>
+                  <span>Clear Feedback</span>
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400">Deletes all student bug reports and feedback from the database.</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Deletes all submitted reports.</p>
               </button>
 
               <button
@@ -3520,9 +3509,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
               >
                 <div className="font-bold text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                   <Database className="w-4 h-4" />
-                  <span>Purge All Shared Quizzes</span>
+                  <span>Clear Shared Quizzes</span>
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400">Deletes all community challenge links and codes.</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Deletes all shared links and codes.</p>
               </button>
 
               <button
@@ -3531,9 +3520,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
               >
                 <div className="font-bold text-xs text-rose-600 dark:text-rose-400 flex items-center gap-1.5">
                   <Trash2 className="w-4 h-4" />
-                  <span>Purge All Scholar Accounts</span>
+                  <span>Delete All Users</span>
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400">Deletes all user accounts, quiz history, saved quizzes, and cloud records.</p>
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">Deletes all accounts, history, and saved quizzes.</p>
               </button>
             </div>
           </div>

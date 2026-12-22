@@ -706,12 +706,9 @@ export const P2PChatView: React.FC<P2PChatViewProps> = ({
         <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#182229] border border-slate-200 dark:border-[#2a3942] flex items-center justify-center text-emerald-600 dark:text-emerald-400 mb-4">
           <MessageSquare className="w-7 h-7" />
         </div>
-        <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-1.5 font-display">
+        <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-4 font-display">
           Direct Chats
         </h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400 max-w-md mb-5">
-          Sign in to connect 1-on-1 with fellow students, share formula notes, and solve doubts together.
-        </p>
         <div className="flex items-center gap-3">
           {onBackToDirectory && (
             <button
@@ -719,7 +716,7 @@ export const P2PChatView: React.FC<P2PChatViewProps> = ({
               onClick={onBackToDirectory}
               className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-[#182229] hover:bg-slate-200 dark:hover:bg-[#202c33] text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-[#2a3942] font-semibold text-sm cursor-pointer"
             >
-              Back to Chats
+              Back
             </button>
           )}
           <button
@@ -727,7 +724,7 @@ export const P2PChatView: React.FC<P2PChatViewProps> = ({
             onClick={onSignIn}
             className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
           >
-            Sign In to Chat
+            Sign In
           </button>
         </div>
       </div>
@@ -885,9 +882,9 @@ export const P2PChatView: React.FC<P2PChatViewProps> = ({
                 <div className="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-[#182229] border border-slate-200 dark:border-[#2a3942] flex items-center justify-center mx-auto text-slate-400">
                   <Users className="w-5 h-5" />
                 </div>
-                <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">No Direct Messages Yet</h4>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
-                  Search by @handle above to message another student.
+                <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">No Chats Yet</h4>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Search @username above.
                 </p>
               </div>
             ) : (
@@ -1066,20 +1063,13 @@ export const P2PChatView: React.FC<P2PChatViewProps> = ({
             {/* Messages Body */}
             <div className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-4 custom-scrollbar">
               <div className="max-w-4xl mx-auto space-y-3">
-                <div className="text-center py-1">
-                  <span className="text-[11px] text-slate-500">
-                    Direct study thread between @{currentUser.username || 'you'} &middot; @{activePeer.username}
-                  </span>
-                </div>
+                <div className="h-2" />
 
                 {allVisibleMessages.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-14 text-center text-slate-500 dark:text-slate-400 space-y-2">
                     <MessageSquare className="w-8 h-8 text-emerald-500/70 dark:text-emerald-400/70" />
                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                       Say hello to @{activePeer.username}
-                    </p>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs">
-                      Share notes, practice doubts, or math equations directly.
                     </p>
                   </div>
                 ) : (
@@ -1221,10 +1211,7 @@ export const P2PChatView: React.FC<P2PChatViewProps> = ({
             <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#182229] border border-slate-200 dark:border-[#2a3942] flex items-center justify-center text-emerald-600 dark:text-emerald-400">
               <MessageSquare className="w-7 h-7" />
             </div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">Select a Person to Chat</h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
-              Pick an existing thread or search by @handle to start a direct study conversation.
-            </p>
+            <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">Select a Chat</h3>
           </div>
         )}
       </main>

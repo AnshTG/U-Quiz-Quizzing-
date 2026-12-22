@@ -164,11 +164,8 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-bold font-display text-slate-900 dark:text-white">
-                Save Quiz Rationale Solution in Image Format
+                Export Solution
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                High-resolution NCERT study card with step-by-step conceptual solution
-              </p>
             </div>
           </div>
           <button
@@ -305,11 +302,8 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
               </div>
 
               <div className="text-right">
-                <span className={`text-[10px] font-mono block uppercase tracking-wider ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
-                  Question Item
-                </span>
                 <span className={`text-sm font-extrabold font-mono ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`}>
-                  Q{currentIndex + 1} of {questions.length}
+                  Q{currentIndex + 1}/{questions.length}
                 </span>
               </div>
             </div>
@@ -322,7 +316,7 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
                     ? 'bg-slate-800 text-slate-300 border border-slate-700' 
                     : 'bg-slate-100 text-slate-700 border border-slate-300'
                 }`}>
-                  Question Prompt
+                  Question
                 </span>
               </div>
               <div className={`text-sm sm:text-base font-semibold leading-relaxed ${
@@ -342,18 +336,11 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
                 <CheckCircle2 className={`w-4 h-4 shrink-0 ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`} />
                 <div className="text-xs font-semibold leading-snug">
                   <span className={`font-bold font-mono mr-1.5 uppercase ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-700'}`}>
-                    Correct Key:
+                    Answer:
                   </span>
                   <MathText content={currentQ.correctAnswer} />
                 </div>
               </div>
-              <span className={`text-[9px] font-mono font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${
-                theme === 'dark'
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                  : 'bg-emerald-200 text-emerald-900 border border-emerald-400'
-              }`}>
-                NCERT Validated
-              </span>
             </div>
 
             {/* Detailed Step-by-Step Pedagogical Rationale */}
@@ -367,11 +354,8 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
                   theme === 'dark' ? 'text-emerald-400' : 'text-emerald-700'
                 }`}>
                   <BookOpen className="w-3.5 h-3.5" />
-                  <span>Step-by-Step Conceptual Rationale:</span>
+                  <span>Explanation</span>
                 </div>
-                <span className={`text-[9px] font-mono ${theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}`}>
-                  Formula &amp; Theory
-                </span>
               </div>
 
               <div className={`text-xs leading-relaxed ${
@@ -385,7 +369,7 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
             <div className="flex items-center justify-between pt-2 text-[10px] font-mono border-t relative z-10"
                  style={{ borderColor: theme === 'dark' ? 'rgba(51, 65, 85, 0.6)' : '#e2e8f0' }}>
               <div className={theme === 'dark' ? 'text-slate-400' : 'text-slate-500'}>
-                <span>Aligned with NCF-SE 2026-27 Curriculum</span>
+                <span>{config.class} &middot; {config.subject}</span>
               </div>
               <div className={`font-bold ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-700'}`}>
                 <span>uquizzes.vercel.app</span>
@@ -406,12 +390,12 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
               {downloadSuccess ? (
                 <>
                   <Check className="w-4 h-4" />
-                  <span>Image Saved!</span>
+                  <span>Saved</span>
                 </>
               ) : (
                 <>
                   <Download className="w-4 h-4" />
-                  <span>Download Solution Image (PNG)</span>
+                  <span>Download PNG</span>
                 </>
               )}
             </button>
@@ -425,12 +409,12 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
               {copiedImage ? (
                 <>
                   <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Image Copied to Clipboard!</span>
+                  <span>Copied</span>
                 </>
               ) : (
                 <>
                   <Share2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Share / Copy Image</span>
+                  <span>Share</span>
                 </>
               )}
             </button>
@@ -445,12 +429,12 @@ export const RationaleExportModal: React.FC<RationaleExportModalProps> = ({
               {copiedText ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                  <span>Text Copied!</span>
+                  <span>Copied</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Copy Solution Text</span>
+                  <span>Copy Text</span>
                 </>
               )}
             </button>

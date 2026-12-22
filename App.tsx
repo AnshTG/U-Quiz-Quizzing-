@@ -653,7 +653,7 @@ export default function App() {
       if (launchOfflineFallback()) {
         return;
       }
-      setError('You are currently offline and no cached quiz matched your selection. Open Cloud Vault or Curriculum to practice offline.');
+      setError('You are offline. Open Saved Quizzes to practice offline.');
       changeView(AppState.SAVED_QUIZZES, 'scale');
       return;
     }

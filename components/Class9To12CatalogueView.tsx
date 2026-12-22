@@ -262,10 +262,7 @@ export const Class9To12CatalogueView: React.FC<Class9To12CatalogueViewProps> = (
           <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mx-auto">
             <Library className="w-5 h-5" />
           </div>
-          <h2 className="text-lg font-bold text-slate-900 dark:text-white font-display">Loading Class 9–12 Syllabus Catalogue</h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400 font-mono">
-            Preparing textbooks and chapter entries across Classes 9 to 12...
-          </p>
+          <h2 className="text-base font-bold text-slate-900 dark:text-white font-display">Loading...</h2>
         </div>
       </div>
     );
@@ -340,151 +337,14 @@ export const Class9To12CatalogueView: React.FC<Class9To12CatalogueViewProps> = (
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-mono text-emerald-700 dark:text-emerald-400 uppercase tracking-wider mb-1">
-            <Library className="w-3.5 h-3.5" />
-            <span>Class 9–12 Selected Subjects &middot; Separate Section</span>
-          </div>
-          <h1 className="text-2xl sm:text-4xl font-extrabold font-display text-slate-900 dark:text-white tracking-tight">
-            Class 9 to 12 NCERT Catalogue
+          <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-slate-900 dark:text-white tracking-tight">
+            Class 9–12
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Official NCERT textbooks across Classes 9 to 12 with integrated grammar &amp; chapter PDFs
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+            {catalogue.metadata.includedBookCount} books &middot; {catalogue.metadata.chapterSlotCount} chapters
           </p>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => setShowNotesPanel((prev) => !prev)}
-            className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${
-              showNotesPanel
-                ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-800 dark:text-cyan-300'
-                : 'bg-white dark:bg-[#0D1117] hover:bg-slate-100 dark:hover:bg-[#111722] border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shadow-sm dark:shadow-none'
-            }`}
-          >
-            <Info className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-            <span>{showNotesPanel ? 'Hide Scope & Limitations' : 'Scope, Grammar & Gap Notes'}</span>
-          </button>
-        </div>
       </div>
-
-      {/* Catalogue Overview Strip */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-5 sm:p-6 shadow-sm dark:shadow-none">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1 max-w-3xl">
-            <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              {catalogue.metadata.academicSession}
-            </div>
-            <h2 className="text-base sm:text-lg font-bold font-display text-slate-900 dark:text-white">
-              {catalogue.metadata.title}
-            </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              Requested scope: {catalogue.metadata.requestedSubjects.join(' · ')}. Browse official NCERT books, open chapter PDFs where indexed, or launch targeted chapter quizzes.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2.5 shrink-0 tabular-nums">
-            <div className="px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 text-center">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono uppercase block">Classes</span>
-              <span className="text-base font-bold text-slate-900 dark:text-white font-mono">9 – 12</span>
-            </div>
-            <div className="px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 text-center">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono uppercase block">Textbooks</span>
-              <span className="text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono">{catalogue.metadata.includedBookCount}</span>
-            </div>
-            <div className="px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 text-center">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono uppercase block">Chapters</span>
-              <span className="text-base font-bold text-sky-600 dark:text-sky-400 font-mono">{catalogue.metadata.chapterSlotCount}</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Expandable Scope, Grammar & Coverage Gaps Panel */}
-      {showNotesPanel && (
-        <section className="rounded-xl border border-cyan-500/30 bg-white dark:bg-[#0D1117] p-5 sm:p-6 space-y-5 anim-slide-down shadow-sm dark:shadow-none">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-            <div className="flex items-center gap-2">
-              <BookMarked className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display">
-                Catalogue Notes, Integrated Grammar &amp; Elective Coverage Gaps
-              </h3>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowNotesPanel(false)}
-              className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#111722] cursor-pointer"
-              aria-label="Close syllabus notes"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="p-4 rounded-lg bg-slate-50 dark:bg-[#07090E] border border-slate-200 dark:border-slate-800 space-y-2.5">
-              <div className="text-xs font-mono font-bold text-cyan-700 dark:text-cyan-400 uppercase tracking-wider">
-                Catalogue Scope &amp; Edition Notes
-              </div>
-              <ul className="space-y-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-4">
-                {catalogue.metadata.importantLimitations.map((lim, idx) => (
-                  <li key={idx}>{lim}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="space-y-4">
-              {catalogue.subjectNotes && catalogue.subjectNotes.length > 0 && (
-                <div className="p-4 rounded-lg bg-slate-50 dark:bg-[#07090E] border border-slate-200 dark:border-slate-800 space-y-2">
-                  <div className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
-                    Hindi Grammar &amp; English Grammar (Integrated)
-                  </div>
-                  {catalogue.subjectNotes.map((sn, idx) => (
-                    <p key={idx} className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                      {sn.note}
-                    </p>
-                  ))}
-                </div>
-              )}
-
-              {catalogue.coverageGaps && catalogue.coverageGaps.length > 0 && (
-                <div className="p-4 rounded-lg bg-slate-50 dark:bg-[#07090E] border border-amber-500/30 space-y-2.5">
-                  <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                    <span>Coverage Gaps (Hindi Elective Classes 11–12)</span>
-                  </div>
-                  <div className="space-y-2.5">
-                    {catalogue.coverageGaps.map((gap, idx) => (
-                      <div key={idx} className="text-xs text-slate-700 dark:text-slate-300 space-y-1.5">
-                        <div className="font-semibold text-slate-900 dark:text-white">
-                          Class {gap.class} &middot; {gap.subject} ({formatStatusLabel(gap.status)})
-                        </div>
-                        <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{gap.note}</p>
-                        {gap.identifiedBooks && gap.identifiedBooks.length > 0 && (
-                          <div className="flex flex-wrap gap-2 pt-1">
-                            {gap.identifiedBooks.map((ib, bIdx) => (
-                              <a
-                                key={bIdx}
-                                href={ib.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white dark:bg-[#111722] border border-slate-200 dark:border-slate-800 hover:border-amber-500/40 text-amber-700 dark:text-amber-300 text-[11px] font-mono"
-                              >
-                                <span>{ib.title}</span>
-                                {ib.code && <span className="text-slate-500">({ib.code})</span>}
-                                <ExternalLink className="w-3 h-3" />
-                              </a>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Global Search Across All Class 9-12 Books */}
       <div className="relative">
@@ -493,7 +353,7 @@ export const Class9To12CatalogueView: React.FC<Class9To12CatalogueViewProps> = (
           type="text"
           value={globalSearch}
           onChange={(e) => setGlobalSearch(e.target.value)}
-          placeholder="Search any chapter, textbook, course, or subject across Classes 9–12 (e.g. Ganita Manjari, Optics, Macros, Kshitij, Democracy)..."
+          placeholder="Search chapters or books..."
           className="w-full pl-10 pr-10 py-3 rounded-xl bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors shadow-sm dark:shadow-none"
         />
         {globalSearch && (
@@ -702,25 +562,22 @@ export const Class9To12CatalogueView: React.FC<Class9To12CatalogueViewProps> = (
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-4 space-y-3 shadow-sm dark:shadow-none">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-white">
                   <Layers className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
-                  <span>Integrated Language Grammar</span>
+                  <span>Grammar</span>
                 </div>
-                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Hindi Grammar &amp; English Grammar are integrated directly into the Class {selectedClass} language curriculum rather than published as standalone NCERT textbooks.
-                </p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => launchGrammarQuiz('Hindi')}
                     className="px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-[#111722] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 text-xs font-semibold text-emerald-700 dark:text-emerald-400 transition-colors cursor-pointer text-center"
                   >
-                    Hindi Grammar
+                    Hindi
                   </button>
                   <button
                     type="button"
                     onClick={() => launchGrammarQuiz('English')}
                     className="px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-[#111722] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 hover:border-sky-500/40 text-xs font-semibold text-sky-700 dark:text-sky-400 transition-colors cursor-pointer text-center"
                   >
-                    English Grammar
+                    English
                   </button>
                 </div>
               </div>
@@ -728,7 +585,7 @@ export const Class9To12CatalogueView: React.FC<Class9To12CatalogueViewProps> = (
               {/* Quick Quiz Settings */}
               <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-4 space-y-3 shadow-sm dark:shadow-none">
                 <div className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  Quiz Parameters
+                  Quiz
                 </div>
 
                 <div className="space-y-1.5">
@@ -772,36 +629,6 @@ export const Class9To12CatalogueView: React.FC<Class9To12CatalogueViewProps> = (
                 </div>
               </div>
 
-              {/* Class 11/12 Hindi Elective Gap Callout */}
-              {classCoverageGaps.length > 0 && selectedSubject === 'Hindi' && (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-2">
-                  <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-amber-700 dark:text-amber-400 uppercase">
-                    <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                    <span>Hindi Elective Note</span>
-                  </div>
-                  {classCoverageGaps.map((gap, i) => (
-                    <div key={i} className="space-y-2 text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
-                      <p>{gap.note}</p>
-                      {gap.identifiedBooks && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {gap.identifiedBooks.map((ib, j) => (
-                            <a
-                              key={j}
-                              href={ib.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 text-amber-700 dark:text-amber-300 hover:border-amber-500/40 font-mono text-[10px]"
-                            >
-                              <span>{ib.title}</span>
-                              <ExternalLink className="w-2.5 h-2.5" />
-                            </a>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
             </aside>
 
             {/* Right 3 Columns: Books for Subject + Chapters */}
@@ -943,7 +770,7 @@ export const Class9To12CatalogueView: React.FC<Class9To12CatalogueViewProps> = (
                         type="text"
                         value={chapterSearch}
                         onChange={(e) => setChapterSearch(e.target.value)}
-                        placeholder={`Filter chapters in ${activeBook.bookTitle}...`}
+                        placeholder="Search chapters..."
                         className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 text-xs text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors"
                       />
                     </div>
@@ -1119,7 +946,7 @@ export const Class9To12CatalogueView: React.FC<Class9To12CatalogueViewProps> = (
               </span>
             </div>
             <p className="text-[11px] text-slate-600 dark:text-slate-400 font-mono truncate">
-              {activeBook.bookTitle} &middot; {quizStrength} &middot; {quizQuantity} Questions
+              {activeBook.bookTitle} &middot; {quizStrength} &middot; {quizQuantity} Qs
             </p>
           </div>
 

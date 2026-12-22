@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, AtSign, ExternalLink, ShieldCheck, Globe } from 'lucide-react';
+import { Mail, AtSign, ExternalLink, Globe } from 'lucide-react';
 import { AppState } from '../types';
 
 interface FooterProps {
@@ -27,12 +27,8 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenCustomQuiz }) 
               </span>
             </div>
             <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed max-w-md">
-              Structured assessment workspace aligned with the official NCERT syllabus for Classes 1 to 12. Features chapter-level quizzes, OCR notes scanning, and step-by-step concept rationales.
+              Classes 1–12 NCERT quiz workspace.
             </p>
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-mono">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>Rationalized Syllabus &middot; Classes 1–12 &middot; KaTeX Ready</span>
-            </div>
           </div>
 
           {/* Col 2: Navigation */}
@@ -47,7 +43,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenCustomQuiz }) 
                   onClick={() => onNavigate(AppState.HOME)}
                   className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
                 >
-                  Home Dashboard
+                  Home
                 </button>
               </li>
               <li>
@@ -65,7 +61,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenCustomQuiz }) 
                   onClick={() => onNavigate(AppState.CURRICULUM)}
                   className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
                 >
-                  NCERT Curriculum
+                  Curriculum
                 </button>
               </li>
               <li>
@@ -74,7 +70,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenCustomQuiz }) 
                   onClick={() => onNavigate(AppState.SENIOR_SYLLABUS)}
                   className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
                 >
-                  Class 9–12 Catalogue
+                  Class 9–12
                 </button>
               </li>
               <li>
@@ -83,7 +79,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenCustomQuiz }) 
                   onClick={() => onNavigate(AppState.GAME)}
                   className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
                 >
-                  Grid Shift Game
+                  Grid Shift
                 </button>
               </li>
               <li>
@@ -92,7 +88,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenCustomQuiz }) 
                   onClick={() => onNavigate(AppState.HISTORY)}
                   className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
                 >
-                  Assessment History
+                  History
                 </button>
               </li>
             </ul>
@@ -101,7 +97,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenCustomQuiz }) 
           {/* Col 3: Developer & Contact */}
           <div className="space-y-3">
             <h4 className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-mono">
-              Connect &amp; Support
+              Links
             </h4>
             <div className="space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               <a
@@ -141,7 +137,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenCustomQuiz }) 
             &copy; {new Date().getFullYear()} U Quiz &middot; Developed by Ansh Yadav
           </div>
           <div className="font-mono text-[11px]">
-            uquizzes.vercel.app &middot; Classes 1–12 NCERT Matrix
+            uquizzes.vercel.app
           </div>
         </div>
       </div>

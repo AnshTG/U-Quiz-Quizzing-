@@ -1,12 +1,9 @@
 import React, { useState } from 'react';
 import {
-  ShieldCheck,
   Lock,
   ArrowRight,
   ArrowLeft,
   AlertCircle,
-  Database,
-  Layers
 } from 'lucide-react';
 import { CopyErrorButton } from './CopyErrorButton';
 
@@ -35,7 +32,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
         return;
       }
-      setLocalError(err.message || 'Google Sign-in encountered an issue. Please try again.');
+      setLocalError(err.message || 'Sign in failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -46,50 +43,34 @@ export const LoginView: React.FC<LoginViewProps> = ({
       <div className="max-w-md w-full space-y-5">
 
         {onBackToHome && (
-          <div className="flex items-center justify-between">
+          <div>
             <button
               onClick={onBackToHome}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#0D1117] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Back to Overview</span>
+              <span>Back</span>
             </button>
-            <span className="text-[11px] font-mono text-slate-500 uppercase tracking-wider">Authentication</span>
           </div>
         )}
 
-        {/* Brand Header */}
-        <div className="text-center space-y-3">
+        <div className="text-center space-y-2.5">
           <img
             src="/uquiz-logo.jpg"
-            alt="U Quiz Official Logo"
+            alt="U Quiz"
             referrerPolicy="no-referrer"
-            className="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 mx-auto mb-1"
+            className="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 mx-auto"
           />
-
-          <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-slate-900 dark:text-white flex items-center justify-center gap-2">
-              <span>U Quiz</span>
-              <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                NCERT
-              </span>
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
-              CBSE Classes 1–12 Syllabus Assessment Workspace
-            </p>
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-slate-900 dark:text-white">
+            U Quiz
+          </h1>
         </div>
 
-        {/* Authentication Card */}
         <div className="p-6 sm:p-7 rounded-xl bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 space-y-5 shadow-sm dark:shadow-none">
-
-          <div className="space-y-1.5 text-center">
+          <div className="text-center">
             <h2 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
-              Sign In with Google
+              Sign in to continue
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Access NCERT syllabus tests, OCR diagram scanning, your 10-quiz Cloud Vault, and cross-device progress sync.
-            </p>
           </div>
 
           {(localError || error) && (
@@ -117,41 +98,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z" />
               </svg>
             )}
-            <span>{isLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
+            <span>{isLoading ? 'Signing in...' : 'Continue with Google'}</span>
             {!isLoading && <ArrowRight className="w-4 h-4 text-slate-300 dark:text-slate-600 group-hover:translate-x-0.5 transition-transform" />}
           </button>
-
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
-            <div className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider text-center">
-              Included in Your Account
-            </div>
-
-            <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
-              <div className="flex items-center gap-2.5">
-                <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span><strong className="text-slate-900 dark:text-white">10-Quiz Cloud Vault:</strong> Save and organize tests across devices</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span><strong className="text-slate-900 dark:text-white">NCF-SE 2026-27 Practice:</strong> Chapter-wise MCQs &amp; Diagram OCR</span>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span><strong className="text-slate-900 dark:text-white">Persistent Analytics:</strong> Real-time accuracy &amp; streak sync</span>
-              </div>
-            </div>
-          </div>
-
         </div>
 
-        <div className="flex items-center justify-between text-xs text-slate-500 px-1">
-          <span>Secured with Google Identity</span>
+        <div className="flex items-center justify-end text-xs px-1">
           <button
             onClick={onOpenAdminAuth}
             className="flex items-center gap-1 text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors font-medium cursor-pointer"
           >
             <Lock className="w-3.5 h-3.5" />
-            <span>Admin Portal</span>
+            <span>Admin</span>
           </button>
         </div>
 

@@ -41,59 +41,59 @@ interface AdminSecurityViewProps {
 }
 
 const TYPE_CONFIG: Record<SecurityIncidentType, { label: string; desc: string; icon: React.ReactNode }> = {
-  admin_brute_force: { 
-    label: 'Admin Gateway Brute-Force', 
-    desc: 'Repeated failed passkey attempts on administrator authentication portal',
+  admin_brute_force: {
+    label: 'Admin Login Attempts',
+    desc: 'Repeated failed admin sign-ins',
     icon: <Lock className="w-4 h-4 text-rose-600 dark:text-rose-400" />
   },
-  admin_injection_attempt: { 
-    label: 'Admin Code Injection Probe', 
-    desc: 'Special SQL/NoSQL or script characters submitted into administrator inputs',
+  admin_injection_attempt: {
+    label: 'Input Probe',
+    desc: 'Suspicious input characters',
     icon: <FileCode className="w-4 h-4 text-rose-600 dark:text-rose-500" />
   },
-  ssrf_probe: { 
-    label: 'SSRF / Cloud Metadata Probe', 
-    desc: 'Attempt to query private subnets, loopbacks, or GCP metadata (169.254.169.254)',
+  ssrf_probe: {
+    label: 'Blocked URL',
+    desc: 'Blocked address request',
     icon: <Globe className="w-4 h-4 text-rose-600 dark:text-rose-400" />
   },
-  exam_tab_switch_anomaly: { 
-    label: 'Proctor Tab Switch Anomaly', 
-    desc: 'Student switched away from active exam window or unfocused browser tab',
+  exam_tab_switch_anomaly: {
+    label: 'Tab Switch',
+    desc: 'Left active quiz tab',
     icon: <Eye className="w-4 h-4 text-amber-600 dark:text-amber-300" />
   },
-  exam_bot_speed_anomaly: { 
-    label: 'Bot Speed / Pacing Anomaly', 
-    desc: 'Quiz completed at physiologically impossible reading speed (< 2s per question)',
+  exam_bot_speed_anomaly: {
+    label: 'Fast Completion',
+    desc: 'Unusually fast quiz completion',
     icon: <Cpu className="w-4 h-4 text-purple-600 dark:text-purple-400" />
   },
-  score_tamper_attempt: { 
-    label: 'Score Tampering Attempt', 
-    desc: 'Client submitted a score exceeding total questions or corrupted state payload',
+  score_tamper_attempt: {
+    label: 'Invalid Score',
+    desc: 'Score mismatch',
     icon: <AlertOctagon className="w-4 h-4 text-rose-600 dark:text-rose-500" />
   },
-  chat_spam_flood: { 
-    label: 'Public Chat Spam Flood', 
-    desc: 'High-frequency message bursting violating the 2-second rate limit',
+  chat_spam_flood: {
+    label: 'Chat Spam',
+    desc: 'Repeated rapid chat messages',
     icon: <MessageSquare className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
   },
-  chat_xss_probe: { 
-    label: 'Chat XSS / Script Injection', 
-    desc: 'HTML script tags, javascript: URIs, or onload/onerror handlers in study chat',
+  chat_xss_probe: {
+    label: 'Chat Script',
+    desc: 'Blocked script content in chat',
     icon: <FileCode className="w-4 h-4 text-amber-600 dark:text-amber-400" />
   },
-  challenge_code_bruteforce: { 
-    label: 'Challenge Code Enumeration', 
-    desc: 'Rapid randomized queries scanning for active shared assessment codes',
+  challenge_code_bruteforce: {
+    label: 'Code Scan',
+    desc: 'Repeated shared code lookups',
     icon: <Sliders className="w-4 h-4 text-amber-600 dark:text-amber-400" />
   },
-  payload_oversize_abuse: { 
-    label: 'Oversized Payload Abuse', 
-    desc: 'Request size exceeded system limits to stress or degrade performance',
+  payload_oversize_abuse: {
+    label: 'Large Request',
+    desc: 'Rejected oversized request',
     icon: <AlertTriangle className="w-4 h-4 text-orange-600 dark:text-orange-400" />
   },
-  client_tamper_general: { 
-    label: 'Client Tampering General', 
-    desc: 'General integrity deviation or client-side tampering detected',
+  client_tamper_general: {
+    label: 'Other Alert',
+    desc: 'Unusual client activity',
     icon: <AlertTriangle className="w-4 h-4 text-slate-500 dark:text-slate-400" />
   }
 };
@@ -186,19 +186,11 @@ export const AdminSecurityView: React.FC<AdminSecurityViewProps> = ({
       {/* ================= 1. SECURITY SENTINEL OVERVIEW ================= */}
       <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5 shadow-sm dark:shadow-none">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <div className="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400">
-                <ShieldAlert className="w-5 h-5" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 dark:text-white font-display">System Security & Tampering Logs</h3>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">
-                Active Sentinel
-              </span>
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400">
+              <ShieldAlert className="w-5 h-5" />
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 max-w-2xl">
-              Real-time audit log of security threats, proctor tab-switches, bot anomalies, injection probes, and unauthorized state manipulations.
-            </p>
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white font-display">Security Logs</h3>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
@@ -208,7 +200,7 @@ export const AdminSecurityView: React.FC<AdminSecurityViewProps> = ({
               className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5"
             >
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Purge Resolved ({stats.resolvedCount})</span>
+              <span>Clear Resolved ({stats.resolvedCount})</span>
             </button>
 
             <button
@@ -217,61 +209,8 @@ export const AdminSecurityView: React.FC<AdminSecurityViewProps> = ({
               className="px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-500/30 text-xs font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center gap-1.5"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>Purge All Alerts</span>
+              <span>Clear All</span>
             </button>
-          </div>
-        </div>
-
-        {/* 5 Security Shields Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 space-y-1">
-            <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>Admin Auth Guard</span>
-            </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              5-attempt brute-force rate limit with 5-minute exponential lockout.
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 space-y-1">
-            <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>SSRF & IP Shield</span>
-            </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              Blocks RFC1918 subnets, loopbacks, and cloud metadata (169.254.169.254).
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 space-y-1">
-            <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>Academic Proctor</span>
-            </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              Monitors active window unfocus & tab-switching during exams.
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 space-y-1">
-            <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>Score & Bot Integrity</span>
-            </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              Rejects impossible scores and sub-second answer speeds.
-            </p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 space-y-1">
-            <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
-              <ShieldCheck className="w-4 h-4 shrink-0" />
-              <span>Chat Anti-XSS</span>
-            </div>
-            <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              Sanitizes script tags and limits chat messages to 1 every 2 seconds.
-            </p>
           </div>
         </div>
 
@@ -343,17 +282,17 @@ export const AdminSecurityView: React.FC<AdminSecurityViewProps> = ({
               onChange={(e) => setTypeFilter(e.target.value as any)}
               className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-rose-400"
             >
-              <option value="all">All Threat Types</option>
-              <option value="admin_brute_force">Admin Gateway Brute-Force</option>
-              <option value="admin_injection_attempt">Admin Injection Probe</option>
-              <option value="exam_tab_switch_anomaly">Proctor Tab Switch</option>
-              <option value="exam_bot_speed_anomaly">Bot Speed Anomaly</option>
-              <option value="score_tamper_attempt">Score Tampering Attempt</option>
-              <option value="chat_spam_flood">Chat Spam Flood</option>
-              <option value="chat_xss_probe">Chat XSS Probe</option>
-              <option value="ssrf_probe">SSRF / Metadata Probe</option>
-              <option value="challenge_code_bruteforce">Challenge Code Scan</option>
-              <option value="client_tamper_general">Client Tampering General</option>
+              <option value="all">All Types</option>
+              <option value="admin_brute_force">Admin Login Attempts</option>
+              <option value="admin_injection_attempt">Input Probe</option>
+              <option value="exam_tab_switch_anomaly">Tab Switch</option>
+              <option value="exam_bot_speed_anomaly">Fast Completion</option>
+              <option value="score_tamper_attempt">Invalid Score</option>
+              <option value="chat_spam_flood">Chat Spam</option>
+              <option value="chat_xss_probe">Chat Script</option>
+              <option value="ssrf_probe">Blocked URL</option>
+              <option value="challenge_code_bruteforce">Code Scan</option>
+              <option value="client_tamper_general">Other Alert</option>
             </select>
           </div>
         </div>
@@ -377,11 +316,11 @@ export const AdminSecurityView: React.FC<AdminSecurityViewProps> = ({
           <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 mx-auto">
             <ShieldCheck className="w-6 h-6" />
           </div>
-          <h4 className="text-base font-bold text-slate-900 dark:text-white">No Security Alerts Found</h4>
+          <h4 className="text-base font-bold text-slate-900 dark:text-white">No Alerts</h4>
           <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
             {searchQuery || statusFilter !== 'all' || severityFilter !== 'all' || typeFilter !== 'all'
-              ? 'No security incidents match your selected filters or search query.'
-              : 'The system has detected zero tampering or unauthorized attempts. All security parameters remain pristine.'}
+              ? 'No matches.'
+              : 'Nothing logged.'}
           </p>
         </div>
       ) : (

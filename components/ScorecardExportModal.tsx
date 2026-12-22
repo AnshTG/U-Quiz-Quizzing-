@@ -161,8 +161,7 @@ export const ScorecardExportModal: React.FC<ScorecardExportModalProps> = ({
               <Share2 className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white">Export NCERT Scorecard</h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400">Share your official assessment result as an image</p>
+              <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white">Share Scorecard</h3>
             </div>
           </div>
           <button
@@ -312,7 +311,7 @@ export const ScorecardExportModal: React.FC<ScorecardExportModalProps> = ({
               ) : (
                 <Share2 className="w-4 h-4" />
               )}
-              <span>{sharedSuccess ? 'Shared Successfully!' : copied ? 'Score Copied!' : 'Share Image Directly'}</span>
+              <span>{sharedSuccess ? 'Shared' : copied ? 'Copied' : 'Share'}</span>
             </button>
 
             <button
@@ -325,13 +324,9 @@ export const ScorecardExportModal: React.FC<ScorecardExportModalProps> = ({
               ) : (
                 <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               )}
-              <span>Download PNG Image</span>
+              <span>Download PNG</span>
             </button>
           </div>
-
-          <p className="text-[11px] text-slate-500 text-center">
-            The generated image format is optimized for WhatsApp, Instagram Stories, Twitter/X, and student study groups.
-          </p>
         </div>
 
       </div>

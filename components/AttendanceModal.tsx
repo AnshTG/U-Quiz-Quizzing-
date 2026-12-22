@@ -98,17 +98,9 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
             <CalendarCheck className="w-6 h-6" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white">
-                Attendance & Study Streak
-              </h3>
-              <span className="px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-700 dark:text-teal-400 border border-teal-500/30 text-[10px] font-mono font-bold uppercase tracking-wider hidden xs:inline-block">
-                Auto-Logged
-              </span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Automated daily revision tracker & continuous streak synchronization
-            </p>
+            <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white">
+              Attendance
+            </h3>
           </div>
         </div>
 
@@ -155,15 +147,15 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
             </div>
             <div>
               <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <span>Today's Status (IST):</span>
+                <span>Today:</span>
                 <span className="font-mono text-teal-700 dark:text-teal-400">{todayIST}</span>
               </div>
               <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                {hasCheckedInToday 
-                  ? 'Attendance automatically recorded for today. Your daily streak is active!' 
-                  : isAutoLogging 
-                  ? 'Syncing today\'s attendance automatically with the cloud...' 
-                  : 'Attendance records automatically on login and quiz completion.'}
+                {hasCheckedInToday
+                  ? 'Marked present.'
+                  : isAutoLogging
+                  ? 'Updating...'
+                  : 'Tracks automatically.'}
               </p>
             </div>
           </div>
@@ -177,29 +169,21 @@ export const AttendanceModal: React.FC<AttendanceModalProps> = ({
             ) : isAutoLogging ? (
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-teal-700 dark:text-teal-400 text-xs font-mono">
                 <div className="w-3.5 h-3.5 border-2 border-teal-600 dark:border-teal-400 border-t-transparent rounded-full animate-spin" />
-                <span>Syncing</span>
+                <span>Saving</span>
               </div>
             ) : (
               <span className="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700 text-xs font-mono font-bold">
-                Auto-Tracking
+                Pending
               </span>
             )}
           </div>
         </div>
 
-        {/* Information Callout */}
-        <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80 flex items-center gap-2.5 text-xs text-slate-600 dark:text-slate-400">
-          <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>
-            <strong className="text-slate-900 dark:text-slate-200">Zero-Click Engine:</strong> Attendance is automatically verified and uploaded to the instructor database whenever you login, complete assessments, or study in chat.
-          </span>
-        </div>
-
         {/* History Log List */}
         <div className="flex-1 overflow-hidden flex flex-col min-h-0 space-y-2">
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-semibold px-1">
-            <span>Recent Activity & Check-in Logs</span>
-            <span className="font-mono text-[11px]">{attendanceList.length} Records</span>
+            <span>History</span>
+            <span className="font-mono text-[11px]">{attendanceList.length}</span>
           </div>
 
           <div className="flex-1 overflow-y-auto pr-1 space-y-2 max-h-56">

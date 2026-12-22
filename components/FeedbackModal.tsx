@@ -98,11 +98,11 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) {
-      setErrorMessage('You must be signed in with your Google account to submit feedback.');
+      setErrorMessage('Sign in to send feedback.');
       return;
     }
     if (!title.trim() || !description.trim()) {
-      setErrorMessage('Please provide both a summary title and detailed description.');
+      setErrorMessage('Fill in the title and details.');
       return;
     }
 
@@ -141,31 +141,31 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
   const categories: { id: FeedbackCategory; label: string; icon: any; color: string; desc: string }[] = [
     {
       id: 'bug',
-      label: 'Bug Report',
+      label: 'Bug',
       icon: Bug,
       color: 'text-rose-700 dark:text-rose-400 border-rose-500/30 bg-rose-500/10',
-      desc: 'UI glitches, errors, timer or answer evaluation issues'
+      desc: 'Errors or glitches'
     },
     {
       id: 'content_error',
-      label: 'NCERT Content Issue',
+      label: 'Content',
       icon: BookOpen,
       color: 'text-amber-700 dark:text-amber-400 border-amber-500/30 bg-amber-500/10',
-      desc: 'Incorrect answer key, syllabus mismatch or formula typo'
+      desc: 'Wrong answer or typo'
     },
     {
       id: 'feature_request',
-      label: 'Feature Request',
+      label: 'Idea',
       icon: Lightbulb,
       color: 'text-cyan-700 dark:text-cyan-400 border-cyan-500/30 bg-cyan-500/10',
-      desc: 'Suggest new subject, gamification, or test modes'
+      desc: 'Suggest a feature'
     },
     {
       id: 'general',
-      label: 'General Feedback',
+      label: 'General',
       icon: MessageSquare,
       color: 'text-emerald-700 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
-      desc: 'Appreciation, suggestions or overall study experience'
+      desc: 'Other feedback'
     }
   ];
 
@@ -187,15 +187,9 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               <Bug className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg sm:text-xl font-bold font-display text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                Feedback & Bug Reports
-                <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono uppercase tracking-wider font-semibold">
-                  &middot; Admin Triaged
-                </span>
+              <h2 className="text-lg sm:text-xl font-bold font-display text-slate-900 dark:text-white">
+                Feedback
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Help us improve U Quiz NCERT engine &middot; Every report is audited
-              </p>
             </div>
           </div>
 
@@ -228,18 +222,13 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <span>My Submissions</span>
+              <span>My Reports</span>
               {myFeedbacks.length > 0 && (
                 <span className="px-1.5 py-0.2 rounded-full bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 text-[10px] font-mono font-bold">
                   {myFeedbacks.length}
                 </span>
               )}
             </button>
-          </div>
-
-          <div className="hidden sm:flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Auth: {user ? (user.displayName || user.email) : 'Guest'}</span>
           </div>
         </div>
 
@@ -346,21 +335,16 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
 
               {/* Description Details */}
               <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    Detailed Explanation <span className="text-rose-500 dark:text-rose-400">*</span>
-                  </label>
-                  <span className="text-[10px] text-slate-500 font-mono">
-                    {description.length} / 1500 chars
-                  </span>
-                </div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  Details <span className="text-rose-500 dark:text-rose-400">*</span>
+                </label>
                 <textarea
                   required
                   rows={4}
                   maxLength={1500}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Describe the issue in detail. If it's a content mistake, mention the question text, the expected answer vs marked answer, and why."
+                  placeholder="Describe the issue..."
                   className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 resize-none leading-relaxed"
                 />
               </div>
@@ -380,16 +364,12 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
               {submitSuccess && (
                 <div className="p-3.5 rounded-xl bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2 animate-in fade-in">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>Thank you! Your report has been submitted and registered in the Admin triage log.</span>
+                  <span>Report sent.</span>
                 </div>
               )}
 
               {/* Submit Buttons */}
-              <div className="flex items-center justify-between pt-2">
-                <p className="text-[10px] text-slate-500 flex items-center gap-1">
-                  <Info className="w-3.5 h-3.5 text-slate-400" />
-                  <span>Submitted with user verification: {user?.email || 'Sign in required'}</span>
-                </p>
+              <div className="flex items-center justify-end pt-2">
 
                 <div className="flex gap-2">
                   <button
@@ -409,7 +389,7 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                     ) : (
                       <>
                         <Send className="w-4 h-4" />
-                        <span>Submit Ticket</span>
+                        <span>Submit</span>
                       </>
                     )}
                   </button>
@@ -487,9 +467,6 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                           <div className="text-right shrink-0">
                             <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 block">
                               {item.timeIST || item.date}
-                            </span>
-                            <span className="text-[9px] font-mono text-slate-500 dark:text-slate-400">
-                              ID: {item.id.substring(0, 10)}...
                             </span>
                           </div>
                         </div>

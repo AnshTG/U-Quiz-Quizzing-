@@ -45,10 +45,10 @@ export class ErrorBoundary extends Component<Props, State> {
           </div>
           <div className="space-y-1.5">
             <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-              {this.props.fallbackTitle || 'Display Notice'}
+              {this.props.fallbackTitle || 'Something went wrong'}
             </h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              {this.props.fallbackMessage || 'The view encountered an unexpected formatting issue with one of the records. Click reload to refresh the data.'}
+              {this.props.fallbackMessage || 'Reload to try again.'}
             </p>
           </div>
           {this.state.error?.message && (
@@ -63,7 +63,7 @@ export class ErrorBoundary extends Component<Props, State> {
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-all cursor-pointer border border-slate-200 dark:border-slate-700"
             >
               <RefreshCw className="w-3.5 h-3.5" />
-              <span>Reload View</span>
+              <span>Reload</span>
             </button>
           </div>
         </div>

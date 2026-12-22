@@ -41,7 +41,7 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
     if (cooldownSeconds > 0) return;
 
     if (!passcode.trim()) {
-      setError('Please enter the admin security password.');
+      setError('Enter the password.');
       return;
     }
 
@@ -68,15 +68,15 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
         const failRecord = recordFailedAdminAttempt(user);
         if (failRecord.cooldownTriggered) {
           setCooldownSeconds(failRecord.remainingSeconds || 30);
-          setError(`Multiple failed administrator login attempts. For security, access is temporarily locked for ${failRecord.remainingSeconds || 30}s. The administrator has been alerted.`);
+          setError(`Too many attempts. Try again in ${failRecord.remainingSeconds || 30}s.`);
         } else {
-          setError('Incorrect administrator password. Access denied.');
+          setError('Incorrect password.');
         }
         setPasscode('');
       }
     } catch (err: any) {
       setIsVerifying(false);
-      setError('Authentication check encountered an error. Please try again.');
+      setError('Could not verify. Try again.');
     }
   };
 
@@ -98,11 +98,8 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
             <Lock className="w-7 h-7" />
           </div>
           <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white">
-            Admin Portal Authentication
+            Admin
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Enter the administrator security password to inspect active users, system progress, and cloud databases.
-          </p>
         </div>
 
         {/* Error Alert */}
@@ -120,7 +117,7 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Security Password / Passcode
+              Password
             </label>
             <div className="relative">
               <KeyRound className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -139,15 +136,11 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
                 className="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-xl text-center text-base font-mono tracking-widest text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 placeholder:text-xs placeholder:tracking-normal focus:outline-none focus:border-amber-500 dark:focus:border-amber-400 focus:ring-1 focus:ring-amber-500 dark:focus:ring-amber-400 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
-            {cooldownSeconds > 0 ? (
+            {cooldownSeconds > 0 && (
               <div className="flex items-center justify-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 font-mono py-1">
                 <Clock className="w-3.5 h-3.5 animate-spin" />
-                <span>Security cooldown active: {cooldownSeconds}s</span>
+                <span>Try again in {cooldownSeconds}s</span>
               </div>
-            ) : (
-              <p className="text-[11px] text-slate-500 text-center font-mono">
-                Authorized personnel only • Protected by Anti-Brute-Force Monitor
-              </p>
             )}
           </div>
 
@@ -169,7 +162,7 @@ export const AdminAuthModal: React.FC<AdminAuthModalProps> = ({
               ) : (
                 <>
                   <Check className="w-4 h-4" />
-                  <span>Verify & Enter</span>
+                  <span>Sign In</span>
                 </>
               )}
             </button>

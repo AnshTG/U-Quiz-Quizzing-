@@ -114,28 +114,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   const faqs = [
     {
-      q: 'Is the assessment engine aligned with official NCERT textbooks?',
-      a: 'Yes. U-Quiz is mapped to official NCERT curricula from Class 1 through Class 12, reflecting the 2026-27 rationalized textbook standards, textbook terminology, and CBSE exam patterns.'
+      q: 'Which classes are covered?',
+      a: 'Classes 1 to 12 across official NCERT textbooks.'
     },
     {
-      q: 'How does OCR scanning extract handwritten notes and formulas?',
-      a: 'In the Custom Sources mode, upload a photo or PDF of handwritten or printed study notes. The scanner extracts verbatim text along with clean LaTeX mathematical and chemical formatting so you can immediately generate tailored practice quizzes.'
+      q: 'How do notes and PDF quizzes work?',
+      a: 'Upload a photo, PDF, or paste text in Custom Quiz to generate questions from it.'
     },
     {
-      q: 'How does mathematical and chemical formula rendering work?',
-      a: 'Questions, options, and solutions use KaTeX typesetting so fractions, exponents, roots, chemical equations, and geometric symbols render cleanly on both desktop and mobile screens.'
+      q: 'Can I mix multiple chapters?',
+      a: 'Yes. Select one, several, or all chapters in Quiz Builder.'
     },
     {
-      q: 'Can I combine multiple chapters in a single quiz?',
-      a: 'Yes. The Assessment Builder lets you select any grade and subject, then choose individual chapters or select all chapters at once for a comprehensive exam simulation.'
+      q: 'What do difficulty levels change?',
+      a: 'Easy covers basics, Medium covers standard questions, and Hard adds multi-step reasoning.'
     },
     {
-      q: 'What do the difficulty levels (Easy, Medium, Hard) change?',
-      a: 'Easy focuses on core definitions and direct formula recall. Medium covers conceptual comprehension and standard numericals. Hard emphasizes multi-step analytical reasoning and assertion-reasoning problems.'
-    },
-    {
-      q: 'How do Daily Study Streaks and 6-Digit Challenge Codes work?',
-      a: 'Your attendance streak updates daily based on Indian Standard Time (IST, UTC+5:30). Any saved quiz generates a shareable 6-digit code and QR code so classmates can attempt the same set of questions and compare scores.'
+      q: 'How do quiz codes work?',
+      a: 'Saved quizzes include a share code classmates can enter to take the same test.'
     }
   ];
 
@@ -168,16 +164,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {/* Left Hero Copy & Actions (7 cols) */}
           <div className="lg:col-span-7 space-y-5">
             <div className="text-[11px] font-mono font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-              CBSE NCF-SE 2026-27 &middot; Classes 1–12 Assessment Workspace
+              Classes 1–12
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight font-display text-slate-900 dark:text-white leading-[1.08]">
-              Master every concept in the{' '}
+              Practice the{' '}
               <span className="text-emerald-600 dark:text-emerald-400">NCERT Syllabus</span>
             </h1>
 
             <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
-              Configure chapter-level tests, scan handwritten notes with LaTeX formula transcription, and review step-by-step mathematical solutions in one unified environment.
+              Build chapter quizzes, turn notes into tests, and review solutions.
             </p>
 
             {/* Focused Primary & Secondary Actions */}
@@ -186,7 +182,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 onClick={() => onNavigate(AppState.SETUP)}
                 className="group flex items-center gap-2 px-5 py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                <span>Build NCERT Quiz</span>
+                <span>New Quiz</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </button>
 
@@ -195,7 +191,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 className="group flex items-center gap-2 px-5 py-3 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#111722] dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <ScanLine className="w-4 h-4 text-emerald-600 dark:text-emerald-400 transition-transform group-hover:scale-110" />
-                <span>Scan Notes &amp; PDFs</span>
+                <span>Notes &amp; PDFs</span>
               </button>
 
               <button
@@ -203,34 +199,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 className="group flex items-center gap-2 px-4 py-3 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-[#07090E] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400 transition-transform group-hover:scale-110" />
-                <span>Syllabus Matrix</span>
+                <span>Curriculum</span>
               </button>
-            </div>
-
-            {/* Clean inline metadata strip */}
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500 dark:text-slate-400 font-mono">
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                KaTeX Equations
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                Diagram OCR &amp; SVG
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                Step-by-Step Rationales
-              </span>
             </div>
           </div>
 
-          {/* Right Quick Command Telemetry Panel (5 cols) */}
+          {/* Right Quick Links Panel (5 cols) */}
           <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#07090E] p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
               <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                Workspace Modules
+                Quick Access
               </span>
-              <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">Ready</span>
             </div>
 
             <div className="space-y-2.5 stagger-children">
@@ -247,8 +226,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     className="w-9 h-9 rounded-lg object-cover border border-emerald-500/40 shrink-0 transition-transform group-hover:scale-105"
                   />
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">Study Chat &amp; Tutor</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Ask derivations, doubts &amp; formula checks</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">Chat</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Study help &amp; direct messages</div>
                   </div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" />
@@ -259,15 +238,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 className="group anim-card-hover w-full p-3.5 rounded-lg bg-white dark:bg-[#0D1117] hover:bg-slate-100 dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-left flex items-center justify-between gap-3 cursor-pointer"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-md bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-amber-500 dark:text-amber-400 shrink-0 transition-transform group-hover:scale-105">
+                  <div className="w-8 h-8 rounded-md bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 transition-transform group-hover:scale-105">
                     <Trophy className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">Scholar Leaderboard</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Global accuracy rankings &amp; streaks</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">Leaderboard</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Rankings &amp; streaks</div>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-amber-500 dark:group-hover:text-amber-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+                <ArrowRight className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" />
               </button>
 
               <button
@@ -279,8 +258,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <BookMarked className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">NCERT Books Directory</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Curiosity, Ganita Prakash &amp; Board chapters</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">Curriculum</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Classes 1–12 chapters</div>
                   </div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-emerald-500 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" />
@@ -291,15 +270,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 className="group anim-card-hover w-full p-3.5 rounded-lg bg-white dark:bg-[#0D1117] hover:bg-slate-100 dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-left flex items-center justify-between gap-3 cursor-pointer"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 rounded-md bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0 transition-transform group-hover:scale-105">
+                  <div className="w-8 h-8 rounded-md bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 transition-transform group-hover:scale-105">
                     <Library className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">Class 9–12 Selected Catalogue</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">70 books &middot; Maths, Science, SST, Hindi, English, IT</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">Class 9–12</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Textbook chapters &amp; PDFs</div>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-sky-500 dark:group-hover:text-sky-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+                <ArrowRight className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" />
               </button>
 
               <button
@@ -311,8 +290,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <Gamepad2 className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">Grid Shift Arcade</div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Play the 4x4 tactical sliding game anytime</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-white">Grid Shift</div>
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">4x4 sliding game</div>
                   </div>
                 </div>
                 <ArrowRight className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-emerald-500 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" />
@@ -332,15 +311,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <Award className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">Assessment Telemetry</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Performance across recent practice sessions</p>
+                <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">Your Stats</h3>
               </div>
             </div>
             <button
               onClick={() => onNavigate(AppState.HISTORY)}
               className="text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 dark:hover:text-emerald-300 flex items-center gap-1.5 transition-colors self-start sm:self-auto cursor-pointer"
             >
-              <span>View Full History ({recentHistory.length})</span>
+              <span>History ({recentHistory.length})</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -368,19 +346,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* Quick Launch Presets */}
       <section className="space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">
-              <Zap className="w-3.5 h-3.5" />
-              <span>Quick Launch</span>
-            </div>
-            <h2 className="text-2xl font-bold font-display text-slate-900 dark:text-white">
-              Featured NCERT Practice Sets
-            </h2>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-            One-click curated tests mapped to official textbooks
-          </p>
+        <div>
+          <h2 className="text-2xl font-bold font-display text-slate-900 dark:text-white">
+            Quick Start
+          </h2>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 stagger-children">
@@ -437,12 +406,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <section className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">
-              <Compass className="w-3.5 h-3.5" />
-              <span>Syllabus Matrix</span>
-            </div>
             <h2 className="text-2xl font-bold font-display text-slate-900 dark:text-white">
-              Explore by Grade Level
+              Classes
             </h2>
           </div>
 
@@ -499,68 +464,28 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* Dedicated Section: Class 9 to 12 Selected Subjects Catalogue */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-sm dark:shadow-none">
-        <div className="space-y-2 max-w-2xl">
-          <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider">
-            <Library className="w-3.5 h-3.5" />
-            <span>Class 9–12 Selected Subjects &middot; Separate Section</span>
-          </div>
+        <div className="space-y-1 max-w-2xl">
           <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900 dark:text-white">
-            Class 9 to 12 NCERT Chapter Catalogue
+            Class 9–12 Catalogue
           </h2>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-            Dedicated index covering 70 books and 629 chapters across Mathematics, SST, Science, Hindi, English, IT, and Integrated Language Grammar—kept separate from the main Class 1–12 Directory.
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            Chapter lists and textbook links for Classes 9 to 12.
           </p>
         </div>
 
         <button
           onClick={() => onNavigate(AppState.SENIOR_SYLLABUS)}
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-slate-100 dark:bg-[#111722] hover:bg-emerald-500 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-emerald-700 dark:text-emerald-400 hover:text-slate-950 font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-slate-100 dark:bg-[#111722] hover:bg-emerald-500 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 text-emerald-700 dark:text-emerald-400 hover:text-slate-950 font-bold text-xs sm:text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           <Library className="w-4 h-4" />
-          <span>Open Class 9–12 Section</span>
+          <span>Open Catalogue</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </section>
 
-      {/* Core Capabilities */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4 stagger-children">
-        <div className="anim-card-hover p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] space-y-2.5 shadow-sm dark:shadow-none">
-          <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-            <Target className="w-4 h-4" />
-          </div>
-          <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">Cognitive Depth Calibration</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-            Switch seamlessly between foundational definitions (Easy), conceptual problems (Medium), and multi-step analytical questions (Hard).
-          </p>
-        </div>
-
-        <div className="anim-card-hover p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] space-y-2.5 shadow-sm dark:shadow-none">
-          <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-sky-600 dark:text-sky-400">
-            <Layers className="w-4 h-4" />
-          </div>
-          <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">OCR Notes &amp; Formula Extraction</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-            Upload photos of handwritten notebooks, printed PDFs, or web articles to transcribe clean text with KaTeX-ready equations.
-          </p>
-        </div>
-
-        <div className="anim-card-hover p-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] space-y-2.5 shadow-sm dark:shadow-none">
-          <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-teal-600 dark:text-teal-400">
-            <BookOpen className="w-4 h-4" />
-          </div>
-          <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">Step-by-Step NCERT Solutions</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-            Every question includes structured concept explanations referencing textbook principles and clean KaTeX mathematical typesetting.
-          </p>
-        </div>
-      </section>
-
       {/* FAQ Accordion */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 sm:p-7 space-y-5 shadow-sm dark:shadow-none">
-        <div>
-          <h2 className="text-xl font-bold font-display text-slate-900 dark:text-white">Frequently Asked Questions</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Common questions about NCERT syllabus mapping, notes OCR, and study streaks</p>
-        </div>
+      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 sm:p-7 space-y-4 shadow-sm dark:shadow-none">
+        <h2 className="text-xl font-bold font-display text-slate-900 dark:text-white">FAQ</h2>
 
         <div className="divide-y divide-slate-200 dark:divide-slate-800">
           {faqs.map((faq, idx) => {

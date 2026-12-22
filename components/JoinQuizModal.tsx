@@ -17,7 +17,7 @@ export const JoinQuizModal: React.FC<JoinQuizModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputCode.trim()) {
-      setError('Please enter a valid Quiz Code or Challenge Link.');
+      setError('Enter a quiz code or link.');
       return;
     }
 
@@ -49,8 +49,7 @@ export const JoinQuizModal: React.FC<JoinQuizModalProps> = ({
               <QrCode className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white">Join Shared Quiz</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Enter a quiz code or link shared by a friend</p>
+              <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white">Join Quiz</h3>
             </div>
           </div>
           <button
@@ -64,12 +63,12 @@ export const JoinQuizModal: React.FC<JoinQuizModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-              Quiz Code or Challenge Link
+              Quiz Code or Link
             </label>
             <div className="relative">
               <input
                 type="text"
-                placeholder="e.g. q_7x9f1a or paste full link"
+                placeholder="Code or link"
                 value={inputCode}
                 onChange={e => {
                   setInputCode(e.target.value);
@@ -99,7 +98,7 @@ export const JoinQuizModal: React.FC<JoinQuizModalProps> = ({
               type="submit"
               className="flex-1 py-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <span>Load Challenge</span>
+              <span>Join</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

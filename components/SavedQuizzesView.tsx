@@ -96,7 +96,7 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
 
   const handleDeleteCloudQuiz = async (quizId: string, title: string) => {
     if (!user?.uid) return;
-    if (!window.confirm(`Delete "${title}" from your Cloud Vault?`)) {
+    if (!window.confirm(`Delete "${title}"?`)) {
       return;
     }
 
@@ -104,29 +104,29 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
       setError(null);
       await deleteSavedQuiz(user.uid, quizId);
       setCloudQuizzes(prev => prev.filter(q => q.id !== quizId));
-      setSuccessMsg(`Deleted "${title}" from Cloud Vault.`);
+      setSuccessMsg(`Deleted "${title}".`);
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch {
-      setError('Failed to delete saved quiz.');
+      setError('Could not delete quiz.');
     }
   };
 
   const handleDeletePreSavedQuiz = (quizId: string, title: string) => {
-    if (!window.confirm(`Remove template "${title}" from your library view?`)) {
+    if (!window.confirm(`Remove "${title}"?`)) {
       return;
     }
     setPreSavedQuizzes(prev => prev.filter(q => q.id !== quizId));
-    setSuccessMsg(`Removed template "${title}".`);
+    setSuccessMsg(`Removed "${title}".`);
     setTimeout(() => setSuccessMsg(null), 3000);
   };
 
   const handleClearAllPreSaved = () => {
-    if (window.confirm('Remove all pre-saved benchmark templates from this view?')) {
+    if (window.confirm('Remove all sample quizzes?')) {
       setPreSavedQuizzes([]);
       try {
         localStorage.setItem('uquiz_presaved_cleared', 'true');
       } catch {}
-      setSuccessMsg('Benchmark templates removed.');
+      setSuccessMsg('Samples removed.');
       setTimeout(() => setSuccessMsg(null), 3000);
     }
   };
@@ -136,18 +136,18 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
     try {
       localStorage.removeItem('uquiz_presaved_cleared');
     } catch {}
-    setSuccessMsg('Restored benchmark templates.');
+    setSuccessMsg('Samples restored.');
     setTimeout(() => setSuccessMsg(null), 3000);
   };
 
   const handleSaveToMyCloudVault = async (item: Omit<SavedQuizRecord, 'userId'>) => {
     if (!user?.uid) {
-      setError('Please sign in to save quizzes to your Cloud Vault.');
+      setError('Sign in to save quizzes.');
       return;
     }
 
     if (cloudQuizzes.length >= MAX_CLOUD_QUIZZES_LIMIT) {
-      setError(`Cloud Vault limit reached (${MAX_CLOUD_QUIZZES_LIMIT}/${MAX_CLOUD_QUIZZES_LIMIT}). Delete an existing quiz to free a slot.`);
+      setError('Could not save quiz. Delete an older quiz and try again.');
       return;
     }
 
@@ -162,10 +162,10 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
         true
       );
       setCloudQuizzes(prev => [saved, ...prev]);
-      setSuccessMsg(`Saved "${item.title}" to Cloud Vault (${cloudQuizzes.length + 1}/${MAX_CLOUD_QUIZZES_LIMIT} used).`);
+      setSuccessMsg(`Saved "${item.title}".`);
       setTimeout(() => setSuccessMsg(null), 3500);
     } catch (err: any) {
-      setError(err.message || 'Failed to save quiz to cloud.');
+      setError(err.message || 'Could not save quiz.');
     }
   };
 
@@ -198,10 +198,10 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
 
-      {/* Header & Quota */}
-      <div className="p-6 rounded-xl bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 space-y-5">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="space-y-1.5">
+      {/* Header */}
+      <div className="p-6 rounded-xl bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
             {onBackHome && (
               <button
                 type="button"
@@ -209,19 +209,12 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>{backLabel || 'Back to Dashboard'}</span>
+                <span>{backLabel || 'Back'}</span>
               </button>
             )}
-            <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">
-              <Database className="w-3.5 h-3.5" />
-              <span>Cloud Assessment Bank</span>
-            </div>
             <h1 className="text-2xl sm:text-3xl font-bold font-display tracking-tight text-slate-900 dark:text-white">
-              Cloud Quiz Vault
+              Saved Quizzes
             </h1>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
-              Store up to {MAX_CLOUD_QUIZZES_LIMIT} custom or benchmark NCERT assessments in your cloud vault to retake offline or share with classmates.
-            </p>
           </div>
 
           <button
@@ -230,53 +223,8 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors cursor-pointer shrink-0 w-fit"
           >
             <Plus className="w-4 h-4" />
-            <span>Create New Quiz</span>
+            <span>New Quiz</span>
           </button>
-        </div>
-
-        {/* Quota Bar */}
-        <div className="p-4 rounded-lg bg-slate-50 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 space-y-2.5">
-          <div className="flex items-center justify-between text-xs flex-wrap gap-2 tabular-nums">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="font-semibold text-slate-700 dark:text-slate-300">Vault Quota</span>
-              <span className="text-slate-300 dark:text-slate-700">&middot;</span>
-              <span className="font-mono font-bold text-slate-900 dark:text-white">
-                {usedSlots} / {MAX_CLOUD_QUIZZES_LIMIT} used
-              </span>
-              <span className="text-slate-500 font-mono">
-                ({remainingSlots} free)
-              </span>
-            </div>
-            <span className={`font-mono font-semibold ${
-              usedSlots >= MAX_CLOUD_QUIZZES_LIMIT - 1
-                ? 'text-rose-600 dark:text-rose-400'
-                : usedSlots >= Math.ceil(MAX_CLOUD_QUIZZES_LIMIT * 0.7)
-                  ? 'text-amber-600 dark:text-amber-400'
-                  : 'text-emerald-600 dark:text-emerald-400'
-            }`}>
-              {quotaPercentage}% capacity
-            </span>
-          </div>
-
-          <div className="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-            <div
-              className={`h-full transition-all duration-300 ${
-                usedSlots >= MAX_CLOUD_QUIZZES_LIMIT - 1
-                  ? 'bg-rose-500'
-                  : usedSlots >= Math.ceil(MAX_CLOUD_QUIZZES_LIMIT * 0.7)
-                    ? 'bg-amber-500'
-                    : 'bg-emerald-500'
-              }`}
-              style={{ width: `${Math.min(100, Math.max(usedSlots > 0 ? 4 : 0, quotaPercentage))}%` }}
-            />
-          </div>
-
-          {usedSlots >= MAX_CLOUD_QUIZZES_LIMIT && (
-            <div className="text-[11px] text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1.5 pt-0.5">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-              <span>Vault is full ({MAX_CLOUD_QUIZZES_LIMIT}/{MAX_CLOUD_QUIZZES_LIMIT}). Delete a quiz below to save a new one.</span>
-            </div>
-          )}
         </div>
       </div>
 
@@ -323,7 +271,7 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
             }`}
           >
             <Database className="w-3.5 h-3.5" />
-            <span>Vault ({cloudQuizzes.length}/{MAX_CLOUD_QUIZZES_LIMIT})</span>
+            <span>Saved ({cloudQuizzes.length})</span>
           </button>
 
           <button
@@ -336,7 +284,7 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
             }`}
           >
             <BookmarkCheck className="w-3.5 h-3.5" />
-            <span>Benchmarks ({preSavedQuizzes.length})</span>
+            <span>Samples ({preSavedQuizzes.length})</span>
           </button>
         </div>
 
@@ -347,7 +295,7 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search saved quizzes..."
+              placeholder="Search quizzes..."
               className="w-full pl-8 pr-3 py-2 bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 transition-colors"
             />
           </div>
@@ -357,7 +305,7 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
               type="button"
               onClick={handleClearAllPreSaved}
               className="p-2 rounded-lg bg-white dark:bg-[#0D1117] hover:bg-slate-100 dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors shrink-0 cursor-pointer"
-              title="Remove benchmark templates"
+              title="Remove samples"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -367,7 +315,7 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
               onClick={handleRestorePreSaved}
               className="px-3 py-2 rounded-lg bg-white dark:bg-[#0D1117] hover:bg-slate-100 dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium transition-colors shrink-0 cursor-pointer whitespace-nowrap"
             >
-              Restore Templates
+              Restore Samples
             </button>
           )}
         </div>
@@ -377,18 +325,18 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
       {isLoading ? (
         <div className="py-14 text-center space-y-3">
           <div className="w-7 h-7 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin mx-auto" />
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Loading Cloud Vault...</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Loading...</p>
         </div>
       ) : displayList.length === 0 ? (
         <div className="p-12 text-center bg-white dark:bg-[#0D1117] rounded-xl border border-slate-200 dark:border-slate-800 space-y-3">
           <FolderOpen className="w-8 h-8 text-slate-400 mx-auto" />
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">No Quizzes Found</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-              {searchQuery
-                ? 'No quizzes match your search filter.'
-                : `You have ${remainingSlots} free slot${remainingSlots === 1 ? '' : 's'} out of ${MAX_CLOUD_QUIZZES_LIMIT}. Build a quiz to store it here.`}
-            </p>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white">No Quizzes</h3>
+            {searchQuery && (
+              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+                No matches found.
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -396,7 +344,7 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Create Quiz</span>
+            <span>New Quiz</span>
           </button>
         </div>
       ) : (
@@ -478,7 +426,7 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
                       type="button"
                       onClick={() => handleSaveToMyCloudVault(quiz)}
                       className="p-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 transition-colors cursor-pointer"
-                      title={`Save to Cloud Vault (${MAX_CLOUD_QUIZZES_LIMIT} limit)`}
+                      title="Save quiz"
                     >
                       <Database className="w-3.5 h-3.5" />
                     </button>
@@ -588,7 +536,7 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
                   className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
-                  <span>Launch Quiz</span>
+                  <span>Start Quiz</span>
                 </button>
               </div>
 

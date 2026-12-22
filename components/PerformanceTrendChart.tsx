@@ -159,12 +159,9 @@ export const PerformanceTrendChart: React.FC<PerformanceTrendChartProps> = ({
           <div className="flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">
-              10-Session Performance Trend
+              Recent Trend
             </h3>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Accuracy progression across your last {chartData.length} completed NCERT assessments.
-          </p>
         </div>
 
         {/* Flat Stats Strip */}
@@ -252,20 +249,6 @@ export const PerformanceTrendChart: React.FC<PerformanceTrendChartProps> = ({
             />
           </AreaChart>
         </ResponsiveContainer>
-      </div>
-
-      {/* Footer Insight Note */}
-      <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
-        <span>
-          {latestAccuracy >= 80
-            ? 'Strong performance trend. Keep reinforcing core concepts.'
-            : latestAccuracy >= 50
-              ? 'Steady progress. Reviewing missed items will lift your accuracy.'
-              : 'Focus on chapter summaries to build conceptual accuracy.'}
-        </span>
-        <span className="font-mono text-slate-500 hidden sm:inline tabular-nums">
-          {chartData.length}/10 sessions
-        </span>
       </div>
     </div>
   );

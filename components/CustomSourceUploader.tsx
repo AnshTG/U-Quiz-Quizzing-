@@ -165,7 +165,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
     }
   ) => {
     if (file.size > MAX_FILE_UPLOAD_BYTES) {
-      setError(`Document file (${formatBytes(file.size)}) exceeds the 20MB maximum limit. Please choose a document under 20MB.`);
+      setError('File is too large.');
       return;
     }
 
@@ -183,7 +183,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
       const isPlainText = file.type === 'text/plain' || file.name.endsWith('.txt') || file.name.endsWith('.md');
 
       if (isPlainText) {
-        setProcessingStatus(`Reading text document (${formatBytes(file.size)})...`);
+        setProcessingStatus('Reading file...');
         const text = await file.text();
         const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
         setPdfMeta(null);
@@ -193,11 +193,11 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
           sourceTitle: title,
           sourceContent: text,
         });
-        setSuccessMessage(`Loaded ${wordCount} words from text document.`);
+        setSuccessMessage(`Loaded ${wordCount} words.`);
         return;
       }
 
-      setProcessingStatus(`Inspecting PDF structure (${formatBytes(file.size)})...`);
+      setProcessingStatus('Reading PDF...');
 
       // Check selectable text layer unless visual handwriting OCR is explicitly requested
       let pdfInspection = null as Awaited<ReturnType<typeof extractTextFromPdf>> | null;
@@ -236,9 +236,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
           sourceMimeType: file.type || 'application/pdf',
         });
 
-        setSuccessMessage(
-          `Extracted ${pdfInspection.wordCount} words across ${pdfInspection.pageCount} pages from "${file.name}". If your PDF contains handwritten notes, click "Scan Handwriting" below.`
-        );
+        setSuccessMessage(`Loaded ${pdfInspection.wordCount} words (${pdfInspection.pageCount} pages).`);
         return;
       }
 
@@ -255,11 +253,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
       );
       const cappedEnd = Math.min(requestedEnd, requestedStart + MAX_PDF_OCR_BATCH_PAGES - 1);
 
-      setProcessingStatus(
-        pdfInspection?.isLikelyHandwrittenOrScanned
-          ? 'Handwritten / scanned PDF detected. Rendering pages for handwriting OCR...'
-          : 'Rendering PDF pages for visual handwriting recognition...'
-      );
+      setProcessingStatus('Preparing pages...');
 
       const rendered = await renderPdfPagesToImages(file, {
         startPage: requestedStart,
@@ -269,13 +263,13 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
         quality: 0.85,
         onProgress: (completed, total, pageNum) => {
           setScanProgress({ completed, total });
-          setProcessingStatus(`Rendering PDF page ${pageNum} (${completed}/${total})...`);
+          setProcessingStatus(`Reading page ${pageNum} (${completed}/${total})...`);
         },
       });
 
       const pages = rendered.processedPages;
       if (pages.length === 0) {
-        throw new Error('Could not render pages from this PDF document.');
+        throw new Error('Could not read pages from this PDF.');
       }
 
       const actualEndPage = pages[pages.length - 1].pageNumber;
@@ -289,9 +283,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
       for (let i = 0; i < pages.length; i++) {
         const page = pages[i];
         setScanProgress({ completed: i, total: pages.length });
-        setProcessingStatus(
-          `Transcribing handwriting & math formulas — Page ${page.pageNumber} (${i + 1} of ${pages.length})...`
-        );
+        setProcessingStatus(`Reading page ${page.pageNumber} (${i + 1}/${pages.length})...`);
 
         let pageText = '';
 
@@ -352,16 +344,10 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
         sourceMimeType: undefined,
       });
 
-      const remainingNote =
-        rendered.totalPageCount > actualEndPage
-          ? ` (${rendered.totalPageCount} total pages in PDF — adjust page range below to scan more.)`
-          : '';
-      setSuccessMessage(
-        `Scanned pages ${pages[0].pageNumber}–${actualEndPage} of handwritten PDF "${file.name}": transcribed ${totalWords} words.${remainingNote}`
-      );
+      setSuccessMessage(`Read pages ${pages[0].pageNumber}–${actualEndPage} (${totalWords} words).`);
     } catch (err: any) {
       console.error('PDF processing failed:', err);
-      setError(err.message || 'Failed to read or scan PDF document.');
+      setError(err.message || 'Could not read PDF.');
     } finally {
       setIsProcessing(false);
       setProcessingStatus(null);
@@ -399,7 +385,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
     }
 
     if (file.size > MAX_FILE_UPLOAD_BYTES) {
-      setError(`Image file (${formatBytes(file.size)}) exceeds the 20MB maximum limit. Please choose a photo under 20MB.`);
+      setError('Image is too large.');
       return;
     }
 
@@ -410,13 +396,13 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
     setActivePdfFile(null);
     setIsProcessing(true);
     setScanProgress(null);
-    setProcessingStatus(`Optimizing image resolution (${formatBytes(file.size)})...`);
+    setProcessingStatus('Preparing image...');
 
     try {
       const compressed = await compressImageFile(file);
       setImagePreview(compressed.base64);
 
-      setProcessingStatus('Scanning handwritten text and mathematical formulas...');
+      setProcessingStatus('Reading notes...');
       const ocrResult = await transcribeNotesImage(compressed.base64, compressed.mimeType);
 
       const title = data.sourceTitle || file.name.replace(/\.[^/.]+$/, '').replace(/[-_]/g, ' ');
@@ -429,13 +415,10 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
         sourceMimeType: compressed.mimeType,
       });
 
-      const compressionNote = compressed.isCompressed
-        ? ` · ${formatBytes(compressed.originalSize)} → ${formatBytes(compressed.compressedSize)}`
-        : '';
-      setSuccessMessage(`Transcribed ${ocrResult.wordCount} words with LaTeX formatting preserved${compressionNote}.`);
+      setSuccessMessage(`Loaded ${ocrResult.wordCount} words.`);
     } catch (err: any) {
       console.error('Notes transcription failed:', err);
-      setError(err.message || 'Could not scan image. You can paste text notes manually below.');
+      setError(err.message || 'Could not read image.');
     } finally {
       setIsProcessing(false);
       setProcessingStatus(null);
@@ -482,7 +465,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
     rawUrl = rawUrl.replace(/^["'<(\[]+|[>"')\]]+$/g, '').trim();
 
     if (!rawUrl) {
-      setError('Please enter a valid webpage or Wikipedia article URL (e.g. https://en.wikipedia.org/wiki/Article).');
+      setError('Enter a webpage URL.');
       return;
     }
 
@@ -493,7 +476,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
 
     const securityCheck = inspectUrlForSecurity(rawUrl, user);
     if (!securityCheck.isSafe) {
-      setError(securityCheck.reason || 'Restricted or invalid URL address. Please provide a public webpage.');
+      setError(securityCheck.reason || 'Invalid URL.');
       return;
     }
 
@@ -502,7 +485,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
     setIsProcessing(true);
     setScanProgress(null);
     setIsWebpageModalOpen(false);
-    setProcessingStatus('Connecting and loading complete webpage...');
+    setProcessingStatus('Loading page...');
 
     try {
       const result = await fetchWebpageContent(rawUrl);
@@ -518,10 +501,10 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
       });
       setWebpageViewMode('page');
       setIframeRefreshKey((prev) => prev + 1);
-      setSuccessMessage(`Loaded complete webpage "${result.title}" (${result.wordCount} words indexed).`);
+      setSuccessMessage(`Loaded "${result.title}" (${result.wordCount} words).`);
     } catch (err: any) {
       console.error('Webpage fetch failed:', err);
-      setError(err.message || 'Failed to access webpage. Copy and paste the study text directly into the notes field below.');
+      setError(err.message || 'Could not load webpage.');
     } finally {
       setIsProcessing(false);
       setProcessingStatus(null);
@@ -611,10 +594,10 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
   }, [data.webpageSiteName, data.webpageUrl, webpageUrl]);
 
   const scrapeStages = [
-    'Resolving host',
-    'Fetching full DOM',
-    'Sanitizing styles & media',
-    'Indexing study scope',
+    'Connecting',
+    'Loading page',
+    'Cleaning layout',
+    'Reading text',
   ];
   const scrapePercentMap = [26, 54, 80, 94];
 
@@ -730,7 +713,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
           </div>
 
           <p className="text-[11px] font-mono text-slate-500 dark:text-slate-400 text-center">
-            Preparing complete webpage view and indexing content for assessment...
+            Loading page...
           </p>
         </div>
       </div>
@@ -742,14 +725,10 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
     const targetUrl = data.webpageUrl || webpageUrl || '';
     const methodBadge =
       data.webpageFetchMethod === 'wikipedia'
-        ? 'Wikipedia Full Article'
-        : data.webpageFetchMethod === 'direct'
-        ? 'Complete Webpage'
-        : data.webpageFetchMethod === 'reader'
-        ? 'Reader Page View'
+        ? 'Wikipedia'
         : data.webpageFetchMethod === 'gdoc'
-        ? 'Document View'
-        : 'Formatted Webpage';
+        ? 'Document'
+        : 'Webpage';
 
     return (
       <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0D1117] overflow-hidden shadow-sm dark:shadow-none">
@@ -767,7 +746,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
                 <span className="text-emerald-700 dark:text-emerald-400">{methodBadge}</span>
                 <span> &middot; {webpageHostLabel}</span>
                 {scrapeWordCount > 0 && (
-                  <span className="tabular-nums"> &middot; {scrapeWordCount} words indexed</span>
+                  <span className="tabular-nums"> &middot; {scrapeWordCount} words</span>
                 )}
               </p>
             </div>
@@ -786,7 +765,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
                 }`}
               >
                 <Eye className="w-3 h-3" />
-                <span>Full Webpage</span>
+                <span>Page</span>
               </button>
               <button
                 type="button"
@@ -798,7 +777,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
                 }`}
               >
                 <AlignLeft className="w-3 h-3" />
-                <span>Extracted Text</span>
+                <span>Text</span>
               </button>
             </div>
 
@@ -896,8 +875,8 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
               </p>
               <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-mono">
                 {pdfMeta
-                  ? `${pdfMeta.modeUsed === 'handwritten_ocr' ? 'Handwritten OCR' : 'Text Layer'} · Pages ${pdfMeta.scannedRange} of ${pdfMeta.totalPages}`
-                  : 'Document indexed and ready for assessment'}
+                  ? `Pages ${pdfMeta.scannedRange} of ${pdfMeta.totalPages}`
+                  : 'Ready'}
               </p>
             </div>
           </div>
@@ -940,9 +919,9 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
                 <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span className="font-bold">Page Batch Controls</span>
+                <span className="font-bold">Pages</span>
                 <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                  ({pdfMeta.totalPages} {pdfMeta.totalPages === 1 ? 'page' : 'pages'} · up to {MAX_PDF_OCR_BATCH_PAGES} per OCR scan)
+                  ({pdfMeta.totalPages} total)
                 </span>
               </div>
 
@@ -1048,8 +1027,8 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
             ) : null}
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-900 dark:text-slate-100">Notes OCR</div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Photos &amp; Note PDFs</div>
+            <div className="text-xs font-bold text-slate-900 dark:text-slate-100">Notes</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Photos &amp; PDFs</div>
           </div>
         </button>
 
@@ -1064,13 +1043,10 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
         >
           <div className="flex items-center justify-between">
             <FileText className={`w-4 h-4 ${activeTab === 'pdf' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`} />
-            {activeTab === 'pdf' && (
-              <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Active</span>
-            )}
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-900 dark:text-slate-100">PDF / Documents</div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Text &amp; Handwritten PDF</div>
+            <div className="text-xs font-bold text-slate-900 dark:text-slate-100">PDF</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Documents</div>
           </div>
         </button>
 
@@ -1089,13 +1065,11 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
               <span className="text-[10px] font-mono font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
                 Paused
               </span>
-            ) : activeTab === 'webpage' ? (
-              <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Active</span>
             ) : null}
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-900 dark:text-slate-100">Webpage Link</div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Articles &amp; Wikis</div>
+            <div className="text-xs font-bold text-slate-900 dark:text-slate-100">Web Link</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Articles</div>
           </div>
         </button>
 
@@ -1110,13 +1084,10 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
         >
           <div className="flex items-center justify-between">
             <BookOpen className={`w-4 h-4 ${activeTab === 'text' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`} />
-            {activeTab === 'text' && (
-              <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Active</span>
-            )}
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-900 dark:text-slate-100">Paste Text</div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Notes &amp; Outlines</div>
+            <div className="text-xs font-bold text-slate-900 dark:text-slate-100">Text</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Paste notes</div>
           </div>
         </button>
       </div>
@@ -1182,14 +1153,11 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
               </div>
               <div className="space-y-1">
                 <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                  Upload Handwritten Notes Photos or Scanned PDF Notes
-                </p>
-                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-lg mx-auto">
-                  Reads multi-page handwritten PDFs and notebook photos, transcribing cursive writing, LaTeX math equations, and chemical formulas.
+                  Upload notes photo or PDF
                 </p>
               </div>
-              <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-1">
-                PNG, JPG, WEBP, PDF &middot; Max 20MB &middot; LaTeX Math &amp; Verbatim OCR
+              <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-0.5">
+                PNG, JPG, WEBP, PDF
               </div>
             </div>
           </div>
@@ -1206,7 +1174,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
                   {data.sourceTitle || 'Handwritten Notes Image'}
                 </p>
                 <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-mono">
-                  OCR Text Extracted
+                  Ready
                 </p>
               </div>
               <button
@@ -1238,10 +1206,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              <div>
-                <div className="text-xs font-bold">Auto-Detect PDF Type</div>
-                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">Fast text extraction; auto-switches to OCR for scans</div>
-              </div>
+              <div className="text-xs font-bold">Auto</div>
               {pdfOcrMode === 'auto' && <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase">Default</span>}
             </button>
 
@@ -1254,10 +1219,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              <div>
-                <div className="text-xs font-bold">Handwritten &amp; Scan OCR</div>
-                <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400">Visual page scan for ink notes, equations &amp; tables</div>
-              </div>
+              <div className="text-xs font-bold">Handwritten / Scan</div>
               {pdfOcrMode === 'handwritten' && <span className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase">Active</span>}
             </button>
           </div>
@@ -1275,16 +1237,11 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
               <div className="w-11 h-11 rounded-lg bg-white dark:bg-[#111722] border border-slate-200 dark:border-slate-700 flex items-center justify-center text-sky-600 dark:text-sky-400 group-hover:border-sky-500/60 transition-colors">
                 <Upload className="w-5 h-5" />
               </div>
-              <div className="space-y-1">
-                <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-                  Upload Handwritten Note PDFs, Textbook Chapters, or Study Sheets
-                </p>
-                <p className="text-xs text-slate-600 dark:text-slate-400 max-w-lg mx-auto">
-                  Handles both typed syllabus PDFs and scanned handwritten notebook PDFs with high-accuracy formula transcription.
-                </p>
-              </div>
-              <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-1">
-                PDF, TXT, MD &middot; Max 20MB &middot; Auto Handwritten Page OCR
+              <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+                Upload PDF or document
+              </p>
+              <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 pt-0.5">
+                PDF, TXT, MD
               </div>
             </div>
           </div>
@@ -1311,7 +1268,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
                     handleFetchWebpage();
                   }
                 }}
-                placeholder="Paste article or Wikipedia link (e.g. https://en.wikipedia.org/wiki/Photosynthesis)"
+                placeholder="Paste webpage link"
                 className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-slate-50 dark:bg-[#07090E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500 transition-colors font-mono"
               />
             </div>
@@ -1321,17 +1278,14 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
               disabled={isProcessing || !webpageUrl.trim()}
               className="px-4 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 text-xs font-bold transition-colors cursor-pointer shrink-0 flex items-center justify-center gap-1.5 whitespace-nowrap"
             >
-              <span>{isProcessing ? 'Extracting...' : 'Fetch Webpage'}</span>
+              <span>{isProcessing ? 'Loading...' : 'Fetch'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-            <p className="text-[11px] text-slate-600 dark:text-slate-400">
-              Paste any Wikipedia entry, educational link, or article URL to extract study text.
-            </p>
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-0.5">
             <div className="flex items-center gap-2 text-[11px] text-slate-500 font-mono">
-              <span className="text-slate-600 dark:text-slate-400">Examples:</span>
+              <span className="text-slate-600 dark:text-slate-400">Try:</span>
               <button
                 type="button"
                 onClick={() => {
@@ -1370,14 +1324,14 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
       <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800/80">
         <div className="space-y-1.5">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
-            <span>Source Title / Subject Identifier</span>
+            <span>Title</span>
             <span className="text-[10px] font-mono text-slate-500 uppercase">Optional</span>
           </label>
           <input
             type="text"
             value={data.sourceTitle}
             onChange={(e) => onChange({ ...data, sourceTitle: e.target.value })}
-            placeholder="e.g., Physics Unit 4 Electrostatics Notes"
+            placeholder="Quiz title"
             className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 dark:bg-[#07090E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500 transition-colors"
           />
         </div>
@@ -1385,7 +1339,7 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
-              <span>{activeTab === 'webpage' ? 'Visible Page Content (Plain Text)' : 'Study Notes & Extracted Content'}</span>
+              <span>Notes</span>
               {data.sourceContent && (
                 <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 tabular-nums">
                   {data.sourceContent.trim().split(/\s+/).filter(Boolean).length} words
@@ -1408,12 +1362,12 @@ export const CustomSourceUploader: React.FC<CustomSourceUploaderProps> = ({
             onChange={(e) => onChange({ ...data, sourceContent: e.target.value })}
             placeholder={
               activeTab === 'notes'
-                ? 'Transcribed text and LaTeX mathematical formulas appear here automatically after uploading a photo or handwritten PDF. You can edit or add notes directly.'
+                ? 'Extracted notes appear here...'
                 : activeTab === 'pdf'
-                ? 'Extracted PDF text or scanned handwritten PDF transcript will appear here automatically. You can review or edit before starting.'
+                ? 'Extracted text appears here...'
                 : activeTab === 'webpage'
-                ? 'Extracted webpage article text will appear here automatically.'
-                : 'Paste your revision notes, formula cheat sheets, summaries, or lecture transcripts here...'
+                ? 'Page text appears here...'
+                : 'Paste your notes here...'
             }
             className="w-full p-3.5 rounded-lg bg-slate-50 dark:bg-[#07090E] border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs font-mono focus:outline-none focus:border-emerald-500 transition-colors leading-relaxed"
           />

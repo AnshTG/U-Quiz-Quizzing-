@@ -32,8 +32,6 @@ import { NotchedFloatingDock } from './NotchedFloatingDock';
 
 type MenuGroup = 'study' | 'practice' | 'social' | 'profile' | null;
 
-const MAX_VAULT_LIMIT = 10;
-
 interface NavbarProps {
   currentView: AppState;
   onNavigate: (view: AppState) => void;
@@ -269,7 +267,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     >
                       <span className="flex items-center gap-2.5">
                         <Home className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span className="text-xs font-semibold">{isAuthenticated ? 'Home Dashboard' : 'Overview'}</span>
+                        <span className="text-xs font-semibold">{isAuthenticated ? 'Home' : 'Overview'}</span>
                       </span>
                     </button>
                     <button
@@ -280,7 +278,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     >
                       <span className="flex items-center gap-2.5">
                         <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span className="text-xs font-semibold">NCERT Curriculum</span>
+                        <span className="text-xs font-semibold">Curriculum</span>
                       </span>
                       <span className="text-[10px] font-mono text-slate-400">1–12</span>
                     </button>
@@ -292,7 +290,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     >
                       <span className="flex items-center gap-2.5">
                         <Library className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span className="text-xs font-semibold">Class 9–12 Catalogue</span>
+                        <span className="text-xs font-semibold">Class 9–12</span>
                       </span>
                     </button>
                     {onOpenDocs && (
@@ -309,7 +307,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         >
                           <span className="flex items-center gap-2.5">
                             <FileText className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
-                            <span className="text-xs font-semibold">Student Manual &amp; Guide</span>
+                            <span className="text-xs font-semibold">Manual</span>
                           </span>
                         </button>
                       </>
@@ -358,11 +356,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                         >
                           <span className="flex items-center gap-2.5">
                             <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                            <span className="text-xs font-semibold">Cloud Vault</span>
+                            <span className="text-xs font-semibold">Saved Quizzes</span>
                           </span>
-                          <span className="text-[10px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                            {savedQuizzesCount}/{MAX_VAULT_LIMIT}
-                          </span>
+                          {savedQuizzesCount > 0 && (
+                            <span className="text-[10px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                              {savedQuizzesCount}
+                            </span>
+                          )}
                         </button>
                         <button
                           type="button"
@@ -372,7 +372,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         >
                           <span className="flex items-center gap-2.5">
                             <History className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
-                            <span className="text-xs font-semibold">History &amp; Analytics</span>
+                            <span className="text-xs font-semibold">History</span>
                           </span>
                           {historyCount > 0 && (
                             <span className="text-[10px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
@@ -390,7 +390,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       >
                         <span className="flex items-center gap-2.5">
                           <CheckCircle2 className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
-                          <span className="text-xs font-semibold">Sample Results &amp; Solutions</span>
+                          <span className="text-xs font-semibold">Sample Results</span>
                         </span>
                       </button>
                     )}
@@ -403,7 +403,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     >
                       <span className="flex items-center gap-2.5">
                         <Gamepad2 className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
-                        <span className="text-xs font-semibold">Grid Shift Game</span>
+                        <span className="text-xs font-semibold">Grid Shift</span>
                       </span>
                     </button>
                   </div>
@@ -437,7 +437,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     >
                       <span className="flex items-center gap-2.5">
                         <MessageSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        <span className="text-xs font-semibold">Study Chat &amp; DMs</span>
+                        <span className="text-xs font-semibold">Chat</span>
                       </span>
                     </button>
                     <button
@@ -459,7 +459,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     >
                       <span className="flex items-center gap-2.5">
                         <QrCode className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
-                        <span className="text-xs font-semibold">Join Challenge Code</span>
+                        <span className="text-xs font-semibold">Join Quiz</span>
                       </span>
                     </button>
                   </div>
@@ -473,7 +473,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {!isOnline && (
               <span
                 className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-[#111722] text-slate-700 dark:text-slate-300 text-[11px] font-mono font-medium shrink-0"
-                title="Offline mode active"
+                title="Offline"
               >
                 <WifiOff className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                 <span>Offline</span>
@@ -593,7 +593,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                             >
                               <span className="flex items-center gap-2.5 text-xs font-medium">
                                 <Flame className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                                <span>Attendance &amp; Streak</span>
+                                <span>Attendance</span>
                               </span>
                               <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold tabular-nums">
                                 {user.currentStreak || 1}d

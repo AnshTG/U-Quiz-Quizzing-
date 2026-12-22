@@ -111,7 +111,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
       {/* Header */}
       <div className="rounded-xl bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 p-6 sm:p-7 space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="space-y-2">
+          <div className="space-y-1">
             {onBackHome && (
               <button
                 type="button"
@@ -119,19 +119,12 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>{backLabel || 'Back to Dashboard'}</span>
+                <span>{backLabel || 'Back'}</span>
               </button>
             )}
-            <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-semibold">
-              <Trophy className="w-3.5 h-3.5" />
-              <span>Public Scholar Standings</span>
-            </div>
             <h1 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-white tracking-tight">
-              NCERT Leaderboard
+              Leaderboard
             </h1>
-            <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm max-w-xl leading-relaxed">
-              Top 5 public profiles ranked by total score, completed quizzes, or accuracy across Classes 1 to 12. Only public handles and stats are shown.
-            </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -142,7 +135,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 dark:bg-[#111722] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
             >
               <RotateCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-emerald-600 dark:text-emerald-400' : ''}`} />
-              <span>{isRefreshing ? 'Syncing...' : 'Refresh'}</span>
+              <span>{isRefreshing ? 'Loading...' : 'Refresh'}</span>
             </button>
 
             <button
@@ -151,7 +144,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold transition-colors cursor-pointer"
             >
               <Zap className="w-3.5 h-3.5" />
-              <span>Take a Quiz</span>
+              <span>Take Quiz</span>
             </button>
           </div>
         </div>
@@ -212,26 +205,21 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
       {isLoading ? (
         <div className="p-14 rounded-xl bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 text-center space-y-3">
           <div className="w-7 h-7 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin mx-auto" />
-          <p className="text-xs font-mono text-slate-500 dark:text-slate-400">Loading leaderboard standings...</p>
+          <p className="text-xs font-mono text-slate-500 dark:text-slate-400">Loading...</p>
         </div>
       ) : data.topUsers.length === 0 ? (
         <div className="p-12 rounded-xl bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 text-center space-y-4">
           <div className="w-11 h-11 rounded-lg bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 text-slate-500 flex items-center justify-center mx-auto">
             <Trophy className="w-5 h-5" />
           </div>
-          <div className="space-y-1">
-            <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">No Standings Yet</h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-              Complete an NCERT quiz while signed in to claim the first spot on the leaderboard.
-            </p>
-          </div>
+          <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">No Standings Yet</h3>
           <button
             type="button"
             onClick={onStartQuiz}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold cursor-pointer"
           >
             <Zap className="w-3.5 h-3.5" />
-            <span>Start First Quiz</span>
+            <span>Start Quiz</span>
           </button>
         </div>
       ) : (
@@ -313,9 +301,9 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
           {/* Top 5 Table */}
           <div className="rounded-xl bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 overflow-hidden">
             <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <h3 className="text-sm font-bold font-display text-slate-900 dark:text-white">Top 5 Standings</h3>
+              <h3 className="text-sm font-bold font-display text-slate-900 dark:text-white">Standings</h3>
               <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                Sorted by {sortMetric === 'score' ? 'Points' : sortMetric === 'quizzes' ? 'Quizzes' : 'Accuracy'}
+                {sortMetric === 'score' ? 'Points' : sortMetric === 'quizzes' ? 'Quizzes' : 'Accuracy'}
               </span>
             </div>
 
@@ -397,15 +385,10 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
-                      Your Standing: Rank #{data.currentUserRank.rank} of {data.totalParticipants}
+                      Rank #{data.currentUserRank.rank} of {data.totalParticipants}
                     </span>
                     <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                    {data.currentUserRank.rank <= 5
-                      ? 'You are inside the Top 5 leaderboard.'
-                      : `${Math.max(1, (data.topUsers[4]?.totalScore || 0) - data.currentUserRank.totalScore + 1)} more points needed to enter the Top 5.`}
-                  </p>
                 </div>
               </div>
 
@@ -415,7 +398,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 className="w-full sm:w-auto px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5"
               >
                 <TrendingUp className="w-3.5 h-3.5" />
-                <span>Practice &amp; Climb</span>
+                <span>Take Quiz</span>
               </button>
             </div>
           )}
@@ -423,16 +406,13 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
           {!user && (
             <div className="p-6 rounded-xl bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 text-center space-y-3">
               <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mx-auto" />
-              <h4 className="text-sm font-bold text-slate-900 dark:text-white">Want to appear on the leaderboard?</h4>
-              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
-                Sign in with Google to save quiz scores, track your global rank, and store assessments in your Cloud Vault.
-              </p>
+              <h4 className="text-sm font-bold text-slate-900 dark:text-white">Sign in to join the leaderboard</h4>
               <button
                 type="button"
                 onClick={onSignIn}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold transition-colors cursor-pointer"
               >
-                <span>Sign in with Google</span>
+                <span>Continue with Google</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>

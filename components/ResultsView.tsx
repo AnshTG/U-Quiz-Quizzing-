@@ -279,10 +279,10 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
   };
 
   const getScoreAssessment = () => {
-    if (percentage >= 90) return { title: 'Exceptional Mastery!', desc: 'Outstanding precision and deep conceptual grasp of the NCERT standard.', color: 'text-emerald-600 dark:text-emerald-400', badge: 'Tier 1 • Master' };
-    if (percentage >= 75) return { title: 'Great Performance!', desc: 'Strong understanding with minor review needed on nuanced points.', color: 'text-lime-600 dark:text-lime-400', badge: 'Tier 2 • Proficient' };
-    if (percentage >= 50) return { title: 'Solid Foundation', desc: 'Good baseline recall, practice recommended on multi-step concepts.', color: 'text-amber-600 dark:text-amber-400', badge: 'Tier 3 • Developing' };
-    return { title: 'Conceptual Review Needed', desc: 'Review the chapter summaries and rationales below to reinforce fundamentals.', color: 'text-rose-600 dark:text-rose-400', badge: 'Needs Reinforcement' };
+    if (percentage >= 90) return { title: 'Excellent', desc: '', color: 'text-emerald-600 dark:text-emerald-400', badge: 'Excellent' };
+    if (percentage >= 75) return { title: 'Great Job', desc: '', color: 'text-lime-600 dark:text-lime-400', badge: 'Great' };
+    if (percentage >= 50) return { title: 'Good Effort', desc: '', color: 'text-amber-600 dark:text-amber-400', badge: 'Keep Practicing' };
+    return { title: 'Needs Review', desc: '', color: 'text-rose-600 dark:text-rose-400', badge: 'Review' };
   };
 
   const assessment = getScoreAssessment();
@@ -319,7 +319,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-semibold transition-all cursor-pointer shadow-sm active:scale-95"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{backLabel || 'Back to Dashboard'}</span>
+            <span>{backLabel || 'Back'}</span>
           </button>
         )}
         <div className="flex items-center gap-2">
@@ -327,27 +327,16 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             onClick={onNewQuiz}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all shadow-md shadow-emerald-500/20 active:scale-95 cursor-pointer"
           >
-            <span>Start New Quiz</span>
+            <span>New Quiz</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
-      {/* Cloud Sync Status Indicator */}
-      {user ? (
-        <div className="flex items-center justify-between p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-mono">
-          <div className="flex items-center gap-2">
-            <Cloud className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>Saved to Cloud for {user.displayName || user.email}</span>
-          </div>
-          <span className="text-[10px] text-emerald-700/80 dark:text-emerald-300/80 uppercase tracking-wider">Cloud Synchronized</span>
-        </div>
-      ) : (
-        <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs">
-          <div className="flex items-center gap-2">
-            <Cloud className="w-4 h-4 text-slate-500 dark:text-slate-400" />
-            <span>Result saved locally. Sign in with Google to sync across all your devices.</span>
-          </div>
+      {/* Save Status */}
+      {!user && (
+        <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-xs">
+          <span>Sign in to save your score.</span>
           {onSignIn && (
             <button
               onClick={onSignIn}
@@ -359,14 +348,11 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         </div>
       )}
 
-      {/* Save to Cloud Vault Success Alert */}
+      {/* Save Quiz Success Alert */}
       {savedSuccessMessage && (
-        <div className="p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-500/15 border border-purple-200 dark:border-purple-500/40 text-purple-800 dark:text-purple-300 flex items-center justify-between text-xs animate-in fade-in duration-200">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
-            <span>{savedSuccessMessage}</span>
-          </div>
-          <span className="text-[10px] font-mono text-purple-700 dark:text-purple-400 font-bold uppercase tracking-wider">Stored in Vault</span>
+        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 flex items-center gap-2 text-xs">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span>{savedSuccessMessage}</span>
         </div>
       )}
 
@@ -440,58 +426,46 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                   type="button"
                   onClick={handleReplayReveal}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#111722] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-semibold transition-colors cursor-pointer"
-                  title="Replay the score reveal animation"
+                  title="Replay"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Replay Reveal Animation</span>
+                  <span>Replay</span>
                 </button>
               )}
             </div>
           </div>
 
-          {/* Assessment Badge & Title with animated entrance */}
           <div className="space-y-2 pt-2">
-            <div className={`transition-all duration-500 ${revealComplete ? 'opacity-100 scale-100 animate-badge-pop' : 'opacity-40 scale-95'}`}>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-bold shadow-sm">
-                <Award className="w-3.5 h-3.5" />
-                <span>{assessment.badge}</span>
-              </div>
-            </div>
-
             <h1 className={`text-3xl sm:text-4xl font-extrabold font-display transition-all duration-300 ${assessment.color} ${revealComplete ? 'opacity-100' : 'opacity-60'}`}>
-              {revealComplete ? assessment.title : 'Calculating Mastery...'}
+              {revealComplete ? assessment.title : 'Calculating...'}
             </h1>
-
-            <p className="text-slate-600 dark:text-slate-300 text-sm max-w-lg mx-auto transition-opacity duration-300">
-              {revealComplete ? assessment.desc : 'Synthesizing your assessment against 2026-27 NCERT standards...'}
-            </p>
           </div>
         </div>
 
         {/* Quick Meta Breakdown Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-6 border-t border-slate-200 dark:border-slate-800/80 text-left">
           <div className="p-3 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200 dark:border-slate-800/60">
-            <span className="text-[11px] text-slate-500 font-medium block">Grade & Subject</span>
+            <span className="text-[11px] text-slate-500 font-medium block">Subject</span>
             <span className="text-xs font-bold text-slate-900 dark:text-white font-display truncate block mt-0.5">
               {config.class} • {config.subject}
             </span>
           </div>
           <div className="p-3 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200 dark:border-slate-800/60">
-            <span className="text-[11px] text-slate-500 font-medium block">Cognitive Demand</span>
+            <span className="text-[11px] text-slate-500 font-medium block">Difficulty</span>
             <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono block mt-0.5">
               {config.strength}
             </span>
           </div>
           <div className="p-3 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200 dark:border-slate-800/60">
-            <span className="text-[11px] text-slate-500 font-medium block">Total Time</span>
+            <span className="text-[11px] text-slate-500 font-medium block">Time</span>
             <span className="text-xs font-bold text-cyan-700 dark:text-cyan-400 font-mono block mt-0.5">
               {formatTime(timeSpentSeconds)}
             </span>
           </div>
           <div className="p-3 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200 dark:border-slate-800/60">
-            <span className="text-[11px] text-slate-500 font-medium block">Pacing Speed</span>
+            <span className="text-[11px] text-slate-500 font-medium block">Avg Time</span>
             <span className="text-xs font-bold text-slate-700 dark:text-slate-300 font-mono block mt-0.5">
-              ~{avgTimePerQ}s / question
+              ~{avgTimePerQ}s / Q
             </span>
           </div>
         </div>
@@ -505,65 +479,59 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition-colors cursor-pointer whitespace-nowrap"
           >
             <Image className="w-4 h-4" />
-            <span>Share Scorecard Image</span>
+            <span>Share Score</span>
           </button>
 
-          {/* Save Quiz Rationale Solution in Image Format */}
           <button
             onClick={() => handleOpenRationaleExport(0)}
             className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-slate-50 dark:bg-[#111722] hover:bg-slate-100 dark:hover:bg-slate-800 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
           >
             <BookOpen className="w-4 h-4" />
-            <span>Save Solution Rationale Image</span>
+            <span>Save Solutions</span>
           </button>
 
-          {/* Store Quiz to Cloud Vault (10 limit) */}
           <button
             onClick={() => setIsSaveQuizModalOpen(true)}
             className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-slate-50 dark:bg-[#111722] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
           >
             <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>Store Quiz to Cloud Vault (Max 10)</span>
+            <span>Save Quiz</span>
           </button>
 
-          {/* Share Quiz Challenge Link for friends to play */}
           <button
             onClick={() => setIsShareQuizModalOpen(true)}
             className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-slate-50 dark:bg-[#111722] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
           >
             <Globe className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>Share Quiz Link</span>
+            <span>Share Link</span>
           </button>
 
-          {/* Share Text Reminder / Challenge */}
           <button
             onClick={() => setIsReminderModalOpen(true)}
             className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/20 border border-amber-300 dark:border-amber-500/30 text-amber-800 dark:text-amber-300 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
           >
             <Bell className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span>Send Reminder / Challenge</span>
+            <span>Remind Friends</span>
           </button>
 
-          {/* View Leaderboard Ranking */}
           {onNavigateLeaderboard && (
             <button
               onClick={onNavigateLeaderboard}
               className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-slate-50 dark:bg-[#111722] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
             >
               <Trophy className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              <span>Leaderboard Standings</span>
+              <span>Leaderboard</span>
             </button>
           )}
         </div>
 
-        {/* Secondary Quiz Workflow Actions */}
         <div className="flex flex-wrap items-center justify-center gap-2.5 pt-2 border-t border-slate-200 dark:border-slate-800/60">
           <button
             onClick={onRetakeSame}
             className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-all cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>Retake Same Quiz</span>
+            <span>Retake</span>
           </button>
 
           {missedQuestionsList.length > 0 && (
@@ -572,18 +540,17 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/20 border border-amber-300 dark:border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs font-semibold transition-all cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Retry {missedQuestionsList.length} Missed</span>
+              <span>Retry Missed ({missedQuestionsList.length})</span>
             </button>
           )}
 
           {incorrectEntries.length > 0 && onRetryIncorrect && (
             <button
               onClick={() => onRetryIncorrect(incorrectEntries)}
-              title={`Generate a new ${incorrectEntries.length}-question quiz targeting only questions answered incorrectly`}
               className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 hover:bg-rose-100 dark:hover:bg-rose-500/25 border border-rose-300 dark:border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-semibold transition-all cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-              <span>Retry Only Incorrect ({incorrectEntries.length})</span>
+              <span>Retry Incorrect ({incorrectEntries.length})</span>
             </button>
           )}
 
@@ -592,7 +559,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-all cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>New Custom Quiz</span>
+            <span>New Quiz</span>
           </button>
 
           <button
@@ -600,7 +567,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-xs transition-colors cursor-pointer"
           >
             <Share2 className="w-3.5 h-3.5" />
-            <span>{copied ? 'Copied Text!' : 'Copy Score Text'}</span>
+            <span>{copied ? 'Copied' : 'Copy Score'}</span>
           </button>
 
           <button
@@ -632,14 +599,9 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
         
         {/* Header & Filter Tabs */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
             <h2 className="text-2xl font-bold font-display text-slate-900 dark:text-white">
-              Item-by-Item NCERT Analysis
+              Review
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Detailed step-by-step conceptual rationale for each question
-            </p>
-          </div>
 
           {/* Filter Pills */}
           <div className="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
@@ -764,12 +726,12 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                           </div>
                           {isTheCorrectOption && (
                             <span className="text-[10px] uppercase font-mono font-bold text-emerald-700 dark:text-emerald-400 shrink-0">
-                              Correct Key
+                              Correct
                             </span>
                           )}
                           {isSelected && !isTheCorrectOption && (
                             <span className="text-[10px] uppercase font-mono font-bold text-rose-700 dark:text-rose-400 shrink-0">
-                              Your Answer
+                              Yours
                             </span>
                           )}
                         </div>
@@ -777,12 +739,12 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                     })}
                   </div>
 
-                  {/* NCERT Concept Rationale Box */}
+                  {/* Explanation */}
                   <div className="p-4 rounded-xl bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs space-y-2.5">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-bold font-mono">
                         <BookOpen className="w-3.5 h-3.5" />
-                        <span>NCERT Concept Rationale:</span>
+                        <span>Explanation</span>
                       </div>
                       <div className="flex items-center gap-2 flex-wrap">
                         {onDiscussQuestion && (
@@ -806,7 +768,6 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                                 ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
                                 : 'bg-slate-100 dark:bg-[#111722] hover:bg-slate-200 dark:hover:bg-slate-800 border-slate-300 dark:border-slate-700 hover:border-emerald-500/50 text-slate-800 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-300'
                             }`}
-                            title="Discuss this particular question in Study Chat"
                           >
                             {satisfiedQuestionIndices.includes(idx) ? (
                               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
@@ -819,7 +780,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                               />
                             )}
                             <span>
-                              {satisfiedQuestionIndices.includes(idx) ? 'Satisfied · Discuss Again' : 'Discuss Question'}
+                              {satisfiedQuestionIndices.includes(idx) ? 'Discuss Again' : 'Discuss'}
                             </span>
                           </button>
                         )}
@@ -827,10 +788,9 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
                           type="button"
                           onClick={() => handleOpenRationaleExport(idx)}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                          title="Save this question's complete rationale solution in high-resolution image format"
                         >
                           <Image className="w-3.5 h-3.5 shrink-0" />
-                          <span>Save Solution as Image</span>
+                          <span>Save Image</span>
                         </button>
                       </div>
                     </div>
@@ -912,7 +872,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
           onClose={() => setIsSaveQuizModalOpen(false)}
           onSaved={(savedRecord) => {
             setIsSaveQuizModalOpen(false);
-            setSavedSuccessMessage(`Successfully stored "${savedRecord.title}" in your Cloud Vault!`);
+            setSavedSuccessMessage(`Saved "${savedRecord.title}".`);
             setTimeout(() => setSavedSuccessMessage(null), 4000);
           }}
           onSignIn={() => {

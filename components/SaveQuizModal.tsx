@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { QuizConfig, Question, UserProfile, SavedQuizRecord } from '../types';
-import { saveQuizToCloudBank, MAX_CLOUD_QUIZZES_LIMIT } from '../services/firebase';
+import { saveQuizToCloudBank } from '../services/firebase';
 import { Database, CheckCircle2, AlertCircle, X, Bookmark, Sparkles } from 'lucide-react';
 import { CopyErrorButton } from './CopyErrorButton';
 import { ModalPortal } from './ModalPortal';
@@ -33,7 +33,7 @@ export const SaveQuizModal: React.FC<SaveQuizModalProps> = ({
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user?.uid) {
-      setError('You must be signed in with Google to store quizzes to the cloud.');
+      setError('Sign in to save quizzes.');
       return;
     }
 
@@ -49,7 +49,7 @@ export const SaveQuizModal: React.FC<SaveQuizModalProps> = ({
       );
       onSaved(savedRecord);
     } catch (err: any) {
-      setError(err.message || 'Failed to save quiz to cloud vault.');
+      setError(err.message || 'Could not save quiz.');
       setIsSaving(false);
     }
   };
@@ -73,16 +73,11 @@ export const SaveQuizModal: React.FC<SaveQuizModalProps> = ({
             <Database className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white">
-                Save to Cloud Vault
-              </h3>
-              <span className="text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                Max {MAX_CLOUD_QUIZZES_LIMIT}
-              </span>
-            </div>
+            <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white">
+              Save Quiz
+            </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Save this {questions.length}-question assessment to your personal cloud vault.
+              {questions.length} questions
             </p>
           </div>
         </div>
@@ -94,7 +89,7 @@ export const SaveQuizModal: React.FC<SaveQuizModalProps> = ({
             <div className="space-y-1">
               <h4 className="text-sm font-bold text-slate-900 dark:text-white">Sign In Required</h4>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                You must be authenticated with Google to persist quizzes to your cloud vault.
+                Sign in to save this quiz.
               </p>
             </div>
             <button
@@ -133,7 +128,7 @@ export const SaveQuizModal: React.FC<SaveQuizModalProps> = ({
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Notes & Syllabus Description
+                Notes
               </label>
               <textarea
                 value={description}
@@ -172,7 +167,7 @@ export const SaveQuizModal: React.FC<SaveQuizModalProps> = ({
                 ) : (
                   <>
                     <Bookmark className="w-4 h-4" />
-                    <span>Store to Cloud Vault</span>
+                    <span>Save</span>
                   </>
                 )}
               </button>

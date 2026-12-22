@@ -383,7 +383,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
             title="Leave this quiz"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Leave Quiz</span>
+            <span>Leave</span>
           </button>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
@@ -454,16 +454,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
           <div className="flex items-center gap-2.5">
             <ShieldAlert className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
             <div>
-              <span className="font-bold">Academic Integrity Proctor: </span>
-              {tabSwitchCount >= 3 ? (
-                <span>
-                  Repeated tab switches detected ({tabSwitchCount} times). An integrity incident has been registered with system administrators.
-                </span>
-              ) : (
-                <span>
-                  Tab switch or window unfocus detected ({tabSwitchCount}/3). Please remain focused on the exam view to ensure an unflagged score.
-                </span>
-              )}
+              <span>Please stay on this tab during the quiz.</span>
             </div>
           </div>
           <button
@@ -534,7 +525,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
               Q{currentIndex + 1}
             </span>
             <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-              {isMultiple ? 'Multiple Choice (Select all that apply)' : 'Single Choice (Click to select/deselect)'}
+              {isMultiple ? 'Multiple Choice' : 'Single Choice'}
             </span>
           </div>
 
@@ -663,7 +654,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
               className="flex items-center gap-1.5 px-6 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <CheckCircle2 className="w-4 h-4" />
-              <span>Submit Assessment</span>
+              <span>Submit</span>
             </button>
           )}
         </div>
@@ -678,7 +669,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
             <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
               <div className="flex items-center gap-2">
                 <Grid className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white">Questions Palette</h3>
+                <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white">Questions</h3>
               </div>
               <button 
                 onClick={() => setIsNavigatorOpen(false)}
@@ -750,7 +741,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                 }}
                 className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors cursor-pointer"
               >
-                Proceed to Submit
+                Submit
               </button>
             </div>
           </div>
@@ -767,10 +758,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
               <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white">Ready to Finish Assessment?</h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Review your response breakdown before final evaluation
-              </p>
+              <h3 className="text-xl font-bold font-display text-slate-900 dark:text-white">Submit Quiz?</h3>
             </div>
 
             <div className="grid grid-cols-3 gap-3 text-center">
@@ -803,7 +791,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                 onClick={() => setIsSubmitModalOpen(false)}
                 className="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs transition-colors cursor-pointer"
               >
-                Back to Test
+                Back
               </button>
               <button
                 type="button"
@@ -815,7 +803,7 @@ export const QuizView: React.FC<QuizViewProps> = ({
                 }}
                 className="flex-1 py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-colors cursor-pointer"
               >
-                Confirm & Submit
+                Submit
               </button>
             </div>
           </div>
@@ -833,8 +821,8 @@ export const QuizView: React.FC<QuizViewProps> = ({
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white">Quit Active Assessment?</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Your current progress on this set will not be saved.</p>
+                <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white">Leave Quiz?</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Progress will not be saved.</p>
               </div>
             </div>
 
@@ -844,14 +832,14 @@ export const QuizView: React.FC<QuizViewProps> = ({
                 onClick={() => setIsQuitModalOpen(false)}
                 className="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs transition-colors cursor-pointer"
               >
-                Resume Test
+                Stay
               </button>
               <button
                 type="button"
                 onClick={onQuitQuiz}
                 className="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs transition-colors cursor-pointer"
               >
-                Quit Quiz
+                Leave
               </button>
             </div>
           </div>

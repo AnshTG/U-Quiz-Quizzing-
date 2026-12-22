@@ -148,8 +148,8 @@ export const NotchedFloatingDock: React.FC<NotchedFloatingDockProps> = ({
                 }
               }}
               className="w-10 h-10 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 flex items-center justify-center cursor-pointer transition-colors"
-              title={plusMenuActions ? 'Create or Start Chat' : 'New Quiz'}
-              aria-label={plusMenuActions ? 'Create or Start Chat' : 'New Quiz'}
+              title={plusMenuActions ? 'New' : 'New Quiz'}
+              aria-label={plusMenuActions ? 'New' : 'New Quiz'}
             >
               <Plus className={`w-5 h-5 stroke-[2.2] transition-transform duration-150 ${isPlusMenuOpen ? 'rotate-45' : ''}`} />
             </button>

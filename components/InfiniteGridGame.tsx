@@ -409,7 +409,7 @@ export const InfiniteGridGame: React.FC = () => {
   const [muted, setMuted] = useState<boolean>(() => isGameAudioMuted());
   const [showHelp, setShowHelp] = useState(false);
   const [boardShake, setBoardShake] = useState(false);
-  const [lastEventText, setLastEventText] = useState('Step onto adjacent tiles to collect gear, chain bombs, and clear waves.');
+  const [lastEventText, setLastEventText] = useState('Move onto adjacent tiles.');
   const [badges, setBadges] = useState<FloatingBadge[]>([]);
 
   const badgeIdRef = useRef(1);
@@ -493,7 +493,7 @@ export const InfiniteGridGame: React.FC = () => {
     setUpgradeChoices(null);
     setGameOver(false);
     setBadges([]);
-    setLastEventText('New run started. Build your combo and unlock wave upgrades.');
+    setLastEventText('New run started.');
     triggerHaptic('selection');
     gameAudio.step();
   }, []);
@@ -1632,13 +1632,13 @@ export const InfiniteGridGame: React.FC = () => {
                 </button>
               </div>
               <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                Tap any glowing adjacent tile, use Arrow keys / WASD, or swipe across the board to move. Everything behind your previous tile slides forward into the gap so you can line up chains.
+                Tap an adjacent tile, swipe, or use Arrow / WASD keys.
               </p>
               <ul className="space-y-1.5 text-slate-600 dark:text-slate-400">
-                <li><strong className="text-amber-700 dark:text-amber-300">Coins &amp; Gems:</strong> Build Combo multipliers up to x8, though Vault Crates carry a small trap risk.</li>
-                <li><strong className="text-amber-700 dark:text-amber-400">Blades (+ATK):</strong> Slice through Bots unscathed. Avoid letting 2+ Bots flank you or standing beside a Boss!</li>
-                <li><strong className="text-orange-700 dark:text-orange-300">Bombs, Cryo &amp; Lasers:</strong> Dodge dashed ZAP lanes, freeze fuses &amp; ambushes with Cryo, and chain blasts.</li>
-                <li><strong className="text-emerald-700 dark:text-emerald-300">Boss Wave-Lock:</strong> Sector Bosses lock wave progression and gain Rage until defeated.</li>
+                <li><strong className="text-amber-700 dark:text-amber-300">Coins &amp; Gems:</strong> Raise your combo.</li>
+                <li><strong className="text-amber-700 dark:text-amber-400">Blades:</strong> Add ATK to defeat Bots.</li>
+                <li><strong className="text-orange-700 dark:text-orange-300">Bombs &amp; Cryo:</strong> Clear lanes and freeze enemies.</li>
+                <li><strong className="text-emerald-700 dark:text-emerald-300">Boss:</strong> Defeat to advance the wave.</li>
               </ul>
             </div>
             <button
@@ -1657,8 +1657,8 @@ export const InfiniteGridGame: React.FC = () => {
         <p className="text-slate-700 dark:text-slate-300 truncate">{lastEventText}</p>
         <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0 truncate max-w-full sm:max-w-[240px]">
           {ownedUpgradeList.length > 0
-            ? `Active: ${ownedUpgradeList.join(' · ')}`
-            : 'Tap adjacent tiles or use Arrow / WASD'}
+            ? ownedUpgradeList.join(' · ')
+            : 'Arrows / WASD / Swipe'}
         </div>
       </div>
     </div>

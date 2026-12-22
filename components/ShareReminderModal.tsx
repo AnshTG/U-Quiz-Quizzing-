@@ -174,11 +174,8 @@ export const ShareReminderModal: React.FC<ShareReminderModalProps> = ({
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display">
-                Share Quiz Reminder
+                Share Reminder
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
-                Send a custom study reminder or challenge link to any friend or group
-              </p>
             </div>
           </div>
 
@@ -195,7 +192,7 @@ export const ShareReminderModal: React.FC<ShareReminderModalProps> = ({
         {/* Template Selector */}
         <div className="space-y-2">
           <label className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block">
-            Choose Reminder Style
+            Style
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <button
@@ -211,7 +208,7 @@ export const ShareReminderModal: React.FC<ShareReminderModalProps> = ({
               }`}
             >
               <Bell className="w-4 h-4" />
-              <span>Friendly Reminder</span>
+              <span>Reminder</span>
             </button>
 
             {myScore && myScore.total > 0 && (
@@ -245,7 +242,7 @@ export const ShareReminderModal: React.FC<ShareReminderModalProps> = ({
               }`}
             >
               <BookOpen className="w-4 h-4" />
-              <span>Exam Prep Alert</span>
+              <span>Exam</span>
             </button>
 
             <button
@@ -261,7 +258,7 @@ export const ShareReminderModal: React.FC<ShareReminderModalProps> = ({
               }`}
             >
               <Sparkles className="w-4 h-4" />
-              <span>5-Min Quick</span>
+              <span>Quick</span>
             </button>
           </div>
         </div>
@@ -270,26 +267,26 @@ export const ShareReminderModal: React.FC<ShareReminderModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="text-xs font-medium text-slate-600 dark:text-slate-400 block mb-1">
-              Friend's Name (Optional)
+              Name
             </label>
             <input
               type="text"
               value={recipientName}
               onChange={(e) => setRecipientName(e.target.value)}
-              placeholder="e.g. Rahul, Priya, Study Group"
+              placeholder="Optional"
               className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-200 text-xs focus:outline-none focus:border-emerald-500 transition-colors"
             />
           </div>
 
           <div>
             <label className="text-xs font-medium text-slate-600 dark:text-slate-400 block mb-1">
-              Custom Personal Note (Optional)
+              Note
             </label>
             <input
               type="text"
               value={customNote}
               onChange={(e) => setCustomNote(e.target.value)}
-              placeholder="e.g. Finish before 8 PM tonight!"
+              placeholder="Optional"
               className="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-slate-200 text-xs focus:outline-none focus:border-emerald-500 transition-colors"
             />
           </div>
@@ -299,7 +296,7 @@ export const ShareReminderModal: React.FC<ShareReminderModalProps> = ({
         <div className="space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-              Reminder Message (Editable)
+              Message
             </span>
             <div className="flex items-center gap-3">
               {isCustomEdited && (
@@ -322,7 +319,7 @@ export const ShareReminderModal: React.FC<ShareReminderModalProps> = ({
                 className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer"
               >
                 {copiedLink ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <ExternalLink className="w-3 h-3" />}
-                <span>{copiedLink ? 'Link Copied!' : 'Copy Link Only'}</span>
+                <span>{copiedLink ? 'Copied' : 'Copy Link'}</span>
               </button>
             </div>
           </div>
@@ -363,7 +360,7 @@ export const ShareReminderModal: React.FC<ShareReminderModalProps> = ({
               className="w-full py-2.5 px-4 rounded-xl bg-[#25D366]/15 hover:bg-[#25D366]/25 text-[#15803d] dark:text-[#25D366] border border-[#25D366]/40 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Send className="w-4 h-4" />
-              <span>Share on WhatsApp</span>
+              <span>WhatsApp</span>
             </a>
 
             <a
@@ -374,7 +371,7 @@ export const ShareReminderModal: React.FC<ShareReminderModalProps> = ({
               className="w-full py-2.5 px-4 rounded-xl bg-[#0088cc]/15 hover:bg-[#0088cc]/25 text-[#0369a1] dark:text-[#29b6f6] border border-[#0088cc]/40 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Send className="w-4 h-4" />
-              <span>Share on Telegram</span>
+              <span>Telegram</span>
             </a>
           </div>
 
@@ -390,7 +387,7 @@ export const ShareReminderModal: React.FC<ShareReminderModalProps> = ({
               }`}
             >
               {copied ? <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> : <Copy className="w-4 h-4" />}
-              <span>{copied ? 'Reminder Text Copied!' : 'Copy Formatted Reminder'}</span>
+              <span>{copied ? 'Copied' : 'Copy Text'}</span>
             </button>
 
             <button
@@ -399,7 +396,7 @@ export const ShareReminderModal: React.FC<ShareReminderModalProps> = ({
               className="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Share2 className="w-4 h-4" />
-              <span>Share via Other Apps</span>
+              <span>Share</span>
             </button>
           </div>
         </div>

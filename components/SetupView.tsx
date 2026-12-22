@@ -423,23 +423,19 @@ export const SetupView: React.FC<SetupViewProps> = ({
       }
 
       if (!hasContent) {
-        if (customSourceData.sourceType === 'webpage') {
-          setValidationError('Please enter a webpage URL or paste notes into the study content field.');
-        } else {
-          setValidationError('Please upload a notes image, PDF document, webpage link, or paste study content in the Custom Source section.');
-        }
+        setValidationError(customSourceData.sourceType === 'webpage' ? 'Enter a URL or paste notes.' : 'Add notes, a file, or a link.');
         return;
       }
       if (!strength) {
-        setValidationError('Please choose a Difficulty Level (Easy, Medium, or Hard).');
+        setValidationError('Choose a difficulty.');
         return;
       }
       if (!quantity) {
-        setValidationError('Please choose the Number of Questions (5, 10, 15, 20, or 25).');
+        setValidationError('Choose question count.');
         return;
       }
-      if (timeLimitMinutes === null) {
-        setValidationError('Please select a Timer mode (Untimed or timed test).');
+      if (!timeLimitMinutes && timeLimitMinutes !== 0) {
+        setValidationError('Choose a timer.');
         return;
       }
 
@@ -480,15 +476,15 @@ export const SetupView: React.FC<SetupViewProps> = ({
         return;
       }
       if (!strength) {
-        setValidationError('Please choose a Difficulty Level (Easy, Medium, or Hard).');
+        setValidationError('Choose a difficulty.');
         return;
       }
       if (!quantity) {
-        setValidationError('Please choose the Number of Questions (5, 10, 15, 20, or 25).');
+        setValidationError('Choose the number of questions.');
         return;
       }
       if (timeLimitMinutes === null) {
-        setValidationError('Please select a Timer mode (Untimed or timed test).');
+        setValidationError('Choose a timer option.');
         return;
       }
 
@@ -525,15 +521,15 @@ export const SetupView: React.FC<SetupViewProps> = ({
       return;
     }
     if (!strength) {
-      setValidationError('Please choose a Difficulty Level (Easy, Medium, or Hard).');
+      setValidationError('Choose a difficulty.');
       return;
     }
     if (!quantity) {
-      setValidationError('Please choose the Number of Questions (5, 10, 15, 20, or 25).');
+      setValidationError('Choose the number of questions.');
       return;
     }
     if (timeLimitMinutes === null) {
-      setValidationError('Please select a Timer mode (Untimed or timed test).');
+      setValidationError('Choose a timer option.');
       return;
     }
 
@@ -589,28 +585,28 @@ export const SetupView: React.FC<SetupViewProps> = ({
 
   const quantityOptions = [5, 10, 15, 20, 25];
   const timeLimitOptions = [
-    { value: 0, label: 'Untimed (Self-Paced)' },
-    { value: 5, label: '5 Mins · Fast Sprint' },
-    { value: 10, label: '10 Mins · Standard Test' },
-    { value: 15, label: '15 Mins · Comprehensive' },
-    { value: 20, label: '20 Mins · Exam Simulation' },
+    { value: 0, label: 'Untimed' },
+    { value: 5, label: '5 mins' },
+    { value: 10, label: '10 mins' },
+    { value: 15, label: '15 mins' },
+    { value: 20, label: '20 mins' },
   ];
 
   const questionTypeOptions: { value: 'single' | 'multiple' | 'both'; title: string; desc: string }[] = [
     {
       value: 'single',
-      title: 'Single Choice Only',
-      desc: 'Standard MCQs with exactly 1 correct option.',
+      title: 'Single Choice',
+      desc: '1 correct answer',
     },
     {
       value: 'multiple',
-      title: 'Multiple Choice Only',
-      desc: 'Advanced MCQs where more than 1 option is correct.',
+      title: 'Multiple Choice',
+      desc: '1+ correct answers',
     },
     {
       value: 'both',
-      title: 'Mixed Format (Both)',
-      desc: 'Combination of single and multi-correct questions.',
+      title: 'Mixed',
+      desc: 'Both types',
     },
   ];
 
@@ -627,23 +623,18 @@ export const SetupView: React.FC<SetupViewProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0D1117] hover:bg-slate-100 dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{backLabel || 'Back to Home'}</span>
+              <span>{backLabel || 'Back'}</span>
             </button>
-            <span className="text-slate-400 dark:text-slate-600">&middot;</span>
-            <span className="font-mono uppercase tracking-wider text-[11px]">Assessment Builder</span>
           </div>
 
           <div className="flex flex-wrap items-baseline gap-3">
             <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-slate-900 dark:text-white tracking-tight">
-              Create Custom Assessment
+              New Quiz
             </h1>
             <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
-              {completedSteps}/{totalSteps} Steps Ready
+              {completedSteps}/{totalSteps}
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Build practice tests from the official NCERT syllabus or upload notes with optical handwriting scanning.
-          </p>
         </div>
 
         <button
@@ -652,7 +643,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white dark:bg-[#0D1117] hover:bg-slate-100 dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-emerald-400 text-xs font-bold transition-colors cursor-pointer shrink-0 self-start sm:self-center whitespace-nowrap shadow-sm dark:shadow-none"
         >
           <Bell className="w-4 h-4 text-amber-500 dark:text-amber-400" />
-          <span>Share Quiz Reminder</span>
+          <span>Share Reminder</span>
         </button>
       </div>
 
@@ -671,8 +662,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
           }`}
         >
           <BookOpen className="w-4 h-4 shrink-0" />
-          <span>NCERT Curriculum Mode</span>
-          <span className="hidden lg:inline text-[11px] font-mono opacity-80">Classes 1–12</span>
+          <span>Curriculum</span>
         </button>
 
         <button
@@ -687,11 +677,8 @@ export const SetupView: React.FC<SetupViewProps> = ({
               : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#111722]'
           }`}
         >
-          <Library className={`w-4 h-4 shrink-0 ${generationMode === 'catalog9_12' ? 'text-slate-950' : 'text-sky-600 dark:text-sky-400'}`} />
-          <span>Class 9–12 Catalogue</span>
-          <span className="hidden lg:inline text-[11px] font-mono opacity-80">
-            {seniorCatalogue?.metadata?.includedBookCount || 106} Books
-          </span>
+          <Library className={`w-4 h-4 shrink-0 ${generationMode === 'catalog9_12' ? 'text-slate-950' : 'text-emerald-600 dark:text-emerald-400'}`} />
+          <span>Class 9–12</span>
         </button>
 
         <button
@@ -707,8 +694,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
           }`}
         >
           <Layers className="w-4 h-4 shrink-0" />
-          <span>Custom Sources &amp; Notes</span>
-          <span className="hidden lg:inline text-[11px] font-mono opacity-80">OCR, PDF, Web</span>
+          <span>Custom Source</span>
         </button>
       </div>
 
@@ -748,8 +734,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       01
                     </span>
                     <div>
-                      <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">Grade / Class Level</h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-400">Choose your class for NCERT curriculum content</p>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">Class</h3>
                     </div>
                   </div>
                   {selectedClass && (
@@ -789,7 +774,6 @@ export const SetupView: React.FC<SetupViewProps> = ({
                     </span>
                     <div>
                       <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">Subject</h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-400">Choose the subject for {selectedClass || 'your class'}</p>
                     </div>
                   </div>
                   {selectedSubject && (
@@ -835,8 +819,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                       03
                     </span>
                     <div>
-                      <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">Chapters &amp; Topics</h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-400">Select one or more chapters to cover</p>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">Chapters</h3>
                     </div>
                   </div>
                   {selectedTopics.length > 0 && (
@@ -916,10 +899,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                     <Library className="w-4 h-4" />
                   </div>
                   <p className="text-sm font-bold text-slate-900 dark:text-white font-display">
-                    Loading Class 9–12 Syllabus Catalogue...
-                  </p>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 font-mono">
-                    Preparing textbooks and chapter entries across Classes 9 to 12.
+                    Loading catalogue...
                   </p>
                 </div>
               ) : catalogError && !seniorCatalogue ? (
@@ -927,7 +907,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
                       <h3 className="text-sm font-bold text-rose-700 dark:text-rose-300">
-                        Could Not Load Class 9–12 Syllabus Catalogue
+                        Could not load catalogue
                       </h3>
                       <p className="text-xs text-rose-600 dark:text-rose-200/80">{catalogError}</p>
                     </div>
@@ -939,7 +919,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
-                    <span>Retry Loading</span>
+                    <span>Retry</span>
                   </button>
                 </div>
               ) : (
@@ -959,23 +939,12 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         </span>
                         <div>
                           <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">
-                            Class Level (9–12 Catalogue)
+                            Class
                           </h3>
-                          <p className="text-xs text-slate-600 dark:text-slate-400">
-                            Selected subjects catalogue: Maths, SST, Science, Hindi, English, IT &amp; Grammar
-                          </p>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setShowCatalogScopeInfo((prev) => !prev)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#111722] hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-cyan-700 dark:text-cyan-300 cursor-pointer transition-colors"
-                        >
-                          <Info className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                          <span>{showCatalogScopeInfo ? 'Hide Notes' : 'Scope & Notes'}</span>
-                        </button>
                         {catalogClass !== null && (
                           <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                             <Check className="w-3.5 h-3.5" /> Class {catalogClass}
@@ -983,19 +952,6 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         )}
                       </div>
                     </div>
-
-                    {showCatalogScopeInfo && seniorCatalogue && (
-                      <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-[#07090E] border border-cyan-500/30 dark:border-cyan-500/25 space-y-2 text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
-                        <div className="font-mono font-bold text-cyan-700 dark:text-cyan-400 uppercase tracking-wider">
-                          {seniorCatalogue.metadata.title} &middot; {seniorCatalogue.metadata.includedBookCount} Books &middot; {seniorCatalogue.metadata.chapterSlotCount} Chapters
-                        </div>
-                        <ul className="list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-400">
-                          {seniorCatalogue.metadata.importantLimitations.map((lim, i) => (
-                            <li key={i}>{lim}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                       {catalogClasses.map((clsNum) => {
@@ -1047,9 +1003,6 @@ export const SetupView: React.FC<SetupViewProps> = ({
                           <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">
                             Subject &amp; Textbook
                           </h3>
-                          <p className="text-xs text-slate-600 dark:text-slate-400">
-                            Choose a subject and textbook for {catalogClass !== null ? `Class ${catalogClass}` : 'your class'}
-                          </p>
                         </div>
                       </div>
                       {catalogSubject && (
@@ -1061,7 +1014,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
 
                     {catalogClass === null ? (
                       <p className="text-xs text-slate-500 font-mono">
-                        Select a Class Level in Step 01 first.
+                        Select a class first.
                       </p>
                     ) : (
                       <div className="space-y-4">
@@ -1214,15 +1167,8 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         </span>
                         <div>
                           <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">
-                            Chapters &amp; Topics
+                            Chapters
                           </h3>
-                          <p className="text-xs text-slate-600 dark:text-slate-400">
-                            {activeCatalogBook
-                              ? `Select chapters from ${activeCatalogBook.bookTitle}`
-                              : isCatalogGrammarSubject
-                                ? `Select ${catalogSubject} focus areas`
-                                : 'Select one or more chapters to test'}
-                          </p>
                         </div>
                       </div>
                       {catalogTopics.length > 0 && (
@@ -1234,7 +1180,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
 
                     {!catalogSubject || (!isCatalogGrammarSubject && !activeCatalogBook) ? (
                       <p className="text-xs text-slate-500 font-mono">
-                        Select a Subject and Textbook in Step 02 first.
+                        Select a subject first.
                       </p>
                     ) : (
                       <div className="space-y-3">
@@ -1245,7 +1191,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                               type="text"
                               value={catalogTopicSearch}
                               onChange={(e) => setCatalogTopicSearch(e.target.value)}
-                              placeholder="Filter catalogue chapters..."
+                              placeholder="Search chapters..."
                               className="w-full pl-9 pr-3 py-2 rounded-lg bg-slate-50 dark:bg-[#07090E] border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500"
                             />
                           </div>
@@ -1341,8 +1287,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                     01
                   </span>
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">Study Material &amp; Notes Source</h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-400">Upload notes photos, PDFs, webpages, or paste study text</p>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">Custom Source</h3>
                   </div>
                 </div>
                 {hasCustomSourceInput && (
@@ -1370,47 +1315,37 @@ export const SetupView: React.FC<SetupViewProps> = ({
                 <div className="w-7 h-7 rounded-md bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400">
                   <Sliders className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display flex items-center gap-2">
-                    <span>Assessment Focus &amp; Preferences</span>
-                    <span className="text-[10px] font-mono font-semibold text-slate-500 uppercase">
-                      Optional
-                    </span>
-                  </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">Specify preferred topic weightage, formula focus, or question style</p>
+                  <div>
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-display flex items-center gap-2">
+                      <span>Instructions</span>
+                      <span className="text-[10px] font-mono font-semibold text-slate-500 uppercase">
+                        Optional
+                      </span>
+                    </h3>
+                  </div>
                 </div>
+
+                {customInstructions && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomInstructions('')}
+                    className="text-xs font-mono text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer px-2 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"
+                  >
+                    Clear
+                  </button>
+                )}
               </div>
 
-              {customInstructions && (
-                <button
-                  type="button"
-                  onClick={() => setCustomInstructions('')}
-                  className="text-xs font-mono text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer px-2 py-1 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-
-            <div className="space-y-2.5 pt-1">
-              <textarea
-                rows={3}
-                value={customInstructions}
-                onChange={(e) => setCustomInstructions(e.target.value)}
-                placeholder="Optional focus guidance (e.g., emphasize numerical calculations, assertion-reasoning items, or conceptual applications)..."
-                className="w-full p-3 rounded-lg bg-slate-50 dark:bg-[#07090E] border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-amber-500 transition-colors leading-relaxed"
-              />
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-[11px] flex items-start gap-2.5 leading-relaxed">
-                <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-slate-800 dark:text-slate-200">Syllabus Guardrail: </span>
-                  <span>
-                    Preferences adjust topic emphasis only. Four-option formatting, objective grading, and curriculum accuracy remain enforced.
-                  </span>
-                </div>
+              <div className="pt-1">
+                <textarea
+                  rows={2}
+                  value={customInstructions}
+                  onChange={(e) => setCustomInstructions(e.target.value)}
+                  placeholder="Optional focus (e.g. numericals, definitions)..."
+                  className="w-full p-3 rounded-lg bg-slate-50 dark:bg-[#07090E] border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500 transition-colors leading-relaxed"
+                />
               </div>
             </div>
-          </div>
 
           {/* TEST CONDITIONS: DIFFICULTY, QUANTITY, FORMAT, TIMER */}
           <div className="p-5 sm:p-6 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] space-y-6 shadow-sm dark:shadow-none">
@@ -1423,8 +1358,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                     {generationMode === 'custom' ? '02' : '04'}
                   </span>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">Difficulty Level</h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-400">Calibrate problem complexity and reasoning depth</p>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">Difficulty</h3>
                   </div>
                 </div>
                 {strength && (
@@ -1467,8 +1401,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                     {generationMode === 'custom' ? '03' : '05'}
                   </span>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">Number of Questions</h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-400">Select your assessment batch size</p>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">Questions</h3>
                   </div>
                 </div>
                 {quantity && (
@@ -1507,8 +1440,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                     {generationMode === 'custom' ? '04' : '06'}
                   </span>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">Question Format</h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-400">Choose single choice, multiple choice, or mixed format</p>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">Format</h3>
                   </div>
                 </div>
                 <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
@@ -1549,8 +1481,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                     {generationMode === 'custom' ? '05' : '07'}
                   </span>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">Time Allocation</h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-400">Self-paced practice or timed exam countdown</p>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white font-display">Timer</h3>
                   </div>
                 </div>
                 {timeLimitMinutes !== null && (
@@ -1611,7 +1542,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-bold text-slate-900 dark:text-white font-display">
-                        Include Internet Image Questions
+                        Image Questions
                       </span>
                       <span
                         className={`text-[10px] font-mono font-bold uppercase px-1.5 py-0.5 rounded ${
@@ -1623,9 +1554,6 @@ export const SetupView: React.FC<SetupViewProps> = ({
                         {includeWebImages ? 'On' : 'Off'}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
-                      Finds verified educational images online first and writes 1–2 questions directly from those images (remaining items stay text-only).
-                    </p>
                   </div>
                 </div>
 
@@ -1651,20 +1579,20 @@ export const SetupView: React.FC<SetupViewProps> = ({
             <div className="border-b border-slate-200 dark:border-slate-800 pb-4">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                  Configuration Summary
+                  Summary
                 </span>
                 <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
-                  {completedSteps}/{totalSteps} Ready
+                  {completedSteps}/{totalSteps}
                 </span>
               </div>
               <h2 className="text-lg font-bold text-slate-900 dark:text-white font-display mt-1.5">
                 {generationMode === 'custom'
-                  ? (customSourceData.sourceTitle || 'Custom Material Assessment')
+                  ? (customSourceData.sourceTitle || 'Custom Quiz')
                   : generationMode === 'catalog9_12'
                     ? (catalogClass !== null && catalogSubject
                         ? `Class ${catalogClass} ${catalogSubject}`
-                        : 'Class 9–12 Catalogue')
-                    : (selectedClass && selectedSubject ? `${selectedClass} ${selectedSubject}` : 'Configure Your Quiz')}
+                        : 'Class 9–12')
+                    : (selectedClass && selectedSubject ? `${selectedClass} ${selectedSubject}` : 'New Quiz')}
               </h2>
             </div>
 
@@ -1727,16 +1655,16 @@ export const SetupView: React.FC<SetupViewProps> = ({
               ) : (
                 <>
                   <div className="flex items-center justify-between py-1.5 border-b border-slate-200 dark:border-slate-800/60">
-                    <span className="text-slate-600 dark:text-slate-400">Source Type</span>
+                    <span className="text-slate-600 dark:text-slate-400">Source</span>
                     <span className="text-emerald-700 dark:text-emerald-400 font-semibold font-mono">
-                      {customSourceData.sourceType === 'notes' ? 'Notes OCR' : customSourceData.sourceType === 'pdf' ? 'Document / PDF' : customSourceData.sourceType === 'webpage' ? 'Webpage Link' : 'Pasted Notes'}
+                      {customSourceData.sourceType === 'notes' ? 'Notes' : customSourceData.sourceType === 'pdf' ? 'Document' : customSourceData.sourceType === 'webpage' ? 'Link' : 'Text'}
                     </span>
                   </div>
 
                   <div className="flex items-center justify-between py-1.5 border-b border-slate-200 dark:border-slate-800/60">
-                    <span className="text-slate-600 dark:text-slate-400">Extracted Text</span>
+                    <span className="text-slate-600 dark:text-slate-400">Content</span>
                     <span className={customSourceData.sourceContent.trim() || customSourceData.sourceFileBase64 ? 'text-emerald-700 dark:text-emerald-400 font-semibold font-mono tabular-nums' : 'text-slate-400 dark:text-slate-600 font-mono'}>
-                      {customSourceData.sourceContent.trim() ? `${customSourceData.sourceContent.trim().split(/\s+/).filter(Boolean).length} Words` : customSourceData.sourceFileBase64 ? 'Attached' : 'Empty'}
+                      {customSourceData.sourceContent.trim() ? `${customSourceData.sourceContent.trim().split(/\s+/).filter(Boolean).length} words` : customSourceData.sourceFileBase64 ? 'Attached' : 'Empty'}
                     </span>
                   </div>
                 </>
@@ -1745,41 +1673,41 @@ export const SetupView: React.FC<SetupViewProps> = ({
               <div className="flex items-center justify-between py-1.5 border-b border-slate-200 dark:border-slate-800/60">
                 <span className="text-slate-600 dark:text-slate-400">Difficulty</span>
                 <span className={strength ? 'text-amber-600 dark:text-amber-400 font-semibold font-mono' : 'text-slate-400 dark:text-slate-600 font-mono'}>
-                  {strength || 'Unselected'}
+                  {strength || '—'}
                 </span>
               </div>
 
               <div className="flex items-center justify-between py-1.5 border-b border-slate-200 dark:border-slate-800/60">
-                <span className="text-slate-600 dark:text-slate-400">Question Count</span>
+                <span className="text-slate-600 dark:text-slate-400">Questions</span>
                 <span className={quantity ? 'text-sky-700 dark:text-sky-400 font-semibold font-mono tabular-nums' : 'text-slate-400 dark:text-slate-600 font-mono'}>
-                  {quantity ? `${quantity} Questions` : 'Unselected'}
+                  {quantity ? `${quantity}` : '—'}
                 </span>
               </div>
 
               <div className="flex items-center justify-between py-1.5 border-b border-slate-200 dark:border-slate-800/60">
                 <span className="text-slate-600 dark:text-slate-400">Format</span>
                 <span className="text-teal-700 dark:text-teal-400 font-semibold font-mono">
-                  {questionType === 'single' ? 'Single Choice' : questionType === 'multiple' ? 'Multiple Choice' : 'Mixed (Both)'}
+                  {questionType === 'single' ? 'Single' : questionType === 'multiple' ? 'Multiple' : 'Mixed'}
                 </span>
               </div>
 
               <div className="flex items-center justify-between py-1.5 border-b border-slate-200 dark:border-slate-800/60">
-                <span className="text-slate-600 dark:text-slate-400">Visual Questions</span>
+                <span className="text-slate-600 dark:text-slate-400">Images</span>
                 <span className={includeWebImages ? 'text-emerald-700 dark:text-emerald-400 font-semibold font-mono' : 'text-slate-500 dark:text-slate-400 font-mono'}>
-                  {includeWebImages ? 'Web-First On' : 'Text Only'}
+                  {includeWebImages ? 'On' : 'Off'}
                 </span>
               </div>
 
               <div className="flex items-center justify-between py-1.5 border-b border-slate-200 dark:border-slate-800/60">
-                <span className="text-slate-600 dark:text-slate-400">Time Limit</span>
+                <span className="text-slate-600 dark:text-slate-400">Timer</span>
                 <span className={timeLimitMinutes !== null ? 'text-emerald-700 dark:text-emerald-400 font-semibold font-mono tabular-nums' : 'text-slate-400 dark:text-slate-600 font-mono'}>
-                  {timeLimitMinutes === null ? 'Unselected' : timeLimitMinutes === 0 ? 'Untimed' : `${timeLimitMinutes} Mins`}
+                  {timeLimitMinutes === null ? '—' : timeLimitMinutes === 0 ? 'Untimed' : `${timeLimitMinutes} mins`}
                 </span>
               </div>
 
               {customInstructions && (
                 <div className="py-1.5">
-                  <span className="text-slate-600 dark:text-slate-400 block mb-1">Focus Note</span>
+                  <span className="text-slate-600 dark:text-slate-400 block mb-1">Notes</span>
                   <p className="text-[11px] text-amber-700 dark:text-amber-300 font-mono bg-slate-50 dark:bg-[#07090E] p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 line-clamp-2">
                     &ldquo;{customInstructions}&rdquo;
                   </p>
@@ -1801,10 +1729,10 @@ export const SetupView: React.FC<SetupViewProps> = ({
               >
                 <span>
                   {isAutoFetching
-                    ? 'Extracting Study Material...'
+                    ? 'Loading...'
                     : isFormComplete
-                    ? 'Start Assessment'
-                    : 'Complete Options Above'}
+                    ? 'Start Quiz'
+                    : 'Complete Setup'}
                 </span>
                 {!isAutoFetching && <ArrowRight className="w-4 h-4" />}
               </button>
@@ -1815,7 +1743,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
                 className="w-full py-2.5 px-4 rounded-lg bg-slate-50 dark:bg-[#07090E] hover:bg-slate-100 dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Bell className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-                <span>Share Quiz Reminder</span>
+                <span>Share Reminder</span>
               </button>
             </div>
 

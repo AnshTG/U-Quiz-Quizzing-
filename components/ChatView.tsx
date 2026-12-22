@@ -247,11 +247,7 @@ const AiChatInputBar: React.FC<AiChatInputBarProps> = React.memo(({
                 ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 border-emerald-400'
                 : 'bg-white dark:bg-[#0D1117] hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/40'
             }`}
-            title={
-              isQuestionSatisfied
-                ? 'Click to unmark satisfied status'
-                : 'Mark this question discussion as satisfied'
-            }
+            title={isQuestionSatisfied ? 'Unmark' : 'Mark satisfied'}
           >
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span className="hidden sm:inline">{isQuestionSatisfied ? 'Satisfied ✓' : 'Satisfy'}</span>
@@ -263,8 +259,8 @@ const AiChatInputBar: React.FC<AiChatInputBarProps> = React.memo(({
           onChange={(e) => setText(e.target.value)}
           placeholder={
             isQuestionDiscussion && questionIndex !== null
-              ? `Ask a follow-up question about Q${questionIndex + 1}...`
-              : 'Ask Study Mentor any NCERT concept, formula, or numerical...'
+              ? `Ask about Q${questionIndex + 1}...`
+              : 'Ask a question...'
           }
           disabled={isGeneratingAi}
           className="flex-1 min-h-[44px] px-3.5 py-2.5 bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-[#2a3942] rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500/60"
@@ -425,7 +421,7 @@ const PublicChatInputBar: React.FC<PublicChatInputBarProps> = React.memo(({
         type="text"
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Ask an academic question in Public Study Room..."
+        placeholder="Write a message..."
         className="flex-1 min-h-[44px] px-3.5 py-2.5 bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-[#2a3942] rounded-xl text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500/60"
       />
 
@@ -729,7 +725,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
       {
         id: 'welcome_ai_msg',
         role: 'model',
-        content: `**Namaste! I am your NCERT Study Mentor & Doubt Solver.**\n\nI can explain concepts across **Classes 1–12 (NCF-SE & NCERT)**, break down mathematical numericals, balance chemical equations, or give you personalized practice questions.\n\n*What topic or chapter would you like to explore today?*`,
+        content: `Ask any concept, formula, or chapter question for Classes 1–12.`,
         timestamp: Date.now(),
         subjectContext: DEFAULT_SUBJECT_CONTEXT,
         classContext: DEFAULT_CLASS_CONTEXT,
@@ -1400,7 +1396,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
     const resetMsg: GeminiChatMessage = {
       id: `welcome_ai_msg_${Date.now()}`,
       role: 'model',
-      content: `**New session started!** Ask me any NCERT concept, numerical problem, or board exam question across Classes 1–12.`,
+      content: `New chat started. Ask a question.`,
       timestamp: Date.now(),
       subjectContext: DEFAULT_SUBJECT_CONTEXT,
       classContext: DEFAULT_CLASS_CONTEXT,
@@ -1727,7 +1723,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                               <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-snug">
                                 {lastAiMsg && lastAiMsg.id !== 'welcome_ai_msg'
                                   ? getPlainPreview(lastAiMsg.content)
-                                  : 'Ask step-by-step NCERT doubts, numericals, or board exam solutions.'}
+                                  : 'Doubts & explanations'}
                               </p>
                               <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold shrink-0">
                                 AI
@@ -1785,7 +1781,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                               <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 leading-snug">
                                 {lastPublicMsg
                                   ? `${lastPublicMsg.userName}: ${lastPublicMsg.message || (lastPublicMsg.imageUrl ? 'Shared an image' : 'Community discussion')}`
-                                  : 'Ask academic questions & share notes with classmates'}
+                                  : 'Group study chat'}
                               </p>
                             </div>
                           </div>
@@ -1807,8 +1803,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
                               </h4>
                               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
                                 {directoryFilter === 'unread'
-                                  ? 'You have no unread messages right now.'
-                                  : 'Tap the search icon above or + below to message a friend by @username.'}
+                                  ? 'No unread messages.'
+                                  : 'Search a @username to start a chat.'}
                               </p>
                             </div>
                           )
@@ -1951,7 +1947,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 dark:bg-[#14181F] hover:bg-slate-200 dark:hover:bg-[#1E232D] text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
                             >
                               <MessageSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                              <span>Open Split Inbox View</span>
+                              <span>Inbox</span>
                             </button>
                           </div>
                         )}
@@ -2029,9 +2025,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
                   <h2 className="font-bold font-display text-sm sm:text-base text-slate-900 dark:text-white truncate leading-tight">
                     Public Study Room
                   </h2>
-                  <p className="text-[11px] text-slate-500 dark:text-[#8696a0] truncate">
-                    Real-time peer discussion
-                  </p>
                 </div>
               </div>
 
@@ -2070,9 +2063,6 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     className="w-14 h-14 rounded-2xl object-cover border border-slate-200 dark:border-[#2a3942] mx-auto"
                   />
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white">No Messages Yet</h4>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm">
-                    Ask an NCERT question, share a solution photo, or start a discussion below.
-                  </p>
                 </div>
               ) : (
                 filteredPublicMessages.map((msg) => (
@@ -2250,7 +2240,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                         )}
                       </>
                     ) : (
-                      'Step-by-step NCERT Tutor · Classes 1–12'
+                      'Classes 1–12'
                     )}
                   </p>
                 </div>
@@ -2305,8 +2295,8 @@ export const ChatView: React.FC<ChatViewProps> = ({
               <div className="max-w-4xl mx-auto p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="text-amber-800 dark:text-amber-200 font-medium">
                   {questionDiscussion
-                    ? `Restart discussion for Question ${questionDiscussion.questionIndex + 1}? This generates a fresh explanation.`
-                    : 'Restart conversation with Study Mentor? Current messages will be cleared.'}
+                    ? `Restart Q${questionDiscussion.questionIndex + 1}?`
+                    : 'Clear this chat?'}
                 </span>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -2426,7 +2416,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                     {isLoadingFollowUps && dynamicFollowUps.length === 0 ? (
                       <span className="text-xs text-slate-500 dark:text-slate-400 font-mono flex items-center gap-1.5">
                         <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-500 dark:text-emerald-400" />
-                        <span>Preparing follow-up prompts...</span>
+                        <span>Loading...</span>
                       </span>
                     ) : (
                       followUpsToShow.map((sug) => (
@@ -2448,9 +2438,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span>
-                      Question {questionDiscussion.questionIndex + 1} marked as satisfied. Click Satisfied again to undo, or return to Results.
-                    </span>
+                    <span>Q{questionDiscussion.questionIndex + 1} satisfied.</span>
                   </div>
                   {onBackToResults && (
                     <button
@@ -2467,7 +2455,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
               {isGeneratingAi && (
                 <div className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-[#F2F4F7] dark:bg-[#182229] text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm w-fit border border-slate-200 dark:border-[#2a3942] shadow-sm">
                   <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                  <span>Preparing explanation...</span>
+                  <span>Loading...</span>
                 </div>
               )}
               <div ref={geminiMessagesEndRef} />

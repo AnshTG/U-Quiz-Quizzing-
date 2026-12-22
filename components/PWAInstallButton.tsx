@@ -20,7 +20,7 @@ export const PWAInstallButton: React.FC = () => {
         aria-label="Install U Quiz app"
       >
         <Download className="w-3.5 h-3.5 shrink-0" />
-        <span className="hidden sm:inline">Install App</span>
+        <span className="hidden sm:inline">Install</span>
       </button>
 
       {showIOSPrompt && (
@@ -42,11 +42,8 @@ export const PWAInstallButton: React.FC = () => {
                 </div>
                 <div>
                   <h3 id="ios-install-title" className="text-sm font-bold text-slate-900 dark:text-white">
-                    Install U Quiz on iOS
+                    Install U Quiz
                   </h3>
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Keep offline quizzes available anytime
-                  </p>
                 </div>
               </div>
               <button
@@ -64,21 +61,19 @@ export const PWAInstallButton: React.FC = () => {
                 <span className="w-5 h-5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">
                   1
                 </span>
-                <span>
-                  Tap the <Share className="w-3.5 h-3.5 inline text-emerald-600 dark:text-emerald-400 mx-0.5" /> Share button in Safari&apos;s toolbar.
-                </span>
+                <span>Tap <Share className="w-3.5 h-3.5 inline text-emerald-600 dark:text-emerald-400 mx-0.5" /> Share.</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-5 h-5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">
                   2
                 </span>
-                <span>Scroll down and choose &quot;Add to Home Screen&quot;.</span>
+                <span>Tap Add to Home Screen.</span>
               </li>
               <li className="flex items-center gap-2">
                 <span className="w-5 h-5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0">
                   3
                 </span>
-                <span>Tap &quot;Add&quot; to launch U Quiz in standalone mode.</span>
+                <span>Tap Add.</span>
               </li>
             </ol>
 

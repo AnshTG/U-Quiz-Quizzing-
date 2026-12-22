@@ -173,35 +173,23 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 mb-2 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{backLabel || 'Back to Dashboard'}</span>
+              <span>{backLabel || 'Back'}</span>
             </button>
           )}
-          <div className="flex items-center gap-2 text-[11px] font-mono text-emerald-600 dark:text-emerald-400 uppercase tracking-wider font-semibold">
-            <History className="w-3.5 h-3.5" />
-            <span>Progress &amp; Analytics</span>
-          </div>
           <h1 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-white tracking-tight">
-            Assessment History
+            History
           </h1>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-            Review past NCERT quizzes, inspect rationales, and load older cloud records on demand.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {user ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-mono text-emerald-600 dark:text-emerald-400 px-2.5 py-1.5">
-              <Cloud className="w-3.5 h-3.5" />
-              <span>Cloud Synced</span>
-            </span>
-          ) : (
+          {!user && (
             <button
               type="button"
               onClick={onSignIn}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white dark:bg-[#0D1117] hover:bg-slate-100 dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Sign in to Sync</span>
+              <span>Sign In</span>
             </button>
           )}
 
@@ -212,7 +200,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white dark:bg-[#0D1117] hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 text-slate-600 dark:text-slate-400 text-xs font-medium border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>Clear Local</span>
+              <span>Clear</span>
             </button>
           )}
 
@@ -251,7 +239,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             }`}
           >
             <Cloud className="w-3.5 h-3.5" />
-            <span>Cloud ({mergedCloudHistory.length})</span>
+            <span>Saved ({mergedCloudHistory.length})</span>
           </button>
           <button
             type="button"
@@ -268,19 +256,19 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         </div>
       )}
 
-      {/* Flat Summary Stats */}
+      {/* Summary Stats */}
       {displayRecords.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
           <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117]">
-            <span className="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">Loaded Quizzes</span>
+            <span className="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">Quizzes</span>
             <p className="text-2xl font-bold font-display text-slate-900 dark:text-white mt-1">{totalQuizzes}</p>
           </div>
           <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117]">
-            <span className="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">Avg Accuracy</span>
+            <span className="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">Accuracy</span>
             <p className="text-2xl font-bold font-display text-emerald-600 dark:text-emerald-400 mt-1">{avgAccuracy}%</p>
           </div>
           <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117]">
-            <span className="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">Best Score</span>
+            <span className="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">Best</span>
             <p className="text-2xl font-bold font-display text-slate-900 dark:text-white mt-1">{highestAccuracy}%</p>
           </div>
           <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117]">
@@ -295,25 +283,20 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         {loadingCloud ? (
           <div className="text-center py-12 text-slate-500 dark:text-slate-400 flex items-center justify-center gap-2">
             <Loader2 className="w-4 h-4 animate-spin text-emerald-600 dark:text-emerald-400" />
-            <span className="text-xs font-mono">Loading cloud records...</span>
+            <span className="text-xs font-mono">Loading...</span>
           </div>
         ) : displayRecords.length === 0 ? (
           <div className="text-center py-16 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-8 space-y-4">
             <div className="w-11 h-11 rounded-lg bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-500 mx-auto">
               <History className="w-5 h-5" />
             </div>
-            <div className="space-y-1">
-              <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">No Assessment Records Yet</h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 max-w-sm mx-auto">
-                Complete your first NCERT quiz to track progress, review explanations, and retake missed questions.
-              </p>
-            </div>
+            <h3 className="text-base font-bold font-display text-slate-900 dark:text-white">No History Yet</h3>
             <button
               type="button"
               onClick={onNewQuiz}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs cursor-pointer"
             >
-              <span>Start a Quiz</span>
+              <span>Start Quiz</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -402,12 +385,12 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             {loadingMore ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-600 dark:text-emerald-400" />
-                <span>Loading older records...</span>
+                <span>Loading...</span>
               </>
             ) : (
               <>
                 <ChevronDown className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>Load More Records</span>
+                <span>Load More</span>
               </>
             )}
           </button>
