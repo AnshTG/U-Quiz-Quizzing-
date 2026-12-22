@@ -82,7 +82,7 @@ export const LandingHomeView: React.FC<LandingHomeViewProps> = ({
             </h1>
 
             <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
-              <strong className="text-slate-900 dark:text-white font-semibold">U-Quiz</strong> is a structured CBSE academic assessment platform with syllabus-aligned practice tests, OCR diagram extraction from handwritten notes, KaTeX math rendering, and a 50-quiz Cloud Vault.
+              <strong className="text-slate-900 dark:text-white font-semibold">U Quiz</strong> is a structured CBSE academic assessment platform with syllabus-aligned practice tests, OCR diagram extraction from handwritten notes, KaTeX math rendering, and a 10-quiz Cloud Vault.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -108,7 +108,7 @@ export const LandingHomeView: React.FC<LandingHomeViewProps> = ({
                   onClick={onOpenDocs}
                   className="group flex items-center gap-2 px-4 py-3 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-[#07090E] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-medium text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <Compass className="w-4 h-4 text-teal-600 dark:text-teal-400 transition-transform group-hover:rotate-12" />
+                  <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400 transition-transform group-hover:rotate-12" />
                   <span>Student Guide</span>
                 </button>
               )}
@@ -135,7 +135,7 @@ export const LandingHomeView: React.FC<LandingHomeViewProps> = ({
               </div>
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span>50-Quiz Cloud Vault</span>
+                <span>10-Quiz Cloud Vault</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -159,11 +159,11 @@ export const LandingHomeView: React.FC<LandingHomeViewProps> = ({
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 dark:text-slate-400">Note Scanner</span>
-                <span className="font-mono text-sky-600 dark:text-sky-400 font-semibold">Text + SVG Crop</span>
+                <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Text + SVG Crop</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 dark:text-slate-400">Cloud Storage</span>
-                <span className="font-mono text-amber-600 dark:text-amber-400 font-semibold tabular-nums">50 Saved Quizzes</span>
+                <span className="font-mono text-slate-900 dark:text-white font-semibold tabular-nums">10 Saved Quizzes</span>
               </div>
             </div>
           </div>
@@ -202,7 +202,7 @@ export const LandingHomeView: React.FC<LandingHomeViewProps> = ({
 
           <div className="anim-card-hover p-5 rounded-xl bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 space-y-3 flex flex-col justify-between shadow-sm dark:shadow-none">
             <div className="space-y-2.5">
-              <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-sky-600 dark:text-sky-400">
+              <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                 <ScanLine className="w-4 h-4" />
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">OCR Notes &amp; Diagram Extraction</h3>
@@ -210,14 +210,14 @@ export const LandingHomeView: React.FC<LandingHomeViewProps> = ({
                 Upload handwritten notebook pages to extract formulas alongside cropped schematics, ray diagrams, geometry figures, and vector SVGs.
               </p>
             </div>
-            <div className="pt-2 text-[11px] font-mono text-sky-600 dark:text-sky-400 font-medium">
+            <div className="pt-2 text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-medium">
               PNG Crop + Vector SVG Export
             </div>
           </div>
 
           <div className="anim-card-hover p-5 rounded-xl bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 space-y-3 flex flex-col justify-between shadow-sm dark:shadow-none">
             <div className="space-y-2.5">
-              <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-teal-600 dark:text-teal-400">
+              <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                 <Calculator className="w-4 h-4" />
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">KaTeX Formula Typesetting</h3>
@@ -225,7 +225,7 @@ export const LandingHomeView: React.FC<LandingHomeViewProps> = ({
                 Fractions, exponents, radicals, geometric proofs, and chemical reactions render cleanly across every viewport.
               </p>
             </div>
-            <div className="pt-2 text-[11px] font-mono text-teal-600 dark:text-teal-400 font-medium">
+            <div className="pt-2 text-[11px] font-mono text-emerald-600 dark:text-emerald-400 font-medium">
               Clean Math &amp; Chemistry Syntax
             </div>
           </div>
@@ -250,10 +250,10 @@ export const LandingHomeView: React.FC<LandingHomeViewProps> = ({
 
           <div className="anim-card-hover p-5 rounded-xl bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 space-y-3 flex flex-col justify-between shadow-sm dark:shadow-none">
             <div className="space-y-2.5">
-              <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-amber-500 dark:text-amber-400">
+              <div className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                 <Database className="w-4 h-4" />
               </div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">50-Quiz Cloud Vault &amp; Sharing</h3>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">10-Quiz Cloud Vault &amp; Sharing</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 Archive tests in your Cloud Vault and share unique 6-character Challenge Codes with classmates or study groups.
               </p>

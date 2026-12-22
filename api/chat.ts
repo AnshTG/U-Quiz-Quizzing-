@@ -3,8 +3,8 @@ import {
   getOrderedCandidateModels,
   isTransientDemandError as sharedIsTransientDemandError,
   markModelRateLimited,
-} from './_geminiModels';
-import { generateContextualFollowUps } from './_chatFollowups';
+} from './_geminiModels.js';
+import { generateContextualFollowUps } from './_chatFollowups.js';
 
 export const config = {
   api: {

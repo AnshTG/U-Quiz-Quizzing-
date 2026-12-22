@@ -3,7 +3,7 @@ import {
   getOrderedCandidateModels,
   isTransientDemandError,
   markModelRateLimited,
-} from './_geminiModels';
+} from './_geminiModels.js';
 
 export interface VerifiedInternetImage {
   imageUrl: string;

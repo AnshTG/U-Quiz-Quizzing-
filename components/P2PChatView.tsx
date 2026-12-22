@@ -398,6 +398,11 @@ export const P2PChatView: React.FC<P2PChatViewProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const handledInitPeerUidRef = useRef<string | null>(null);
   const handledInitConvoIdRef = useRef<string | null>(null);
+  const activeConversationIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    activeConversationIdRef.current = activeConversation?.id || null;
+  }, [activeConversation?.id]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -492,27 +497,23 @@ export const P2PChatView: React.FC<P2PChatViewProps> = ({
     }
   }, [initialConversationId, initialPeerUser, currentUser, handleSelectPeer]);
 
-  // Subscribe to conversations list
+  // Subscribe to conversations list (stable across chat switches)
   useEffect(() => {
     if (!currentUser?.uid) return;
+    const handleList = (list: P2PConversation[]) => {
+      setConversations(list);
+      const currentId = activeConversationIdRef.current;
+      if (currentId) {
+        const found = list.find((c) => c.id === currentId);
+        if (found) setActiveConversation(found);
+      }
+    };
     const unsub =
       isAdmin && adminAllMode
-        ? listenToAllP2PConversationsForAdmin((list) => {
-            setConversations(list);
-            if (activeConversation) {
-              const found = list.find((c) => c.id === activeConversation.id);
-              if (found) setActiveConversation(found);
-            }
-          })
-        : listenToP2PConversations(currentUser.uid, (list) => {
-            setConversations(list);
-            if (activeConversation) {
-              const found = list.find((c) => c.id === activeConversation.id);
-              if (found) setActiveConversation(found);
-            }
-          });
+        ? listenToAllP2PConversationsForAdmin(handleList)
+        : listenToP2PConversations(currentUser.uid, handleList);
     return () => unsub();
-  }, [currentUser?.uid, activeConversation?.id, isAdmin, adminAllMode]);
+  }, [currentUser?.uid, isAdmin, adminAllMode]);
 
   // Subscribe to messages in active conversation
   useEffect(() => {

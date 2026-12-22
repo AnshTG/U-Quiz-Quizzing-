@@ -64,7 +64,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             src="/uquiz-logo.jpg"
             alt="U Quiz Official Logo"
             referrerPolicy="no-referrer"
-            className="w-20 h-20 rounded-2xl object-cover border border-emerald-500/40 mx-auto mb-1 shadow-lg"
+            className="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 mx-auto mb-1"
           />
 
           <div className="space-y-1">
@@ -88,7 +88,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
               Sign In with Google
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Access NCERT syllabus tests, OCR diagram scanning, your 50-quiz Cloud Vault, and cross-device progress sync.
+              Access NCERT syllabus tests, OCR diagram scanning, your 10-quiz Cloud Vault, and cross-device progress sync.
             </p>
           </div>
 
@@ -129,7 +129,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
               <div className="flex items-center gap-2.5">
                 <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span><strong className="text-slate-900 dark:text-white">50-Quiz Cloud Vault:</strong> Save and organize tests across devices</span>
+                <span><strong className="text-slate-900 dark:text-white">10-Quiz Cloud Vault:</strong> Save and organize tests across devices</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />

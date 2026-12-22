@@ -168,7 +168,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       triggerHaptic('selection');
                       onOpenAttendance();
                     }}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-500/10 border border-orange-500/30 text-orange-600 dark:text-orange-400 text-[11px] font-mono font-bold tabular-nums cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[11px] font-mono font-bold tabular-nums cursor-pointer"
                     title="View Attendance & Streak"
                   >
                     <Flame className="w-3 h-3" />
@@ -380,7 +380,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             className="min-h-[60px] p-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-[#07090E] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                 <Library className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -400,7 +400,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             className="min-h-[60px] p-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-[#07090E] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                 <Trophy className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -422,8 +422,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-bold text-slate-900 dark:text-white truncate">Cloud Quiz Vault</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
-                  {isAuthenticated ? `${savedQuizzesCount}/50 saved` : 'Sign in to open'}
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate tabular-nums">
+                  {isAuthenticated ? `${savedQuizzesCount}/10 saved` : 'Sign in to open'}
                 </div>
               </div>
             </div>
@@ -436,7 +436,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             className="min-h-[60px] p-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-[#07090E] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-600 dark:text-teal-400 shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                 <History className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -482,7 +482,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             className="min-h-[60px] p-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-[#07090E] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-orange-500/10 border border-orange-500/20 flex items-center justify-center text-orange-600 dark:text-orange-400 shrink-0">
+              <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
                 <Flame className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -513,7 +513,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             className="min-h-[54px] p-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-[#07090E] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-left cursor-pointer"
           >
             <span className="flex items-center gap-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-              <BookOpen className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+              <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>User Manual &amp; FAQs</span>
             </span>
             <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
@@ -528,7 +528,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             className="min-h-[54px] p-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-[#07090E] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-left cursor-pointer"
           >
             <span className="flex items-center gap-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
-              <Bug className="w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0" />
+              <Bug className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" />
               <span>Report Issue / Feedback</span>
             </span>
             <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
@@ -542,8 +542,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             }}
             className="min-h-[54px] p-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-[#07090E] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-left cursor-pointer"
           >
-            <span className="flex items-center gap-2.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
-              <Lock className="w-4 h-4 shrink-0" />
+            <span className="flex items-center gap-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+              <Lock className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>{isAdminUnlocked ? 'Admin Portal (Unlocked)' : 'Admin Portal'}</span>
             </span>
             <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />

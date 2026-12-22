@@ -223,10 +223,10 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   <span className="text-xs text-slate-600 dark:text-slate-400">• Student & Parent Orientation</span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-display">
-                  Welcome to U-Quiz: Your NCERT Learning Companion
+                  Welcome to U Quiz: Your NCERT Learning Companion
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                  <strong className="text-slate-900 dark:text-white">U-Quiz</strong> is an interactive learning and self-assessment platform crafted specifically for Indian school students from <strong className="text-emerald-600 dark:text-emerald-400">Class 1 through Class 12</strong> on <span className="font-mono text-emerald-700 dark:text-emerald-400">uquizzes.vercel.app</span>. Whether you are preparing for periodic school tests, CBSE Board Exams, Olympiads, or foundational competitive exams (like NEET and JEE), U-Quiz gives you unlimited practice questions, instant step-by-step textbook explanations, and daily revision tracking.
+                  <strong className="text-slate-900 dark:text-white">U Quiz</strong> is an interactive learning and self-assessment workspace built for Indian school students from <strong className="text-emerald-600 dark:text-emerald-400">Class 1 through Class 12</strong> on <span className="font-mono text-emerald-700 dark:text-emerald-400">https://uquizzes.vercel.app</span>. The latest update introduces a flat slate-and-emerald studio layout (defaulting to Dark mode with a quick Light mode toggle), a streamlined top navigation bar organized into <strong>Study</strong>, <strong>Practice</strong>, and <strong>Social</strong> menus, a compact mobile bottom bar, faster quiz loading, and paginated assessment history.
                 </p>
               </div>
 
@@ -322,10 +322,10 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                       <span>Signed-In Scholar Account (Recommended)</span>
                     </div>
                     <ul className="space-y-1 text-slate-700 dark:text-slate-300">
-                      <li>• Saves up to 50 custom quizzes in your personal Vault</li>
+                      <li>• Saves up to 10 custom quizzes in your personal Cloud Vault</li>
                       <li>• Synchronizes your daily study streak across phones, tablets & laptops</li>
-                      <li>• Features your name on the Global Scholar Leaderboard</li>
-                      <li>• Allows bookmarking difficult questions for pre-exam revision</li>
+                      <li>• Displays your public handle and stats on the Scholar Leaderboard (never your email)</li>
+                      <li>• Stores full assessment history with on-demand &ldquo;Load More Records&rdquo; pagination</li>
                     </ul>
                   </div>
                 </div>
@@ -670,15 +670,15 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                 {/* Cloud Vault */}
                 <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2.5">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-700 dark:text-purple-400 flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
                       <Bookmark className="w-4 h-4" />
                     </div>
                     <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                      Cloud Quiz Vault (Save Up to 50 Quizzes)
+                      Cloud Quiz Vault (Save Up to 10 Quizzes)
                     </h4>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    When you generate a great quiz or want to save a tricky question set for final exam revision, click <strong className="text-purple-700 dark:text-purple-300">"Save to Vault"</strong>. Your saved quizzes retain all questions, options, and full step-by-step solutions. You can access them anytime from the <strong className="text-slate-900 dark:text-white">"Quiz Vault"</strong> tab or the Settings screen to retake them or review answers.
+                    When you generate a great quiz or want to save a tricky question set for final exam revision, click <strong className="text-emerald-700 dark:text-emerald-300">&ldquo;Save to Cloud Vault&rdquo;</strong>. Your saved quizzes retain all questions, options, and full step-by-step solutions. You can access up to <strong>10 saved quizzes</strong> anytime from <strong>Practice &rarr; Cloud Vault</strong> or the Settings screen to retake them, send reminder links, or review answers.
                   </p>
                 </div>
 
@@ -712,7 +712,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                     </h4>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Earn Scholar Points by answering questions correctly, finishing assessments, and keeping your daily study streak active. Climb through prestigious scholar tiers:
+                    Earn Scholar Points by answering questions correctly, finishing assessments, and keeping your daily study streak active. The leaderboard reads exclusively from public profiles showing display name, handle, avatar, and quiz statistics—your email address and private account records remain private. Climb through the Top 5 standings:
                   </p>
                   
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1 text-xs">
@@ -872,7 +872,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                     id: 'faq-10',
                     category: 'sharing',
                     question: 'How many quizzes can I save in my Cloud Quiz Vault?',
-                    answer: 'Every scholar account can store up to 50 complete quizzes in their Cloud Vault, including all questions, correct answers, and in-depth textbook explanations. You can revisit, retake, or generate fresh challenge codes from your Vault anytime.'
+                    answer: 'Every signed-in account can store up to 10 complete quizzes in the Cloud Vault, including all questions, correct answers, and step-by-step textbook explanations. Delete an older saved quiz anytime to free a slot, or retake any saved quiz offline.'
                   },
                   {
                     id: 'faq-11',
@@ -1029,12 +1029,13 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                     code: 'ERR_ENGINE_RATE_LIMIT',
                     category: 'network',
                     severity: 'Medium',
-                    title: 'Assessment Generator Busy',
-                    symptom: 'Generation pauses or displays "Question generator is busy. Retrying in a few seconds...".',
-                    rootCause: 'Burst rate limits on the assessment engine during peak revision hours (e.g. evenings before board exams).',
+                    title: 'Assessment Generator Busy or Timed Out',
+                    symptom: 'Generation pauses or displays "Service is experiencing temporary high demand" or "Request timed out".',
+                    rootCause: 'Heavy demand spikes during peak revision hours or slow upstream responses on large question sets.',
                     solution: [
-                      'Wait 5 to 10 seconds; the system includes built-in exponential backoff and will usually succeed on automatic retry.',
-                      'Try selecting 10 or 15 questions instead of 50 questions for faster multi-token completion.'
+                      'U-Quiz now automatically routes requests to backup capacity, splits larger quizzes (15+ questions) into parallel batches, and fetches verified diagram questions concurrently so quizzes complete faster.',
+                      'Wait a few seconds and retry—temporary capacity errors recover automatically on the next attempt.',
+                      'You can also paste a bare webpage link directly inside the Notes tab to auto-extract study material, and formula symbols plus answer choices are automatically cleaned before display.'
                     ]
                   },
                   {

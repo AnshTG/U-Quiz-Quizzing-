@@ -58,7 +58,7 @@
         }
         root.style.colorScheme = theme;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', theme === 'dark' ? '#07090E' : '#FFFFFF');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#07090E' : '#F8FAFC');
       } catch (e) {}
     })();
   </script>
@@ -77,8 +77,8 @@
       --font-display: 'Outfit', sans-serif;
       --font-body: 'Plus Jakarta Sans', sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
-      --bg-canvas: #FFFFFF;
-      --fg-canvas: #111827;
+      --bg-canvas: #F8FAFC;
+      --fg-canvas: #0F172A;
       --scrollbar-track: rgba(241, 245, 249, 0.9);
       --scrollbar-thumb: #CBD5E1;
       --scrollbar-thumb-hover: #94A3B8;
@@ -477,7 +477,7 @@
     }
   </style>
 </head>
-<body class="bg-white dark:bg-[#07090E] text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-emerald-500/20 selection:text-emerald-600 dark:selection:text-emerald-400">
+<body class="bg-[#F8FAFC] dark:bg-[#07090E] text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-400">
   
   <div id="root"></div>
 

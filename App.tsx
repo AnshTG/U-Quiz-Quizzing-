@@ -792,16 +792,12 @@ export default function App() {
     saveQuizToOfflineBank(currentConfig, questions);
     setHistory(prev => [newRecord, ...prev.slice(0, 49)]); // Keep last 50
 
-    // Save to Cloud Firestore (for both logged-in scholars and guest sessions)
-    const currentUserId = user?.uid || (typeof window !== 'undefined' ? (localStorage.getItem('uquiz_client_uid') || (() => {
-      const generated = 'guest_' + Math.random().toString(36).substring(2, 10);
-      localStorage.setItem('uquiz_client_uid', generated);
-      return generated;
-    })()) : 'guest_scholar');
-
-    saveQuizResultToCloud(currentUserId, newRecord, user).catch(err => {
-      console.warn('Failed to sync quiz result to Firestore:', err);
-    });
+    // Save to Cloud Firestore only for signed-in accounts (guests stay local)
+    if (user?.uid) {
+      saveQuizResultToCloud(user.uid, newRecord, user).catch(err => {
+        console.warn('Failed to sync quiz result to Firestore:', err);
+      });
+    }
 
     changeView(AppState.RESULTS, 'scale');
     try {
@@ -966,15 +962,15 @@ export default function App() {
   // Prevents any premature flash of Home or Login screens before maintenance/auth status is confirmed
   if (isMaintenanceChecking) {
     return (
-      <div className="min-h-screen bg-white dark:bg-[#07090E] text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center space-y-4 px-4 font-sans selection:bg-emerald-500/20 selection:text-emerald-600 dark:selection:text-emerald-400">
+      <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#07090E] text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center space-y-4 px-4 font-sans selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-400">
         <img
           src="/uquiz-logo.jpg"
           alt="U Quiz Official Logo"
           referrerPolicy="no-referrer"
-          className="w-16 h-16 rounded-2xl object-cover border border-emerald-500/40 shadow-lg"
+          className="w-14 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700"
         />
         <div className="text-center space-y-1">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-wide">U-Quiz NCERT</h3>
+          <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-wide">U Quiz NCERT</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Initializing assessment workspace...</p>
         </div>
       </div>
@@ -982,7 +978,7 @@ export default function App() {
   }
 
   return (
-    <div className={view === AppState.CHAT ? "h-screen h-[100dvh] bg-white dark:bg-[#07090E] text-slate-900 dark:text-slate-100 flex flex-col overflow-hidden selection:bg-emerald-500/20 selection:text-emerald-600 dark:selection:text-emerald-400" : "min-h-screen bg-white dark:bg-[#07090E] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-emerald-500/20 selection:text-emerald-600 dark:selection:text-emerald-400"}>
+    <div className={view === AppState.CHAT ? "h-screen h-[100dvh] bg-[#F8FAFC] dark:bg-[#07090E] text-slate-900 dark:text-slate-100 flex flex-col overflow-hidden selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-400" : "min-h-screen bg-[#F8FAFC] dark:bg-[#07090E] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-400"}>
       
       {/* Top Banner when Maintenance Mode is active and Admin is in bypass mode */}
       {maintenanceConfig.isActive && isAdminUnlocked && (
@@ -1128,12 +1124,12 @@ export default function App() {
                 onOpenDocs={openDocs}
               />
             ) : isAuthChecking ? (
-              <div className="min-h-screen flex flex-col items-center justify-center space-y-4 px-4">
+              <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#07090E] flex flex-col items-center justify-center space-y-4 px-4">
                 <img
                   src="/uquiz-logo.jpg"
                   alt="U Quiz Official Logo"
                   referrerPolicy="no-referrer"
-                  className="w-14 h-14 rounded-2xl object-cover border border-emerald-500/40 shadow-lg"
+                  className="w-14 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700"
                 />
                 <div className="text-center space-y-1">
                   <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-wide">Authenticating Account</h3>

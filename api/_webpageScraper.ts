@@ -5,12 +5,12 @@ import {
   markdownToStyledHtml,
   cleanVisiblePageText,
   stripMarkdownToPlainText,
-} from '../services/webpageHtmlFormatter';
+} from '../services/webpageHtmlFormatter.js';
 import {
   getOrderedCandidateModels,
   isTransientDemandError,
   markModelRateLimited,
-} from './_geminiModels';
+} from './_geminiModels.js';
 
 export interface ScrapedWebpageResult {
   title: string;

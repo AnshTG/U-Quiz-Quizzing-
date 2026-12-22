@@ -3,7 +3,7 @@ import {
   formatGeminiHttpError,
   generateQuizQuestions,
   validateQuizConfig,
-} from './_quizGenerator';
+} from './_quizGenerator.js';
 
 export const config = {
   api: {

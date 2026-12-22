@@ -2,81 +2,97 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "User profile with display information, preferences, and aggregate stats",
+      "description": "Private user account profile containing PII (email) and moderation flags; owner/admin only",
       "type": "object",
       "properties": {
-        "userId": { "type": "string" },
-        "email": { "type": "string" },
-        "displayName": { "type": "string" },
-        "username": { "type": "string" },
-        "usernameLower": { "type": "string" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "username": { "type": "string", "maxLength": 25 },
+        "usernameLower": { "type": "string", "maxLength": 25 },
         "hasCustomUsername": { "type": "boolean" },
-        "photoURL": { "type": "string" },
-        "createdAt": { "type": "string" },
-        "lastLoginAt": { "type": "string" },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "lastLoginAt": { "type": "string", "maxLength": 64 },
+        "lastActive": { "type": "string", "maxLength": 64 },
+        "lastQuizAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
         "quizzesCompleted": { "type": "number" },
         "totalQuestionsAnswered": { "type": "number" },
         "totalScore": { "type": "number" },
-        "preferredClass": { "type": "string" },
-        "preferredSyllabusYear": { "type": "string" }
+        "savedQuizzesCount": { "type": "number" },
+        "currentStreak": { "type": "number" },
+        "lastCheckInDate": { "type": "string", "maxLength": 20 },
+        "attendanceDaysCount": { "type": "number" },
+        "isBanned": { "type": "boolean" },
+        "banReason": { "type": "string", "maxLength": 500 }
       },
-      "required": ["userId", "email"]
+      "required": ["uid"]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Strictly non-PII public scholar profile powering leaderboards and scholar search",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "username": { "type": "string", "maxLength": 25 },
+        "usernameLower": { "type": "string", "maxLength": 25 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "totalScore": { "type": "number" },
+        "quizzesCompleted": { "type": "number" },
+        "totalQuestionsAnswered": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "currentStreak": { "type": "number" },
+        "lastQuizAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid"]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Trusted administrator grant document keyed by Auth UID",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 254 },
+        "grantedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid"]
     },
     "QuizHistoryItem": {
       "title": "QuizHistoryItem",
-      "description": "Individual quiz attempt record for a user",
+      "description": "Individual quiz attempt record for a signed-in user",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "date": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 20 },
+        "timeIST": { "type": "string", "maxLength": 32 },
         "timestamp": { "type": "number" },
-        "config": {
-          "type": "object",
-          "properties": {
-            "class": { "type": "string" },
-            "subject": { "type": "string" },
-            "topics": { "type": "array", "items": { "type": "string" } },
-            "strength": { "type": "string" },
-            "quantity": { "type": "number" },
-            "timeLimitMinutes": { "type": "number" },
-            "syllabusYear": { "type": "string" }
-          },
-          "required": ["class", "subject", "topics", "strength", "quantity"]
-        },
+        "config": { "type": "object" },
         "score": { "type": "number" },
         "total": { "type": "number" },
+        "percentage": { "type": "number" },
         "timeSpentSeconds": { "type": "number" },
         "questions": { "type": "array" },
         "userAnswers": { "type": "array" },
-        "sharedQuizId": { "type": "string" }
+        "sharedQuizId": { "type": "string", "maxLength": 128 }
       },
-      "required": ["id", "userId", "date", "config", "score", "total", "timeSpentSeconds"]
+      "required": ["id", "userId", "score", "total", "timestamp"]
     },
     "SavedQuiz": {
       "title": "SavedQuiz",
-      "description": "Custom or pre-saved quiz template stored in user's cloud vault (max 50 limit)",
+      "description": "Custom or pre-saved quiz stored in user Cloud Vault (max 10 quizzes per account)",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "createdAt": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "maxLength": 64 },
         "timestamp": { "type": "number" },
-        "config": {
-          "type": "object",
-          "properties": {
-            "class": { "type": "string" },
-            "subject": { "type": "string" },
-            "topics": { "type": "array", "items": { "type": "string" } },
-            "strength": { "type": "string" },
-            "quantity": { "type": "number" },
-            "timeLimitMinutes": { "type": "number" },
-            "syllabusYear": { "type": "string" }
-          },
-          "required": ["class", "subject", "topics", "strength", "quantity"]
-        },
+        "config": { "type": "object" },
         "questions": { "type": "array" },
         "isPreSaved": { "type": "boolean" }
       },
@@ -84,248 +100,204 @@
     },
     "SharedQuiz": {
       "title": "SharedQuiz",
-      "description": "Public shareable quiz that anyone can play with a direct link",
+      "description": "Public shareable quiz playable via direct link on uquizzes.vercel.app",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "creatorId": { "type": "string" },
-        "creatorName": { "type": "string" },
-        "creatorPhoto": { "type": "string" },
-        "title": { "type": "string" },
-        "createdAt": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "creatorId": { "type": "string", "maxLength": 128 },
+        "creatorName": { "type": "string", "maxLength": 80 },
+        "creatorPhoto": { "type": "string", "maxLength": 1000 },
+        "title": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "maxLength": 64 },
         "timestamp": { "type": "number" },
-        "config": {
-          "type": "object",
-          "properties": {
-            "class": { "type": "string" },
-            "subject": { "type": "string" },
-            "topics": { "type": "array", "items": { "type": "string" } },
-            "strength": { "type": "string" },
-            "quantity": { "type": "number" },
-            "timeLimitMinutes": { "type": "number" },
-            "syllabusYear": { "type": "string" }
-          },
-          "required": ["class", "subject", "topics", "strength", "quantity"]
-        },
+        "config": { "type": "object" },
         "questions": { "type": "array" },
-        "playsCount": { "type": "number" },
-        "averageScore": { "type": "number" }
+        "playsCount": { "type": "number" }
       },
-      "required": ["id", "title", "createdAt", "config", "questions"]
+      "required": ["id", "creatorId", "title", "createdAt", "config", "questions"]
     },
     "AttendanceRecord": {
       "title": "AttendanceRecord",
-      "description": "Daily attendance check-in record for scholars and admin audit",
+      "description": "Daily attendance check-in record keyed by {userId}_{YYYY-MM-DD}",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "displayName": { "type": "string" },
-        "email": { "type": "string" },
-        "photoURL": { "type": "string" },
-        "date": { "type": "string" },
+        "id": { "type": "string", "maxLength": 160 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 254 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "date": { "type": "string", "maxLength": 20 },
         "timestamp": { "type": "number" },
-        "timeStr": { "type": "string" },
-        "activityType": { "type": "string" },
+        "timeStr": { "type": "string", "maxLength": 32 },
+        "activityType": { "type": "string", "maxLength": 40 },
         "currentStreak": { "type": "number" }
       },
       "required": ["id", "userId", "date", "timestamp"]
     },
     "ChatMessage": {
       "title": "ChatMessage",
-      "description": "Public community chat message sent by a student or scholar",
+      "description": "Public study room message sent by an authenticated scholar",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "userName": { "type": "string" },
-        "userPhoto": { "type": "string" },
-        "message": { "type": "string" },
-        "imageUrl": { "type": "string" },
-        "imageName": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "userName": { "type": "string", "maxLength": 80 },
+        "userUsername": { "type": "string", "maxLength": 25 },
+        "userPhoto": { "type": "string", "maxLength": 1000 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string", "maxLength": 2000 },
+        "imageName": { "type": "string", "maxLength": 200 },
         "timestamp": { "type": "number" },
-        "createdAt": { "type": "string" },
-        "subjectTag": { "type": "string" }
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "subjectTag": { "type": "string", "maxLength": 40 }
       },
       "required": ["id", "userId", "userName", "timestamp"]
     },
     "UserFeedback": {
       "title": "UserFeedback",
-      "description": "Bug report or feature feedback submitted by authenticated user for admin triage",
+      "description": "Bug report or feature feedback submitted by authenticated user",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "userId": { "type": "string" },
-        "userDisplayName": { "type": "string" },
-        "userEmail": { "type": "string" },
-        "userPhoto": { "type": "string" },
-        "category": { "type": "string" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "severity": { "type": "string" },
-        "status": { "type": "string" },
-        "createdAt": { "type": "string" },
-        "timestamp": { "type": "number" },
-        "timeIST": { "type": "string" },
-        "date": { "type": "string" },
-        "relatedSubject": { "type": "string" },
-        "relatedClass": { "type": "string" },
-        "deviceInfo": { "type": "string" },
-        "adminNotes": { "type": "string" }
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "severity": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "maxLength": 32 },
+        "timestamp": { "type": "number" }
       },
       "required": ["id", "userId", "category", "title", "description", "severity", "status", "timestamp"]
     },
     "SecurityAlert": {
       "title": "SecurityAlert",
-      "description": "Security incident, tamper detection, or anomaly alert logged to inform administrators",
+      "description": "Security incident or anomaly log for administrator review",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "type": { "type": "string" },
-        "title": { "type": "string" },
-        "description": { "type": "string" },
-        "severity": { "type": "string" },
-        "status": { "type": "string" },
-        "timestamp": { "type": "number" },
-        "timeIST": { "type": "string" },
-        "date": { "type": "string" },
-        "userId": { "type": "string" },
-        "userName": { "type": "string" },
-        "userEmail": { "type": "string" },
-        "endpointOrContext": { "type": "string" },
-        "detectedPayload": { "type": "string" },
-        "adminNotes": { "type": "string" },
-        "resolvedAt": { "type": "string" },
-        "resolvedBy": { "type": "string" }
+        "id": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "severity": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "maxLength": 32 },
+        "timestamp": { "type": "number" }
       },
       "required": ["id", "type", "title", "description", "severity", "status", "timestamp"]
     },
     "UsernameReservation": {
       "title": "UsernameReservation",
-      "description": "Unique username handle mapping to user id for reservation and conflict checking",
+      "description": "Unique lowercase username registry mapped to Auth UID",
       "type": "object",
       "properties": {
-        "username": { "type": "string" },
-        "uid": { "type": "string" },
-        "createdAt": { "type": "string" }
+        "username": { "type": "string", "maxLength": 25 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 }
       },
       "required": ["username", "uid"]
     },
     "P2PConversation": {
       "title": "P2PConversation",
-      "description": "Direct peer-to-peer 1-on-1 study chat channel between two scholars",
+      "description": "Direct 1-on-1 study chat conversation between two scholars",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "participantIds": { "type": "array", "items": { "type": "string" } },
+        "id": { "type": "string", "maxLength": 260 },
+        "participantIds": { "type": "array" },
         "participants": { "type": "object" },
-        "lastMessage": { "type": "string" },
-        "lastMessageSenderId": { "type": "string" },
+        "lastMessage": { "type": "string", "maxLength": 200 },
+        "lastMessageSenderId": { "type": "string", "maxLength": 128 },
         "lastMessageTimestamp": { "type": "number" },
         "unreadCounts": { "type": "object" },
-        "updatedAt": { "type": "string" }
+        "updatedAt": { "type": "string", "maxLength": 64 }
       },
-      "required": ["id", "participantIds", "participants", "updatedAt"]
+      "required": ["id", "participantIds", "updatedAt"]
     },
     "P2PMessage": {
       "title": "P2PMessage",
-      "description": "Direct peer-to-peer message exchanged between scholars with image attachments and math support",
+      "description": "Direct message exchanged in a P2P scholar conversation",
       "type": "object",
       "properties": {
-        "id": { "type": "string" },
-        "conversationId": { "type": "string" },
-        "senderId": { "type": "string" },
-        "senderName": { "type": "string" },
-        "senderUsername": { "type": "string" },
-        "senderPhoto": { "type": "string" },
-        "recipientId": { "type": "string" },
-        "message": { "type": "string" },
-        "imageUrl": { "type": "string" },
-        "imageName": { "type": "string" },
+        "id": { "type": "string", "maxLength": 128 },
+        "conversationId": { "type": "string", "maxLength": 260 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "message": { "type": "string", "maxLength": 3000 },
         "timestamp": { "type": "number" },
-        "createdAt": { "type": "string" },
+        "createdAt": { "type": "string", "maxLength": 64 },
         "read": { "type": "boolean" }
       },
       "required": ["id", "conversationId", "senderId", "recipientId", "timestamp"]
     },
     "SeniorCatalogueMeta": {
       "title": "SeniorCatalogueMeta",
-      "description": "Monthly auto-synced Class 9-12 NCERT catalog metadata and scheduler timestamps stored under /system",
+      "description": "System configuration documents (maintenance mode and synced catalog metadata)",
       "type": "object",
       "properties": {
-        "lastSyncedAt": { "type": "string" },
         "lastSyncedTimestamp": { "type": "number" },
         "nextSyncTimestamp": { "type": "number" },
-        "syncLockUntil": { "type": "number" },
-        "syncSourceUrl": { "type": "string" },
-        "includedBookCount": { "type": "number" },
-        "chapterSlotCount": { "type": "number" },
-        "metadata": { "type": "object" },
-        "coverageGaps": { "type": "array" },
-        "subjectNotes": { "type": "array" }
-      },
-      "required": ["lastSyncedTimestamp", "nextSyncTimestamp"]
-    },
-    "SeniorCatalogueClassShard": {
-      "title": "SeniorCatalogueClassShard",
-      "description": "Per-class (9-12) textbook catalog shard for the synced NCERT Class 9-12 curriculum",
-      "type": "object",
-      "properties": {
-        "classNumber": { "type": "number" },
-        "lastSyncedTimestamp": { "type": "number" },
-        "books": { "type": "array" }
-      },
-      "required": ["classNumber", "books"]
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      }
     }
   },
   "firestore": {
     "/users/{userId}": {
-      "entity": "UserProfile",
-      "description": "User profile document"
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile (owner or admin only)"
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Non-PII public leaderboard and scholar search profile"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Explicit admin UID registry"
     },
     "/usernames/{username}": {
-      "entity": "UsernameReservation",
-      "description": "Unique username registry to guarantee unique handles"
-    },
-    "/p2pConversations/{conversationId}": {
-      "entity": "P2PConversation",
-      "description": "Direct P2P study conversations between two scholars"
-    },
-    "/p2pConversations/{conversationId}/messages/{messageId}": {
-      "entity": "P2PMessage",
-      "description": "Direct messages sent in P2P scholar conversations"
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Transactional unique username reservation registry"
     },
     "/users/{userId}/quizHistory/{historyId}": {
-      "entity": "QuizHistoryItem",
-      "description": "User specific quiz attempt history"
+      "schema": { "$ref": "#/entities/QuizHistoryItem" },
+      "description": "Owner-scoped quiz history subcollection (paginated 10 per page)"
     },
     "/users/{userId}/savedQuizzes/{savedQuizId}": {
-      "entity": "SavedQuiz",
-      "description": "User custom and pre-saved quizzes stored in cloud vault (max 50 per user)"
+      "schema": { "$ref": "#/entities/SavedQuiz" },
+      "description": "Owner-scoped Cloud Vault saved quizzes (max 10 per account)"
+    },
+    "/quizAssessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/QuizHistoryItem" },
+      "description": "Single canonical mirror document per completed signed-in quiz for admin review"
     },
     "/sharedQuizzes/{quizId}": {
-      "entity": "SharedQuiz",
-      "description": "Shareable public quizzes created by users or system"
+      "schema": { "$ref": "#/entities/SharedQuiz" },
+      "description": "Publicly readable shareable quiz challenges"
     },
     "/attendance/{recordId}": {
-      "entity": "AttendanceRecord",
-      "description": "Global attendance check-ins visible for admin and real-time streaks"
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily check-in records (owner or admin read)"
     },
     "/publicChat/{messageId}": {
-      "entity": "ChatMessage",
-      "description": "Public real-time study discussion room for all students"
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Public real-time study room messages"
+    },
+    "/p2pConversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/P2PConversation" },
+      "description": "Participant-only 1-on-1 scholar conversations"
+    },
+    "/p2pConversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/P2PMessage" },
+      "description": "Participant-only messages inside a P2P conversation"
     },
     "/feedbacks/{feedbackId}": {
-      "entity": "UserFeedback",
-      "description": "User submitted bug reports and feedback items visible in admin console"
+      "schema": { "$ref": "#/entities/UserFeedback" },
+      "description": "Bug reports and feedback (owner read own, admin read/update/delete all)"
     },
     "/securityAlerts/{alertId}": {
-      "entity": "SecurityAlert",
-      "description": "Anti-tamper security alerts, brute-force logs, and flow disruption notifications"
+      "schema": { "$ref": "#/entities/SecurityAlert" },
+      "description": "Security incidents (authenticated create, admin read/manage)"
     },
     "/system/{configId}": {
-      "entity": "SeniorCatalogueMeta",
-      "description": "System configuration documents including maintenance mode and monthly synced Class 9-12 catalog shards"
+      "schema": { "$ref": "#/entities/SeniorCatalogueMeta" },
+      "description": "System maintenance and curriculum catalogue shards (public read, admin write)"
     }
   }
 }

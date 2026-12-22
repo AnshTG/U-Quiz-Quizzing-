@@ -2,120 +2,433 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions
-    function isAuthenticated() {
+    // Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitive helpers
+    function isSignedIn() {
       return request.auth != null;
     }
 
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
     function isOwner(userId) {
-      return isAuthenticated() && request.auth.uid == userId;
+      return isSignedIn() && request.auth.uid == userId;
     }
 
-    // User profiles & stats (public read for leaderboard & profile display)
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'sunpro882@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 160 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidConvId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 260 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, field) {
+      return !(field in data) || data[field] == null || (data[field] is number);
+    }
+
+    function isOptionalBool(data, field) {
+      return !(field in data) || data[field] == null || (data[field] is bool);
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'username', 'usernameLower', 'hasCustomUsername',
+        'photoURL', 'createdAt', 'lastLoginAt', 'lastActive', 'lastQuizAt', 'updatedAt',
+        'quizzesCompleted', 'totalQuestionsAnswered', 'totalScore', 'savedQuizzesCount',
+        'currentStreak', 'lastCheckInDate', 'attendanceDaysCount', 'isBanned', 'banReason',
+        'bannedAt', 'preferredClass', 'preferredSyllabusYear'
+      ]) &&
+      isOptionalString(data, 'uid', 128) &&
+      isOptionalString(data, 'email', 254) &&
+      isOptionalString(data, 'displayName', 100) &&
+      isOptionalString(data, 'username', 25) &&
+      isOptionalString(data, 'usernameLower', 25) &&
+      isOptionalBool(data, 'hasCustomUsername') &&
+      isOptionalString(data, 'photoURL', 1000) &&
+      isOptionalString(data, 'createdAt', 64) &&
+      isOptionalString(data, 'lastLoginAt', 64) &&
+      isOptionalString(data, 'lastActive', 64) &&
+      isOptionalString(data, 'lastQuizAt', 64) &&
+      isOptionalString(data, 'updatedAt', 64) &&
+      isOptionalString(data, 'lastCheckInDate', 20) &&
+      isOptionalString(data, 'banReason', 500) &&
+      isOptionalString(data, 'bannedAt', 64) &&
+      isOptionalString(data, 'preferredClass', 40) &&
+      isOptionalString(data, 'preferredSyllabusYear', 20) &&
+      isOptionalNumber(data, 'quizzesCompleted') &&
+      isOptionalNumber(data, 'totalQuestionsAnswered') &&
+      isOptionalNumber(data, 'totalScore') &&
+      isOptionalNumber(data, 'savedQuizzesCount') &&
+      isOptionalNumber(data, 'currentStreak') &&
+      isOptionalNumber(data, 'attendanceDaysCount') &&
+      isOptionalBool(data, 'isBanned');
+    }
+
+    function isValidPublicProfile(data, userId) {
+      return data.keys().hasAll(['uid']) &&
+      data.keys().hasOnly([
+        'uid', 'displayName', 'username', 'usernameLower', 'photoURL',
+        'totalScore', 'quizzesCompleted', 'totalQuestionsAnswered',
+        'accuracy', 'currentStreak', 'lastQuizAt', 'updatedAt'
+      ]) &&
+      data.uid is string && data.uid == userId && data.uid.size() <= 128 &&
+      isOptionalString(data, 'displayName', 100) &&
+      isOptionalString(data, 'username', 25) &&
+      isOptionalString(data, 'usernameLower', 25) &&
+      isOptionalString(data, 'photoURL', 1000) &&
+      isOptionalString(data, 'lastQuizAt', 64) &&
+      isOptionalString(data, 'updatedAt', 64) &&
+      isOptionalNumber(data, 'totalScore') &&
+      isOptionalNumber(data, 'quizzesCompleted') &&
+      isOptionalNumber(data, 'totalQuestionsAnswered') &&
+      isOptionalNumber(data, 'accuracy') &&
+      isOptionalNumber(data, 'currentStreak');
+    }
+
+    function isValidQuizRecord(data, userId) {
+      return data.keys().hasAll(['id', 'userId', 'score', 'total']) &&
+      data.id is string && data.id.size() <= 128 &&
+      data.userId is string && data.userId == userId &&
+      data.score is number && data.score >= 0 && data.score <= 200 &&
+      data.total is number && data.total >= 1 && data.total <= 200 &&
+      (!('questions' in data) || (data.questions is list && data.questions.size() <= 60)) &&
+      isOptionalString(data, 'subject', 100) &&
+      isOptionalString(data, 'class', 60) &&
+      isOptionalString(data, 'date', 20) &&
+      isOptionalString(data, 'timeIST', 40) &&
+      isOptionalString(data, 'userName', 100) &&
+      isOptionalString(data, 'userDisplayName', 100) &&
+      isOptionalString(data, 'userEmail', 254) &&
+      isOptionalString(data, 'userPhoto', 1000);
+    }
+
+    function isValidSavedQuiz(data, userId) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'createdAt', 'config', 'questions']) &&
+      data.keys().hasOnly([
+        'id', 'userId', 'title', 'description', 'createdAt', 'timestamp', 'config', 'questions', 'isPreSaved'
+      ]) &&
+      data.id is string && data.id.size() <= 128 &&
+      data.userId is string && data.userId == userId &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+      isOptionalString(data, 'description', 600) &&
+      data.createdAt is string && data.createdAt.size() <= 64 &&
+      isOptionalNumber(data, 'timestamp') &&
+      data.config is map &&
+      data.questions is list && data.questions.size() <= 50 &&
+      isOptionalBool(data, 'isPreSaved');
+    }
+
+    function isValidSharedQuiz(data) {
+      return data.keys().hasAll(['id', 'creatorId', 'title', 'createdAt', 'config', 'questions']) &&
+      data.id is string && data.id.size() <= 128 &&
+      data.creatorId is string && data.creatorId.size() <= 128 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 260 &&
+      isOptionalString(data, 'creatorName', 100) &&
+      isOptionalString(data, 'creatorPhoto', 1000) &&
+      data.createdAt is string && data.createdAt.size() <= 64 &&
+      isOptionalNumber(data, 'timestamp') &&
+      data.config is map &&
+      data.questions is list && data.questions.size() <= 50 &&
+      isOptionalNumber(data, 'playsCount');
+    }
+
+    function isValidAttendance(data) {
+      return data.keys().hasAll(['id', 'userId', 'date', 'timestamp']) &&
+      data.id is string && data.id.size() <= 160 &&
+      data.userId is string && data.userId.size() <= 128 &&
+      data.date is string && data.date.size() <= 20 &&
+      data.timestamp is number &&
+      isOptionalString(data, 'displayName', 100) &&
+      isOptionalString(data, 'email', 254) &&
+      isOptionalString(data, 'photoURL', 1000) &&
+      isOptionalString(data, 'timeStr', 40) &&
+      isOptionalString(data, 'activityType', 50) &&
+      isOptionalString(data, 'subjectAttempted', 140) &&
+      isOptionalNumber(data, 'currentStreak') &&
+      isOptionalNumber(data, 'scoreGained');
+    }
+
+    function isValidPublicChat(data) {
+      return data.keys().hasAll(['id', 'userId', 'userName', 'timestamp']) &&
+      data.id is string && data.id.size() <= 128 &&
+      data.userId is string && data.userId.size() <= 128 &&
+      data.userName is string && data.userName.size() <= 100 &&
+      data.timestamp is number &&
+      isOptionalString(data, 'message', 2000) &&
+      isOptionalString(data, 'userUsername', 25) &&
+      isOptionalString(data, 'userPhoto', 1000) &&
+      isOptionalString(data, 'imageUrl', 2000) &&
+      isOptionalString(data, 'imageName', 200) &&
+      isOptionalString(data, 'createdAt', 64) &&
+      isOptionalString(data, 'subjectTag', 50);
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['id', 'userId', 'category', 'title', 'description', 'severity', 'status', 'timestamp']) &&
+      data.keys().hasOnly([
+        'id', 'userId', 'userDisplayName', 'userEmail', 'userPhoto',
+        'category', 'title', 'description', 'severity', 'status',
+        'createdAt', 'timestamp', 'timeIST', 'date',
+        'relatedSubject', 'relatedClass', 'deviceInfo',
+        'adminNotes', 'resolvedAt', 'resolvedBy'
+      ]) &&
+      data.id is string && data.id.size() <= 128 &&
+      data.userId is string && data.userId.size() <= 128 &&
+      data.category is string && data.category.size() <= 50 &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+      data.description is string && data.description.size() >= 1 && data.description.size() <= 4000 &&
+      data.severity is string && data.severity.size() <= 32 &&
+      data.status is string && data.status.size() <= 32 &&
+      data.timestamp is number &&
+      isOptionalString(data, 'adminNotes', 2000) &&
+      isOptionalString(data, 'deviceInfo', 600);
+    }
+
+    function isValidSecurityAlert(data) {
+      return data.keys().hasAll(['id', 'type', 'title', 'description', 'severity', 'status', 'timestamp']) &&
+      data.id is string && data.id.size() <= 128 &&
+      data.type is string && data.type.size() <= 64 &&
+      data.title is string && data.title.size() <= 200 &&
+      data.description is string && data.description.size() <= 4000 &&
+      data.severity is string && data.severity.size() <= 32 &&
+      data.status is string && data.status.size() <= 32 &&
+      data.timestamp is number &&
+      isOptionalString(data, 'adminNotes', 2000);
+    }
+
+    function isValidP2PConversation(data) {
+      return data.keys().hasAll(['id', 'participantIds', 'updatedAt']) &&
+      data.id is string && data.id.size() <= 260 &&
+      data.participantIds is list && data.participantIds.size() == 2 &&
+      data.participantIds[0] is string && data.participantIds[1] is string &&
+      data.updatedAt is string && data.updatedAt.size() <= 64 &&
+      isOptionalString(data, 'lastMessage', 250) &&
+      isOptionalString(data, 'lastMessageSenderId', 128) &&
+      isOptionalNumber(data, 'lastMessageTimestamp');
+    }
+
+    function isValidP2PMessage(data, conversationId) {
+      return data.keys().hasAll(['id', 'conversationId', 'senderId', 'recipientId', 'timestamp']) &&
+      data.id is string && data.id.size() <= 128 &&
+      data.conversationId == conversationId &&
+      data.senderId is string && data.senderId.size() <= 128 &&
+      data.recipientId is string && data.recipientId.size() <= 128 &&
+      data.timestamp is number &&
+      isOptionalString(data, 'message', 3000) &&
+      isOptionalString(data, 'imageUrl', 2000) &&
+      isOptionalString(data, 'imageName', 200) &&
+      isOptionalBool(data, 'read');
+    }
+
+    // Explicit Admin UID Registry
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(adminUid);
+    }
+
+    // Private User Profiles (contains email PII and ban status)
     match /users/{userId} {
-      allow read: if true;
-      allow create, update: if true;
-      allow delete: if true;
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isVerifiedUser() && isValidUserProfile(incoming()) && (
+        (isOwner(userId) && (!('isBanned' in incoming()) || incoming().isBanned == false) && (!('uid' in incoming()) || incoming().uid == userId)) ||
+        isAdmin()
+      );
+      allow update: if isValidId(userId) && isValidUserProfile(incoming()) && (
+        isAdmin() ||
+        (isOwner(userId) && isVerifiedUser() &&
+          (!('uid' in existing()) || incoming().uid == existing().uid) &&
+          !incoming().diff(existing()).affectedKeys().hasAny(['isBanned', 'banReason', 'bannedAt']))
+      );
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
 
-      // User quiz history subcollection
       match /quizHistory/{historyId} {
-        allow read: if true;
-        allow write, delete: if true;
+        allow get: if isValidId(userId) && isValidId(historyId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(historyId) && isVerifiedUser() && isValidQuizRecord(incoming(), userId) && (isOwner(userId) || isAdmin());
+        allow update: if isValidId(userId) && isValidId(historyId) && isValidQuizRecord(incoming(), userId) && (isOwner(userId) || isAdmin()) && incoming().userId == existing().userId;
+        allow delete: if isValidId(userId) && isValidId(historyId) && (isOwner(userId) || isAdmin());
       }
 
-      // User saved quizzes bank (Cloud Vault limit of 10 quizzes)
       match /savedQuizzes/{savedQuizId} {
-        allow read: if true;
-        allow write, delete: if true;
+        allow get: if isValidId(userId) && isValidId(savedQuizId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) || isAdmin();
+        allow create: if isValidId(userId) && isValidId(savedQuizId) && isVerifiedUser() && isValidSavedQuiz(incoming(), userId) && (isOwner(userId) || isAdmin());
+        allow update: if isValidId(userId) && isValidId(savedQuizId) && isValidSavedQuiz(incoming(), userId) && (isOwner(userId) || isAdmin()) && incoming().userId == existing().userId;
+        allow delete: if isValidId(userId) && isValidId(savedQuizId) && (isOwner(userId) || isAdmin());
       }
     }
 
-    // Collection group matches for Admin queries
+    // CollectionGroup read strictly for verified Admin
     match /{path=**}/quizHistory/{historyId} {
-      allow read, write, delete: if true;
-    }
-    match /{path=**}/savedQuizzes/{savedQuizId} {
-      allow read, write, delete: if true;
+      allow list: if isAdmin();
     }
 
-    // Public shared quizzes
-    match /sharedQuizzes/{quizId} {
-      // Anyone can read a shared quiz to play it
-      allow read: if true;
-      
-      // Anyone can create or update a shared quiz
-      allow create, update: if true;
-      
-      // Allow deletion by creator or admin
-      allow delete: if true;
+    // Strictly Non-PII Public Profiles (Leaderboards & Scholar Search)
+    match /publicProfiles/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if true;
+      allow create: if isValidId(userId) && isVerifiedUser() && isValidPublicProfile(incoming(), userId) && (isOwner(userId) || isAdmin());
+      allow update: if isValidId(userId) && isValidPublicProfile(incoming(), userId) && (
+        isAdmin() ||
+        (isOwner(userId) && isVerifiedUser() && incoming().uid == existing().uid)
+      );
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
     }
 
-    // Attendance records (public read for admin dashboard & leaderboard)
-    match /attendance/{recordId} {
-      allow read: if true;
-      allow create, update: if true;
-      allow delete: if true;
-    }
-
-    // Top-level Quiz Assessments archive (for admin dashboard direct querying)
-    match /quizAssessments/{assessmentId} {
-      allow read: if true;
-      allow create, update: if true;
-      allow delete: if true;
-    }
-
-    // Public community chat messages
-    match /publicChat/{messageId} {
-      // Anyone can read public study messages in real time
-      allow read: if true;
-      
-      // Allow create, update, delete for messages
-      allow create, update, delete: if true;
-    }
-
-    // Unique scholar usernames registry
+    // Unique Username Registry
     match /usernames/{username} {
-      allow read: if true;
-      allow create, update, delete: if true;
+      allow get: if isValidId(username);
+      allow list: if false;
+      allow create: if isValidId(username) && isVerifiedUser() &&
+        incoming().keys().hasAll(['username', 'uid']) &&
+        incoming().keys().hasOnly(['username', 'uid', 'createdAt']) &&
+        incoming().username == username &&
+        incoming().uid == request.auth.uid &&
+        isOptionalString(incoming(), 'createdAt', 64);
+      allow update: if isValidId(username) && isVerifiedUser() &&
+        existing().uid == request.auth.uid &&
+        incoming().uid == request.auth.uid &&
+        incoming().username == username;
+      allow delete: if isValidId(username) && ((isSignedIn() && existing().uid == request.auth.uid) || isAdmin());
     }
 
-    // P2P Direct scholar conversations
-    match /p2pConversations/{conversationId} {
-      allow read: if true;
-      allow create, update, delete: if true;
+    // Canonical Quiz Assessments Mirror (Admin overview + owner create/delete)
+    match /quizAssessments/{assessmentId} {
+      allow get: if isValidId(assessmentId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(assessmentId) && isVerifiedUser() && isValidQuizRecord(incoming(), request.auth.uid);
+      allow update: if isValidId(assessmentId) && isAdmin() && isValidQuizRecord(incoming(), existing().userId);
+      allow delete: if isValidId(assessmentId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+    }
 
-      // Messages in P2P conversation
+    // Public Shareable Quizzes
+    match /sharedQuizzes/{quizId} {
+      allow get: if isValidId(quizId);
+      allow list: if isAdmin() || (isSignedIn() && resource.data.creatorId == request.auth.uid);
+      allow create: if isValidId(quizId) && isVerifiedUser() && isValidSharedQuiz(incoming()) && incoming().creatorId == request.auth.uid;
+      allow update: if isValidId(quizId) && (
+        isAdmin() ||
+        (isSignedIn() &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['playsCount']) &&
+          incoming().playsCount is number &&
+          incoming().playsCount >= existing().playsCount) ||
+        (isOwner(existing().creatorId) && isVerifiedUser() && isValidSharedQuiz(incoming()) && incoming().creatorId == existing().creatorId)
+      );
+      allow delete: if isValidId(quizId) && (isAdmin() || isOwner(existing().creatorId));
+    }
+
+    // Attendance Records (owner reads own; admin lists/manages all)
+    match /attendance/{recordId} {
+      allow get: if isValidId(recordId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(recordId) && isVerifiedUser() && isValidAttendance(incoming()) && incoming().userId == request.auth.uid;
+      allow update: if isValidId(recordId) && isValidAttendance(incoming()) && (
+        isAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid && incoming().userId == request.auth.uid)
+      );
+      allow delete: if isValidId(recordId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+    }
+
+    // Public Study Room Chat (public read, verified signed-in write, owner/admin delete)
+    match /publicChat/{messageId} {
+      allow get: if isValidId(messageId);
+      allow list: if true;
+      allow create: if isValidId(messageId) && isVerifiedUser() && isValidPublicChat(incoming()) && incoming().userId == request.auth.uid;
+      allow update: if isValidId(messageId) && isSignedIn() && (
+        isAdmin() ||
+        (existing().userId == request.auth.uid && incoming().userId == existing().userId) ||
+        incoming().diff(existing()).affectedKeys().hasOnly(['reactions'])
+      );
+      allow delete: if isValidId(messageId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+    }
+
+    // P2P Direct Conversations (participant or admin only)
+    match /p2pConversations/{conversationId} {
+      allow get: if isValidConvId(conversationId) && (isAdmin() || (isSignedIn() && request.auth.uid in existing().participantIds));
+      allow list: if isAdmin() || (isSignedIn() && request.auth.uid in resource.data.participantIds);
+      allow create: if isValidConvId(conversationId) && isVerifiedUser() && isValidP2PConversation(incoming()) && request.auth.uid in incoming().participantIds;
+      allow update: if isValidConvId(conversationId) && isSignedIn() && isValidP2PConversation(incoming()) && (
+        isAdmin() ||
+        (request.auth.uid in existing().participantIds && incoming().participantIds == existing().participantIds)
+      );
+      allow delete: if isValidConvId(conversationId) && (isAdmin() || (isSignedIn() && request.auth.uid in existing().participantIds));
+
       match /messages/{messageId} {
-        allow read: if true;
-        allow create, update, delete: if true;
+        allow get: if isValidConvId(conversationId) && isValidId(messageId) && (
+          isAdmin() || (isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/p2pConversations/$(conversationId)).data.participantIds)
+        );
+        allow list: if isAdmin() || (
+          isSignedIn() && request.auth.uid in get(/databases/$(database)/documents/p2pConversations/$(conversationId)).data.participantIds
+        );
+        allow create: if isValidConvId(conversationId) && isValidId(messageId) && isVerifiedUser() &&
+          isValidP2PMessage(incoming(), conversationId) &&
+          incoming().senderId == request.auth.uid &&
+          request.auth.uid in getAfter(/databases/$(database)/documents/p2pConversations/$(conversationId)).data.participantIds;
+        allow update: if isValidConvId(conversationId) && isValidId(messageId) && isSignedIn() && (
+          isAdmin() ||
+          (request.auth.uid in get(/databases/$(database)/documents/p2pConversations/$(conversationId)).data.participantIds &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['reactions', 'read']))
+        );
+        allow delete: if isValidConvId(conversationId) && isValidId(messageId) && (isAdmin() || (isSignedIn() && existing().senderId == request.auth.uid));
       }
     }
 
-    // Collection group for P2P messages
-    match /{path=**}/messages/{messageId} {
-      allow read, write, delete: if true;
-    }
-
-    // Feedback and Bug Reports collection (user reports & admin triage)
+    // Feedbacks & Bug Reports (authenticated submit, owner read own, admin manage all)
     match /feedbacks/{feedbackId} {
-      allow read: if true;
-      allow create, update: if true;
-      allow delete: if true;
+      allow get: if isValidId(feedbackId) && (isAdmin() || (isSignedIn() && existing().userId == request.auth.uid));
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isValidId(feedbackId) && isVerifiedUser() && isValidFeedback(incoming()) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'open';
+      allow update: if isValidId(feedbackId) && isAdmin() && isValidFeedback(incoming()) && incoming().userId == existing().userId;
+      allow delete: if isValidId(feedbackId) && isAdmin();
     }
 
-    // Security Incidents and Anti-Tamper Alerts collection
+    // Security Alerts (signed-in create, admin read/triage/delete)
     match /securityAlerts/{alertId} {
-      allow read: if true;
-      allow create, update: if true;
-      allow delete: if true;
+      allow get: if isValidId(alertId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(alertId) && isSignedIn() && isValidSecurityAlert(incoming()) && incoming().status == 'unreviewed';
+      allow update: if isValidId(alertId) && isAdmin() && isValidSecurityAlert(incoming());
+      allow delete: if isValidId(alertId) && isAdmin();
     }
 
-    // System configuration (Maintenance mode, announcements, etc.)
+    // System Configuration (Maintenance mode & senior catalog shards)
     match /system/{configId} {
-      allow read: if true;
-      allow write, delete: if true;
+      allow get: if isValidId(configId);
+      allow list: if true;
+      allow create, update, delete: if isValidId(configId) && isAdmin();
+    }
+
+    // Connectivity probe doc (read-only)
+    match /test/connection {
+      allow get: if true;
     }
   }
 }
-
-

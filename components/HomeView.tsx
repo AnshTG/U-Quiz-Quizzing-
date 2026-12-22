@@ -58,7 +58,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       strength: 'Medium',
       quantity: 10,
       tag: 'NCERT Curiosity',
-      accentText: 'text-emerald-400',
+      accentText: 'text-emerald-600 dark:text-emerald-400',
     },
     {
       title: 'Class 6 Maths: Ganita Prakash',
@@ -68,7 +68,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       strength: 'Medium',
       quantity: 10,
       tag: 'Ganita Prakash',
-      accentText: 'text-sky-400',
+      accentText: 'text-emerald-600 dark:text-emerald-400',
     },
     {
       title: 'Class 10 Board Sprint: Science',
@@ -78,7 +78,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       strength: 'Medium',
       quantity: 10,
       tag: 'Board Prep',
-      accentText: 'text-amber-400',
+      accentText: 'text-emerald-600 dark:text-emerald-400',
     },
     {
       title: 'Class 12 Physics: Electrostatics & Currents',
@@ -88,7 +88,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       strength: 'Hard',
       quantity: 10,
       tag: 'Senior Secondary',
-      accentText: 'text-teal-400',
+      accentText: 'text-emerald-600 dark:text-emerald-400',
     },
     {
       title: 'Class 9 Maths: Polynomials & Geometry',
@@ -98,7 +98,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       strength: 'Medium',
       quantity: 10,
       tag: 'Core Foundations',
-      accentText: 'text-emerald-400',
+      accentText: 'text-emerald-600 dark:text-emerald-400',
     },
     {
       title: 'Class 11 Chemistry: Atom & Thermodynamics',
@@ -108,7 +108,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       strength: 'Hard',
       quantity: 10,
       tag: 'Analytical',
-      accentText: 'text-rose-400',
+      accentText: 'text-emerald-600 dark:text-emerald-400',
     }
   ];
 
@@ -202,7 +202,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 onClick={() => onNavigate(AppState.CURRICULUM)}
                 className="group flex items-center gap-2 px-4 py-3 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-[#07090E] dark:hover:bg-[#111722] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
-                <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400 transition-transform group-hover:scale-110" />
+                <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400 transition-transform group-hover:scale-110" />
                 <span>Syllabus Matrix</span>
               </button>
             </div>
@@ -251,7 +251,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Ask derivations, doubts &amp; formula checks</div>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-teal-500 dark:group-hover:text-teal-400 group-hover:translate-x-0.5 transition-all shrink-0" />
+                <ArrowRight className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" />
               </button>
 
               <button

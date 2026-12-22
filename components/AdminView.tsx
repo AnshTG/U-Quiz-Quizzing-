@@ -71,7 +71,8 @@ import {
   adminPurgeResolvedSecurityAlerts,
   getISTDateString,
   getISTTimeString,
-  extractNumericStat
+  extractNumericStat,
+  adminBackfillAllPublicProfiles
 } from '../services/firebase';
 import { MathText } from './MathText';
 import { FeatureMaintenanceModal } from './FeatureMaintenanceModal';
@@ -253,13 +254,26 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
     }
   };
 
+  const handleBackfillPublicProfiles = async () => {
+    setActionLoading('backfill_profiles');
+    try {
+      const count = await adminBackfillAllPublicProfiles();
+      showToast(`Synced ${count} public leaderboard profile${count === 1 ? '' : 's'}.`);
+    } catch (err: any) {
+      console.error('Public profile backfill failed:', err);
+      showToast(err?.message || 'Failed to sync public profiles.');
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const refreshAllAdminData = async () => {
     setIsLoading(true);
     try {
       const [usersList, quizzesList, attendanceList] = await Promise.allSettled([
         fetchAllUsersForAdmin(),
         fetchAllQuizzesAcrossUsersForAdmin(),
-        fetchAllAttendanceForAdmin()
+        fetchAllAttendanceForAdmin(attendanceDateFilter || undefined)
       ]);
       if (usersList.status === 'fulfilled') setUsers(usersList.value);
       if (quizzesList.status === 'fulfilled') setAllQuizzes(quizzesList.value);
@@ -272,47 +286,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
     }
   };
 
-  // Real-time subscriptions & Initial Hydration
+  // Single lightweight listener for global maintenance mode (always active in Admin)
   useEffect(() => {
-    setIsLoading(true);
-
-    const unsubUsers = subscribeToAllUsersForAdmin((liveUsers) => {
-      setUsers(liveUsers);
-      setIsLoading(false);
-    });
-
-    const unsubShared = subscribeToSharedQuizzesForAdmin((liveShared) => {
-      setSharedQuizzes(liveShared);
-    });
-
-    const unsubAttendance = subscribeToAttendance((records) => {
-      if (records && records.length > 0) {
-        setAttendanceRecords(records);
-      }
-    });
-
-    const unsubQuizzes = subscribeToAllQuizzesForAdmin((records) => {
-      if (records) {
-        setAllQuizzes(records);
-      }
-    });
-
-    const unsubChat = listenToPublicChat((msgs) => {
-      setChatMessages(msgs);
-    });
-
-    const unsubP2P = listenToAllP2PConversationsForAdmin((list) => {
-      setP2PConversations(list);
-    });
-
-    const unsubFeedbacks = listenToAllFeedbacksForAdmin((liveFeedbacks) => {
-      setFeedbacks(liveFeedbacks);
-    });
-
-    const unsubSecurity = listenToSecurityAlerts((liveAlerts) => {
-      setSecurityAlerts(liveAlerts);
-    });
-
     const unsubMaintenance = listenToMaintenanceMode((config) => {
       setMaintenanceConfig(config);
       if (config.message && !customMaintenanceMsg) setCustomMaintenanceMsg(config.message);
@@ -329,25 +304,75 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
         });
       }
     });
-
-    // Initial direct fetches to ensure instant display
-    loadAllQuizzes();
-    fetchAllAttendanceForAdmin().then(recs => {
-      if (recs && recs.length > 0) setAttendanceRecords(recs);
-    }).catch(console.warn);
-
-    return () => {
-      unsubUsers();
-      unsubShared();
-      unsubAttendance();
-      unsubQuizzes();
-      unsubChat();
-      unsubP2P();
-      unsubFeedbacks();
-      unsubSecurity();
-      unsubMaintenance();
-    };
+    return () => unsubMaintenance();
   }, []);
+
+  // Lazy per-tab Firestore listeners to avoid mounting all 9 streams concurrently
+  useEffect(() => {
+    if (activeTab === 'attendance') {
+      setIsLoading(true);
+      const unsub = subscribeToAttendance((records) => {
+        setAttendanceRecords(records);
+        setIsLoading(false);
+      }, attendanceDateFilter || undefined);
+      return () => unsub();
+    }
+
+    if (activeTab === 'scholars') {
+      setIsLoading(true);
+      const unsub = subscribeToAllUsersForAdmin((liveUsers) => {
+        setUsers(liveUsers);
+        setIsLoading(false);
+      });
+      return () => unsub();
+    }
+
+    if (activeTab === 'quizzes') {
+      setIsLoadingAllQuizzes(true);
+      const unsub = subscribeToAllQuizzesForAdmin((records) => {
+        setAllQuizzes(records || []);
+        setIsLoadingAllQuizzes(false);
+      });
+      return () => unsub();
+    }
+
+    if (activeTab === 'shared') {
+      const unsub = subscribeToSharedQuizzesForAdmin((liveShared) => {
+        setSharedQuizzes(liveShared);
+      });
+      return () => unsub();
+    }
+
+    if (activeTab === 'feedback') {
+      const unsub = listenToAllFeedbacksForAdmin((liveFeedbacks) => {
+        setFeedbacks(liveFeedbacks);
+      });
+      return () => unsub();
+    }
+
+    if (activeTab === 'chat') {
+      const unsubChat = listenToPublicChat((msgs) => {
+        setChatMessages(msgs);
+      });
+      const unsubP2P = listenToAllP2PConversationsForAdmin((list) => {
+        setP2PConversations(list);
+      });
+      return () => {
+        unsubChat();
+        unsubP2P();
+      };
+    }
+
+    if (activeTab === 'security') {
+      const unsubSecurity = listenToSecurityAlerts((liveAlerts) => {
+        setSecurityAlerts(liveAlerts);
+      });
+      return () => unsubSecurity();
+    }
+
+    setIsLoading(false);
+    return undefined;
+  }, [activeTab, attendanceDateFilter]);
 
   // Listen to messages of selected P2P conversation for admin inspection
   useEffect(() => {
@@ -1276,6 +1301,17 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
               <span>Enter Main Website</span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={handleBackfillPublicProfiles}
+            disabled={actionLoading === 'backfill_profiles'}
+            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+            title="Sync non-PII public leaderboard profiles from user accounts"
+          >
+            <Users className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${actionLoading === 'backfill_profiles' ? 'animate-spin' : ''}`} />
+            <span>{actionLoading === 'backfill_profiles' ? 'Syncing Profiles...' : 'Sync Public Profiles'}</span>
+          </button>
 
           <button
             onClick={refreshAllAdminData}

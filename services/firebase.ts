@@ -33,6 +33,11 @@ import {
   query, 
   orderBy, 
   limit, 
+  startAfter,
+  documentId,
+  getCountFromServer,
+  runTransaction,
+  QueryDocumentSnapshot,
   deleteDoc,
   updateDoc,
   increment,
@@ -209,15 +214,14 @@ async function fastGetDoc<T = DocumentData>(
 
 async function fastGetDocs<T = DocumentData>(
   q: Query<T>,
-  swrKey?: string
+  swrKey: string
 ): Promise<QuerySnapshot<T>> {
   try {
     const cachedSnap = await getDocsFromCache(q);
     if (!cachedSnap.empty) {
-      const key = swrKey || 'query_' + cachedSnap.query.type;
-      const last = swrRefreshTimestamps.get(key) || 0;
+      const last = swrRefreshTimestamps.get(swrKey) || 0;
       if (Date.now() - last > SWR_THROTTLE_MS) {
-        swrRefreshTimestamps.set(key, Date.now());
+        swrRefreshTimestamps.set(swrKey, Date.now());
         getDocs(q).catch(() => {});
       }
       return cachedSnap;
@@ -227,6 +231,132 @@ async function fastGetDocs<T = DocumentData>(
   }
   return getDocs(q);
 }
+
+type BatchOp =
+  | { kind: 'set'; ref: DocumentReference; data: Record<string, any>; merge?: boolean }
+  | { kind: 'update'; ref: DocumentReference; data: Record<string, any> }
+  | { kind: 'delete'; ref: DocumentReference };
+
+/**
+ * Safely commits large sets of Firestore writes in chunks <= 450 operations
+ * so bulk admin actions never hit Firestore's 500-write batch limit.
+ */
+async function commitInBatches(ops: BatchOp[], chunkSize: number = 450): Promise<void> {
+  if (!ops.length) return;
+  for (let i = 0; i < ops.length; i += chunkSize) {
+    const chunk = ops.slice(i, i + chunkSize);
+    const batch = writeBatch(db);
+    for (const op of chunk) {
+      if (op.kind === 'set') {
+        if (op.merge) {
+          batch.set(op.ref, op.data, { merge: true });
+        } else {
+          batch.set(op.ref, op.data);
+        }
+      } else if (op.kind === 'update') {
+        batch.update(op.ref, op.data);
+      } else {
+        batch.delete(op.ref);
+      }
+    }
+    await batch.commit();
+  }
+}
+
+export const computeAccuracyPercent = (
+  totalScore: number,
+  totalQuestionsAnswered: number,
+  quizzesCompleted: number
+): number => {
+  if (totalQuestionsAnswered > 0 && totalScore > 0) {
+    return Math.min(100, Math.round((totalScore / totalQuestionsAnswered) * 100));
+  }
+  if (quizzesCompleted > 0 && totalScore > 0) {
+    return Math.min(100, Math.round((totalScore / (quizzesCompleted * 5)) * 100));
+  }
+  return 0;
+};
+
+/**
+ * Builds a strictly non-PII public profile mirror for leaderboards and scholar search.
+ * Never includes email, ban status, or private account flags.
+ */
+export const buildPublicProfilePayload = (profile: {
+  uid: string;
+  displayName?: string | null;
+  username?: string | null;
+  usernameLower?: string | null;
+  photoURL?: string | null;
+  totalScore?: number;
+  quizzesCompleted?: number;
+  totalQuestionsAnswered?: number;
+  currentStreak?: number;
+  lastQuizAt?: string | null;
+}) => {
+  const totalScore = extractNumericStat(profile.totalScore, 0);
+  const quizzesCompleted = extractNumericStat(profile.quizzesCompleted, 0);
+  const totalQuestionsAnswered = extractNumericStat(profile.totalQuestionsAnswered, 0);
+  const currentStreak = extractNumericStat(profile.currentStreak, 1);
+  const cleanUsername = (profile.username || '').trim() || null;
+  const cleanUsernameLower = cleanUsername
+    ? cleanUsername.toLowerCase()
+    : (profile.usernameLower || '').trim().toLowerCase() || null;
+  return sanitizeForFirestore({
+    uid: profile.uid,
+    displayName: (profile.displayName || 'NCERT Scholar').slice(0, 80),
+    username: cleanUsername ? cleanUsername.slice(0, 25) : null,
+    usernameLower: cleanUsernameLower ? cleanUsernameLower.slice(0, 25) : null,
+    photoURL: profile.photoURL ? String(profile.photoURL).slice(0, 1000) : null,
+    totalScore,
+    quizzesCompleted,
+    totalQuestionsAnswered,
+    accuracy: computeAccuracyPercent(totalScore, totalQuestionsAnswered, quizzesCompleted),
+    currentStreak,
+    lastQuizAt: profile.lastQuizAt || null,
+    updatedAt: new Date().toISOString(),
+  });
+};
+
+export const syncPublicProfileForUser = async (profile: UserProfile): Promise<void> => {
+  if (!profile?.uid || profile.uid.startsWith('guest_')) return;
+  try {
+    const pubRef = doc(db, 'publicProfiles', profile.uid);
+    await setDoc(pubRef, buildPublicProfilePayload(profile), { merge: true });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `publicProfiles/${profile.uid}`);
+  }
+};
+
+/**
+ * Admin: One-click backfill mirroring non-PII stats from users -> publicProfiles.
+ */
+export const adminBackfillAllPublicProfiles = async (): Promise<number> => {
+  const usersSnap = await getDocs(collection(db, 'users'));
+  const ops: BatchOp[] = [];
+  usersSnap.forEach((docSnap) => {
+    const d = docSnap.data();
+    const uid = docSnap.id;
+    ops.push({
+      kind: 'set',
+      ref: doc(db, 'publicProfiles', uid),
+      data: buildPublicProfilePayload({
+        uid,
+        displayName: d.displayName || 'Scholar',
+        username: d.username || null,
+        usernameLower: d.usernameLower || (d.username ? String(d.username).toLowerCase() : null),
+        photoURL: d.photoURL || null,
+        totalScore: extractNumericStat(d.totalScore, 0),
+        quizzesCompleted: extractNumericStat(d.quizzesCompleted, 0),
+        totalQuestionsAnswered: extractNumericStat(d.totalQuestionsAnswered, 0),
+        currentStreak: extractNumericStat(d.currentStreak, 1),
+        lastQuizAt: d.lastQuizAt || null,
+      }),
+      merge: true,
+    });
+  });
+  await commitInBatches(ops);
+  return ops.length;
+};
 
 // Lightweight localStorage SWR Cache Helpers for Instant 0ms UI Hydration
 function readLocalCache<T>(key: string, maxAgeMs: number = 24 * 3600 * 1000): T | null {
@@ -446,7 +576,7 @@ export const checkUsernameAvailability = async (
     return { available: true, username: normalized };
   } catch (err: any) {
     console.warn('Username check error:', err);
-    return { available: true, username: normalized };
+    return { available: false, error: 'Could not verify username availability. Please check your connection and retry.', username: normalized };
   }
 };
 
@@ -489,14 +619,21 @@ export const ensureUserUniqueUsername = async (
       finalUsername = `scholar_${Date.now().toString(36).slice(-5)}`;
     }
 
-    const batch = writeBatch(db);
     const reservationRef = doc(db, 'usernames', finalUsername);
+    const pubRef = doc(db, 'publicProfiles', uid);
+    const batch = writeBatch(db);
     batch.set(reservationRef, {
       username: finalUsername,
       uid,
       createdAt: new Date().toISOString()
     });
     batch.set(userRef, {
+      username: finalUsername,
+      usernameLower: finalUsername.toLowerCase(),
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+    batch.set(pubRef, {
+      uid,
       username: finalUsername,
       usernameLower: finalUsername.toLowerCase(),
       updatedAt: new Date().toISOString()
@@ -525,60 +662,47 @@ export const updateUserCustomUsername = async (
 
   const normalizedNew = check.username;
   const oldUsername = user.username?.toLowerCase()?.trim();
+  const nowIso = new Date().toISOString();
 
-  if (oldUsername === normalizedNew) {
-    try {
-      const batch = writeBatch(db);
+  try {
+    await runTransaction(db, async (tx) => {
       const newRef = doc(db, 'usernames', normalizedNew);
-      batch.set(newRef, {
+      const newSnap = await tx.get(newRef);
+      if (newSnap.exists() && newSnap.data()?.uid !== user.uid) {
+        throw new Error(`@${normalizedNew} was just claimed by another scholar. Please choose a different username.`);
+      }
+
+      if (oldUsername && oldUsername !== normalizedNew) {
+        const oldRef = doc(db, 'usernames', oldUsername);
+        const oldSnap = await tx.get(oldRef);
+        if (oldSnap.exists() && oldSnap.data()?.uid === user.uid) {
+          tx.delete(oldRef);
+        }
+      }
+
+      tx.set(newRef, {
         username: normalizedNew,
         uid: user.uid,
-        createdAt: new Date().toISOString()
-      }, { merge: true });
+        createdAt: newSnap.exists() ? (newSnap.data()?.createdAt || nowIso) : nowIso
+      });
 
       const userRef = doc(db, 'users', user.uid);
-      batch.set(userRef, {
+      tx.set(userRef, {
         username: normalizedNew,
         usernameLower: normalizedNew,
         hasCustomUsername: true,
-        updatedAt: new Date().toISOString()
+        updatedAt: nowIso
       }, { merge: true });
 
-      await batch.commit();
-      return { success: true, username: normalizedNew };
-    } catch (err: any) {
-      console.error('Failed to confirm username:', err);
-      return { success: false, error: err.message || 'Failed to save username to database.' };
-    }
-  }
-
-  try {
-    const batch = writeBatch(db);
-
-    // Release old reservation if it existed
-    if (oldUsername) {
-      const oldRef = doc(db, 'usernames', oldUsername);
-      batch.delete(oldRef);
-    }
-
-    // Set new reservation
-    const newRef = doc(db, 'usernames', normalizedNew);
-    batch.set(newRef, {
-      username: normalizedNew,
-      uid: user.uid,
-      createdAt: new Date().toISOString()
+      const pubRef = doc(db, 'publicProfiles', user.uid);
+      tx.set(pubRef, {
+        uid: user.uid,
+        username: normalizedNew,
+        usernameLower: normalizedNew,
+        updatedAt: nowIso
+      }, { merge: true });
     });
 
-    // Update user profile
-    const userRef = doc(db, 'users', user.uid);
-    batch.set(userRef, {
-      username: normalizedNew,
-      usernameLower: normalizedNew,
-      hasCustomUsername: true,
-      updatedAt: new Date().toISOString()
-    }, { merge: true });
-
-    await batch.commit();
     return { success: true, username: normalizedNew };
   } catch (err: any) {
     console.error('Failed to update username:', err);
@@ -633,10 +757,13 @@ export const signInWithGoogle = async (): Promise<UserProfile | null> => {
       attendanceDaysCount: extractNumericStat(existingData.attendanceDaysCount, 1),
     };
 
-    await setDoc(userRef, {
+    const batch = writeBatch(db);
+    batch.set(userRef, {
       ...userProfile,
       updatedAt: new Date().toISOString()
     }, { merge: true });
+    batch.set(doc(db, 'publicProfiles', user.uid), buildPublicProfilePayload(userProfile), { merge: true });
+    await batch.commit();
 
     // Auto-record daily login attendance
     recordAttendance(userProfile, 'daily_login').catch(console.warn);
@@ -709,6 +836,7 @@ export const listenToAuthChanges = (callback: (user: UserProfile | null) => void
     if (user) {
       const userRef = doc(db, 'users', user.uid);
       let resolvedOnce = false;
+      let sideEffectsTriggered = false;
 
       // Immediately hydrate from local cache or auth token fallback if network is slow/offline
       getDocFromCache(userRef)
@@ -733,24 +861,24 @@ export const listenToAuthChanges = (callback: (user: UserProfile | null) => void
         }
       }, 1500);
 
-      // Real-time listener for user profile document
+      // Pure read-only real-time listener; one-time housekeeping runs at most once outside the loop
       unsubUser = onSnapshot(userRef, (userDoc) => {
         clearFallbackTimer();
         resolvedOnce = true;
         const todayStr = getISTDateString();
         if (userDoc.exists()) {
           const data = userDoc.data();
-
-          // Auto-assign unique username for existing users if missing
-          if (!data.username) {
-            ensureUserUniqueUsername(user.uid, data.displayName || user.displayName, user.email).catch(console.warn);
-          }
-
           const profile = buildProfileFromSnapshot(user, data);
 
-          // Automatically record daily login attendance if not yet checked in today
-          if (data.lastCheckInDate !== todayStr) {
-            recordAttendance(profile, 'daily_login').catch(console.warn);
+          if (!sideEffectsTriggered) {
+            sideEffectsTriggered = true;
+            if (!data.username) {
+              ensureUserUniqueUsername(user.uid, data.displayName || user.displayName, user.email).catch(console.warn);
+            }
+            if (data.lastCheckInDate !== todayStr) {
+              recordAttendance(profile, 'daily_login').catch(console.warn);
+            }
+            syncPublicProfileForUser(profile).catch(() => {});
           }
 
           callback(profile);
@@ -766,8 +894,12 @@ export const listenToAuthChanges = (callback: (user: UserProfile | null) => void
             createdAt: new Date().toISOString(),
             lastLoginAt: new Date().toISOString()
           };
-          ensureUserUniqueUsername(user.uid, user.displayName, user.email).catch(console.warn);
-          recordAttendance(newProfile, 'daily_login').catch(console.warn);
+          if (!sideEffectsTriggered) {
+            sideEffectsTriggered = true;
+            ensureUserUniqueUsername(user.uid, user.displayName, user.email).catch(console.warn);
+            recordAttendance(newProfile, 'daily_login').catch(console.warn);
+            syncPublicProfileForUser(newProfile).catch(() => {});
+          }
           callback(newProfile);
         }
       }, (error) => {
@@ -866,18 +998,24 @@ export const recordAttendance = async (
     };
 
     const sanitizedRecord = sanitizeForFirestore(record);
+    const nowIso = new Date().toISOString();
 
-    // Save attendance record
-    await setDoc(attendanceRef, sanitizedRecord, { merge: true });
-
-    // Update user profile streak & stats
-    await setDoc(userRef, sanitizeForFirestore({
+    // Commit attendance record, user streak, and publicProfiles streak atomically
+    const batch = writeBatch(db);
+    batch.set(attendanceRef, sanitizedRecord, { merge: true });
+    batch.set(userRef, sanitizeForFirestore({
       currentStreak: newStreak,
       lastCheckInDate: todayStr,
-      attendanceDaysCount: isNewDay ? increment(1) : (user.attendanceDaysCount || 1),
-      lastActive: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      attendanceDaysCount: isNewDay ? increment(1) : extractNumericStat(dbUserData?.attendanceDaysCount, user.attendanceDaysCount || 1),
+      lastActive: nowIso,
+      updatedAt: nowIso
     }), { merge: true });
+    batch.set(doc(db, 'publicProfiles', user.uid), sanitizeForFirestore({
+      uid: user.uid,
+      currentStreak: newStreak,
+      updatedAt: nowIso
+    }), { merge: true });
+    await batch.commit();
 
     return record;
   } catch (error) {
@@ -895,10 +1033,13 @@ export const subscribeToAttendance = (
 ): Unsubscribe => {
   try {
     const attendanceCol = collection(db, 'attendance');
-    const q = query(attendanceCol, limit(1000));
+    const targetDate = dateFilter?.trim() || '';
+    const q = targetDate
+      ? query(attendanceCol, where('date', '==', targetDate), orderBy('timestamp', 'desc'), limit(200))
+      : query(attendanceCol, orderBy('timestamp', 'desc'), limit(200));
 
     return onSnapshot(q, (snapshot) => {
-      let records: AttendanceRecord[] = [];
+      const records: AttendanceRecord[] = [];
       snapshot.forEach(docSnap => {
         const data = docSnap.data() as AttendanceRecord;
         records.push({
@@ -906,14 +1047,6 @@ export const subscribeToAttendance = (
           id: docSnap.id
         });
       });
-      // Sort newest first
-      records.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-      if (dateFilter && dateFilter.trim() !== '') {
-        const targetDate = dateFilter.trim();
-        records = records.filter(r => r.date === targetDate);
-      }
-
       callback(records);
     }, (error) => {
       console.warn('Attendance onSnapshot error:', error);
@@ -927,14 +1060,17 @@ export const subscribeToAttendance = (
 };
 
 /**
- * Direct fetch for all attendance records (for admin dashboard initial hydration)
+ * Direct fetch for bounded attendance records (server-filtered by date when provided)
  */
 export const fetchAllAttendanceForAdmin = async (dateFilter?: string): Promise<AttendanceRecord[]> => {
   try {
     const attendanceCol = collection(db, 'attendance');
-    const q = query(attendanceCol, limit(400));
-    const snapshot = await fastGetDocs(q, 'admin_attendance');
-    let records: AttendanceRecord[] = [];
+    const targetDate = dateFilter?.trim() || '';
+    const q = targetDate
+      ? query(attendanceCol, where('date', '==', targetDate), orderBy('timestamp', 'desc'), limit(200))
+      : query(attendanceCol, orderBy('timestamp', 'desc'), limit(200));
+    const snapshot = await fastGetDocs(q, targetDate ? `admin_att_${targetDate}` : 'admin_attendance');
+    const records: AttendanceRecord[] = [];
     snapshot.forEach(docSnap => {
       const data = docSnap.data() as AttendanceRecord;
       records.push({
@@ -942,11 +1078,6 @@ export const fetchAllAttendanceForAdmin = async (dateFilter?: string): Promise<A
         id: docSnap.id
       });
     });
-    records.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-    if (dateFilter && dateFilter.trim() !== '') {
-      records = records.filter(r => r.date === dateFilter.trim());
-    }
     return records;
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, 'attendance');
@@ -987,11 +1118,16 @@ export const saveQuizResultToCloud = async (
   result: QuizResultRecord,
   userProfile?: UserProfile | null
 ): Promise<void> => {
+  // Keep guest attempts strictly local — never write guest records to Firestore
+  if (!userId || userId.startsWith('guest_')) {
+    return;
+  }
+
   try {
     const timestamp = result.timestamp || Date.now();
     const timeIST = result.timeIST || getISTTimeString();
     const date = result.date || getISTDateString();
-    const userName = userProfile?.displayName || result.userName || (userId.startsWith('guest_') ? 'Guest Scholar' : 'Scholar');
+    const userName = userProfile?.displayName || result.userName || 'Scholar';
     const userEmail = userProfile?.email || null;
     const userPhoto = userProfile?.photoURL || null;
 
@@ -1019,112 +1155,143 @@ export const saveQuizResultToCloud = async (
     };
 
     const fullResultData = sanitizeForFirestore(rawResultData);
+    const nowIso = new Date().toISOString();
 
-    // 1. Save in user's subcollection if authenticated
-    if (userId && !userId.startsWith('guest_')) {
-      try {
-        const historyRef = doc(db, 'users', userId, 'quizHistory', result.id);
-        await setDoc(historyRef, fullResultData, { merge: true });
-      } catch (subErr) {
-        console.warn('Subcollection write notice:', subErr);
-      }
+    const userRef = doc(db, 'users', userId);
+    const userSnap = await getDoc(userRef).catch(() => null);
+    const uData = userSnap?.exists() ? userSnap.data() : {};
+
+    const prevScore = extractNumericStat(uData.totalScore, 0);
+    const prevQuizzes = extractNumericStat(uData.quizzesCompleted, 0);
+    const prevQuestions = extractNumericStat(uData.totalQuestionsAnswered, 0);
+    const nextScore = prevScore + result.score;
+    const nextQuizzes = prevQuizzes + 1;
+    const nextQuestions = prevQuestions + result.total;
+    const nextAccuracy = computeAccuracyPercent(nextScore, nextQuestions, nextQuizzes);
+
+    const hasCorruptField =
+      (uData.totalScore && typeof uData.totalScore === 'object' && !isFirestoreFieldValue(uData.totalScore)) ||
+      (uData.quizzesCompleted && typeof uData.quizzesCompleted === 'object' && !isFirestoreFieldValue(uData.quizzesCompleted)) ||
+      (uData.totalQuestionsAnswered && typeof uData.totalQuestionsAnswered === 'object' && !isFirestoreFieldValue(uData.totalQuestionsAnswered));
+
+    const batch = writeBatch(db);
+
+    // 1. User's canonical quiz history document
+    const historyRef = doc(db, 'users', userId, 'quizHistory', result.id);
+    batch.set(historyRef, fullResultData, { merge: true });
+
+    // 2. Single canonical mirror document for Admin Panel
+    const docKey = `${userId}_${result.id}`;
+    const topLevelRef = doc(db, 'quizAssessments', docKey);
+    batch.set(topLevelRef, fullResultData, { merge: true });
+
+    // 3. Atomic user aggregate stat update
+    if (hasCorruptField) {
+      batch.set(userRef, {
+        lastQuizAt: nowIso,
+        quizzesCompleted: nextQuizzes,
+        totalQuestionsAnswered: nextQuestions,
+        totalScore: nextScore,
+        lastActive: nowIso,
+        updatedAt: nowIso
+      }, { merge: true });
+    } else {
+      batch.set(userRef, {
+        lastQuizAt: nowIso,
+        quizzesCompleted: increment(1),
+        totalQuestionsAnswered: increment(result.total),
+        totalScore: increment(result.score),
+        lastActive: nowIso,
+        updatedAt: nowIso
+      }, { merge: true });
     }
 
-    // 2. Mirror into top-level quizAssessments collection for fast direct query in Admin Panel
-    try {
-      const docKey = `${userId}_${result.id}`;
-      const topLevelRef = doc(db, 'quizAssessments', docKey);
-      await setDoc(topLevelRef, fullResultData, { merge: true });
+    // 4. Mirror strictly non-PII stats into publicProfiles for fast leaderboards
+    const pubRef = doc(db, 'publicProfiles', userId);
+    batch.set(pubRef, sanitizeForFirestore({
+      uid: userId,
+      displayName: (userProfile?.displayName || uData.displayName || userName).slice(0, 80),
+      username: (userProfile?.username || uData.username || null),
+      usernameLower: (userProfile?.usernameLower || uData.usernameLower || (uData.username ? String(uData.username).toLowerCase() : null)),
+      photoURL: userProfile?.photoURL || uData.photoURL || userPhoto || null,
+      totalScore: nextScore,
+      quizzesCompleted: nextQuizzes,
+      totalQuestionsAnswered: nextQuestions,
+      accuracy: nextAccuracy,
+      currentStreak: extractNumericStat(uData.currentStreak, userProfile?.currentStreak || 1),
+      lastQuizAt: nowIso,
+      updatedAt: nowIso
+    }), { merge: true });
 
-      // Also mirror with result.id as document key to guarantee collectionGroup fallback match
-      if (result.id && result.id !== docKey) {
-        await setDoc(doc(db, 'quizAssessments', result.id), fullResultData, { merge: true }).catch(() => {});
-      }
-    } catch (mirrorErr) {
-      console.warn('Mirror quizAssessments write notice:', mirrorErr);
-    }
+    await batch.commit();
 
-    // 3. Also update aggregated user stats in users/{userId} if authenticated
-    if (userId && !userId.startsWith('guest_')) {
-      try {
-        const userRef = doc(db, 'users', userId);
-        const userSnap = await getDoc(userRef).catch(() => null);
-        let currScore = 0;
-        let currQuizzes = 0;
-        let currQuestions = 0;
-        let hasCorruptField = false;
-
-        if (userSnap && userSnap.exists()) {
-          const uData = userSnap.data();
-          if (
-            (uData.totalScore && typeof uData.totalScore === 'object' && !isFirestoreFieldValue(uData.totalScore)) ||
-            (uData.quizzesCompleted && typeof uData.quizzesCompleted === 'object' && !isFirestoreFieldValue(uData.quizzesCompleted)) ||
-            (uData.totalQuestionsAnswered && typeof uData.totalQuestionsAnswered === 'object' && !isFirestoreFieldValue(uData.totalQuestionsAnswered))
-          ) {
-            hasCorruptField = true;
-            currScore = extractNumericStat(uData.totalScore, 0);
-            currQuizzes = extractNumericStat(uData.quizzesCompleted, 0);
-            currQuestions = extractNumericStat(uData.totalQuestionsAnswered, 0);
-          }
-        }
-
-        if (hasCorruptField) {
-          // Heal the document by overwriting corrupted map with clean numeric sums
-          await setDoc(userRef, {
-            lastQuizAt: new Date().toISOString(),
-            quizzesCompleted: currQuizzes + 1,
-            totalQuestionsAnswered: currQuestions + result.total,
-            totalScore: currScore + result.score,
-            lastActive: new Date().toISOString()
-          }, { merge: true });
-        } else {
-          await setDoc(userRef, {
-            lastQuizAt: new Date().toISOString(),
-            quizzesCompleted: increment(1),
-            totalQuestionsAnswered: increment(result.total),
-            totalScore: increment(result.score),
-            lastActive: new Date().toISOString()
-          }, { merge: true });
-        }
-      } catch (statErr) {
-        console.warn('User stat increment notice:', statErr);
-      }
-    }
-
-    // 4. Automatically record attendance for completing a quiz (for logged in scholars)
-    if (userId && !userId.startsWith('guest_')) {
-      const profileToRecord: UserProfile = userProfile || {
-        uid: userId,
-        displayName: userName,
-        email: userEmail || undefined,
-        photoURL: userPhoto || undefined
-      };
-      recordAttendance(profileToRecord, 'quiz_completion', {
-        subject: `${result.config?.class || 'NCERT'} ${result.config?.subject || 'Assessment'}`,
-        score: result.score
-      }).catch(console.warn);
-    }
+    // 5. Record daily attendance for completing the quiz
+    const profileToRecord: UserProfile = userProfile || {
+      uid: userId,
+      displayName: userName,
+      email: userEmail || undefined,
+      photoURL: userPhoto || undefined
+    };
+    recordAttendance(profileToRecord, 'quiz_completion', {
+      subject: `${result.config?.class || 'NCERT'} ${result.config?.subject || 'Assessment'}`,
+      score: result.score
+    }).catch(console.warn);
   } catch (error) {
     console.error('Failed to save quiz result to Firestore:', error);
+    handleFirestoreError(error, OperationType.WRITE, `users/${userId}/quizHistory/${result.id}`);
   }
 };
 
-export const fetchUserQuizHistory = async (userId: string): Promise<QuizResultRecord[]> => {
+export interface QuizHistoryPageResult {
+  items: QuizResultRecord[];
+  lastDoc: QueryDocumentSnapshot<DocumentData> | null;
+  hasMore: boolean;
+}
+
+export const fetchUserQuizHistoryPage = async (
+  userId: string,
+  pageSize: number = 10,
+  cursorDoc?: QueryDocumentSnapshot<DocumentData> | null
+): Promise<QuizHistoryPageResult> => {
   try {
     const historyCol = collection(db, 'users', userId, 'quizHistory');
-    const snapshot = await fastGetDocs(query(historyCol, limit(50)), `hist_${userId}`);
-    
-    const list: QuizResultRecord[] = [];
-    snapshot.forEach(docSnap => {
-      list.push(docSnap.data() as QuizResultRecord);
-    });
-    const sorted = list.sort((a, b) => {
-      const tA = a.timestamp || (a.date ? new Date(a.date).getTime() : 0);
-      const tB = b.timestamp || (b.date ? new Date(b.date).getTime() : 0);
-      return tB - tA;
-    });
-    writeLocalCache(`uquiz_swr_hist_${userId}`, sorted);
-    return sorted;
+    const constraints = cursorDoc
+      ? [orderBy('timestamp', 'desc'), orderBy(documentId(), 'desc'), startAfter(cursorDoc), limit(pageSize)]
+      : [orderBy('timestamp', 'desc'), orderBy(documentId(), 'desc'), limit(pageSize)];
+    const snapshot = await getDocs(query(historyCol, ...constraints));
+    const items: QuizResultRecord[] = snapshot.docs.map((docSnap) => docSnap.data() as QuizResultRecord);
+    const lastDoc = snapshot.docs.length > 0 ? snapshot.docs[snapshot.docs.length - 1] : null;
+    if (!cursorDoc) {
+      writeLocalCache(`uquiz_swr_hist_${userId}`, items);
+    }
+    return {
+      items,
+      lastDoc,
+      hasMore: snapshot.docs.length === pageSize,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, `users/${userId}/quizHistory`);
+    return {
+      items: cursorDoc ? [] : getCachedUserHistory(userId),
+      lastDoc: null,
+      hasMore: false,
+    };
+  }
+};
+
+export const fetchUserQuizHistory = async (
+  userId: string,
+  limitCount: number = 10
+): Promise<QuizResultRecord[]> => {
+  try {
+    const historyCol = collection(db, 'users', userId, 'quizHistory');
+    const snapshot = await fastGetDocs(
+      query(historyCol, orderBy('timestamp', 'desc'), orderBy(documentId(), 'desc'), limit(limitCount)),
+      `hist_${userId}_${limitCount}`
+    );
+    const list: QuizResultRecord[] = snapshot.docs.map((docSnap) => docSnap.data() as QuizResultRecord);
+    writeLocalCache(`uquiz_swr_hist_${userId}`, list);
+    return list;
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, `users/${userId}/quizHistory`);
     return getCachedUserHistory(userId);
@@ -1132,37 +1299,32 @@ export const fetchUserQuizHistory = async (userId: string): Promise<QuizResultRe
 };
 
 /**
- * Real-time subscription to user's quiz history
+ * Real-time subscription to user's latest quiz history page (default 10 docs)
  */
 export const subscribeToUserQuizHistory = (
   userId: string,
-  callback: (history: QuizResultRecord[]) => void
+  callback: (history: QuizResultRecord[], meta?: { lastDoc: QueryDocumentSnapshot<DocumentData> | null; hasMore: boolean }) => void,
+  pageSize: number = 10
 ): Unsubscribe => {
   try {
     const cached = getCachedUserHistory(userId);
     if (cached.length > 0) {
-      callback(cached);
+      callback(cached.slice(0, pageSize));
     }
     const historyCol = collection(db, 'users', userId, 'quizHistory');
-    return onSnapshot(query(historyCol, limit(50)), (snapshot) => {
-      const list: QuizResultRecord[] = [];
-      snapshot.forEach(docSnap => {
-        list.push(docSnap.data() as QuizResultRecord);
-      });
-      list.sort((a, b) => {
-        const tA = a.timestamp || (a.date ? new Date(a.date).getTime() : 0);
-        const tB = b.timestamp || (b.date ? new Date(b.date).getTime() : 0);
-        return tB - tA;
-      });
+    const q = query(historyCol, orderBy('timestamp', 'desc'), orderBy(documentId(), 'desc'), limit(pageSize));
+    return onSnapshot(q, (snapshot) => {
+      const list: QuizResultRecord[] = snapshot.docs.map((docSnap) => docSnap.data() as QuizResultRecord);
+      const lastDoc = snapshot.docs.length > 0 ? snapshot.docs[snapshot.docs.length - 1] : null;
       writeLocalCache(`uquiz_swr_hist_${userId}`, list);
-      callback(list);
+      callback(list, { lastDoc, hasMore: snapshot.docs.length === pageSize });
     }, (error) => {
       handleFirestoreError(error, OperationType.LIST, `users/${userId}/quizHistory`);
-      fetchUserQuizHistory(userId).then(callback).catch(() => callback(cached));
+      fetchUserQuizHistory(userId, pageSize).then((items) => callback(items)).catch(() => callback(cached));
     });
   } catch (error) {
     console.error('Failed to subscribe to quiz history:', error);
-    fetchUserQuizHistory(userId).then(callback).catch(() => callback([]));
+    fetchUserQuizHistory(userId, pageSize).then((items) => callback(items)).catch(() => callback([]));
     return () => {};
   }
 };
@@ -1172,19 +1334,40 @@ export const deleteUserQuizResult = async (userId: string, resultId: string): Pr
     const docRef = doc(db, 'users', userId, 'quizHistory', resultId);
     const snap = await getDoc(docRef);
     const oldData = snap.exists() ? (snap.data() as QuizResultRecord) : null;
-    await deleteDoc(docRef);
+    const nowIso = new Date().toISOString();
+
+    const batch = writeBatch(db);
+    batch.delete(docRef);
+    batch.delete(doc(db, 'quizAssessments', `${userId}_${resultId}`));
 
     if (oldData) {
       const userRef = doc(db, 'users', userId);
-      await setDoc(userRef, {
-        quizzesCompleted: increment(-1),
-        totalQuestionsAnswered: increment(-oldData.total),
-        totalScore: increment(-oldData.score),
-        updatedAt: new Date().toISOString()
+      const userSnap = await getDoc(userRef).catch(() => null);
+      const uData = userSnap?.exists() ? userSnap.data() : {};
+      const nextQuizzes = Math.max(0, extractNumericStat(uData.quizzesCompleted, 0) - 1);
+      const nextQuestions = Math.max(0, extractNumericStat(uData.totalQuestionsAnswered, 0) - (oldData.total || 0));
+      const nextScore = Math.max(0, extractNumericStat(uData.totalScore, 0) - (oldData.score || 0));
+
+      batch.set(userRef, {
+        quizzesCompleted: nextQuizzes,
+        totalQuestionsAnswered: nextQuestions,
+        totalScore: nextScore,
+        updatedAt: nowIso
+      }, { merge: true });
+
+      batch.set(doc(db, 'publicProfiles', userId), {
+        uid: userId,
+        quizzesCompleted: nextQuizzes,
+        totalQuestionsAnswered: nextQuestions,
+        totalScore: nextScore,
+        accuracy: computeAccuracyPercent(nextScore, nextQuestions, nextQuizzes),
+        updatedAt: nowIso
       }, { merge: true });
     }
+    await batch.commit();
   } catch (error) {
     console.error('Failed to delete quiz result:', error);
+    handleFirestoreError(error, OperationType.DELETE, `users/${userId}/quizHistory/${resultId}`);
   }
 };
 
@@ -1196,7 +1379,7 @@ export const adminDeleteUserQuizResult = async (userId: string, resultId: string
 };
 
 /**
- * Admin: Modify score and details of any quiz result
+ * Admin: Modify score and details of any quiz result atomically across history, mirror, user, and publicProfiles
  */
 export const adminUpdateUserQuizResult = async (
   userId: string,
@@ -1208,21 +1391,36 @@ export const adminUpdateUserQuizResult = async (
     const snap = await getDoc(docRef);
     if (!snap.exists()) throw new Error('Result record not found');
     const oldData = snap.data() as QuizResultRecord;
+    const nowIso = new Date().toISOString();
 
-    await setDoc(docRef, updatedFields, { merge: true });
+    const batch = writeBatch(db);
+    batch.set(docRef, updatedFields, { merge: true });
+    batch.set(doc(db, 'quizAssessments', `${userId}_${resultId}`), updatedFields, { merge: true });
 
-    // If score or total questions changed, update aggregate user score
     if (updatedFields.score !== undefined || updatedFields.total !== undefined) {
       const scoreDiff = (updatedFields.score !== undefined ? updatedFields.score : oldData.score) - oldData.score;
       const totalDiff = (updatedFields.total !== undefined ? updatedFields.total : oldData.total) - oldData.total;
-      
       const userRef = doc(db, 'users', userId);
-      await setDoc(userRef, {
-        totalScore: increment(scoreDiff),
-        totalQuestionsAnswered: increment(totalDiff),
-        updatedAt: new Date().toISOString()
+      const userSnap = await getDoc(userRef).catch(() => null);
+      const uData = userSnap?.exists() ? userSnap.data() : {};
+      const nextScore = Math.max(0, extractNumericStat(uData.totalScore, 0) + scoreDiff);
+      const nextQuestions = Math.max(0, extractNumericStat(uData.totalQuestionsAnswered, 0) + totalDiff);
+      const quizzesCompleted = extractNumericStat(uData.quizzesCompleted, 0);
+
+      batch.set(userRef, {
+        totalScore: nextScore,
+        totalQuestionsAnswered: nextQuestions,
+        updatedAt: nowIso
+      }, { merge: true });
+      batch.set(doc(db, 'publicProfiles', userId), {
+        uid: userId,
+        totalScore: nextScore,
+        totalQuestionsAnswered: nextQuestions,
+        accuracy: computeAccuracyPercent(nextScore, nextQuestions, quizzesCompleted),
+        updatedAt: nowIso
       }, { merge: true });
     }
+    await batch.commit();
   } catch (error) {
     console.error('Admin update quiz result error:', error);
     throw error;
@@ -1230,22 +1428,39 @@ export const adminUpdateUserQuizResult = async (
 };
 
 /**
- * Admin: Delete all quiz history records for a user
+ * Admin: Delete all quiz history records for a user in chunked batches
  */
 export const adminDeleteAllUserQuizHistory = async (userId: string): Promise<void> => {
   try {
     const historyCol = collection(db, 'users', userId, 'quizHistory');
     const snapshot = await getDocs(historyCol);
-    const deletePromises = snapshot.docs.map(d => deleteDoc(d.ref));
-    await Promise.all(deletePromises);
-
-    const userRef = doc(db, 'users', userId);
-    await setDoc(userRef, {
-      quizzesCompleted: 0,
-      totalQuestionsAnswered: 0,
-      totalScore: 0,
-      updatedAt: new Date().toISOString()
-    }, { merge: true });
+    const nowIso = new Date().toISOString();
+    const ops: BatchOp[] = snapshot.docs.map((d) => ({ kind: 'delete', ref: d.ref }));
+    ops.push({
+      kind: 'set',
+      ref: doc(db, 'users', userId),
+      data: {
+        quizzesCompleted: 0,
+        totalQuestionsAnswered: 0,
+        totalScore: 0,
+        updatedAt: nowIso
+      },
+      merge: true,
+    });
+    ops.push({
+      kind: 'set',
+      ref: doc(db, 'publicProfiles', userId),
+      data: {
+        uid: userId,
+        quizzesCompleted: 0,
+        totalQuestionsAnswered: 0,
+        totalScore: 0,
+        accuracy: 0,
+        updatedAt: nowIso
+      },
+      merge: true,
+    });
+    await commitInBatches(ops);
   } catch (error) {
     console.error('Admin delete all quiz history error:', error);
     throw error;
@@ -1253,18 +1468,26 @@ export const adminDeleteAllUserQuizHistory = async (userId: string): Promise<voi
 };
 
 /**
- * Admin: Update user profile stats (score, streak, quizzes, attendance, display name)
+ * Admin: Update user profile stats atomically across users and publicProfiles
  */
 export const adminUpdateUserProfile = async (
   userId: string,
   updatedData: Partial<UserProfile>
 ): Promise<void> => {
   try {
+    const nowIso = new Date().toISOString();
     const userRef = doc(db, 'users', userId);
-    await setDoc(userRef, {
+    const userSnap = await getDoc(userRef).catch(() => null);
+    const existing = userSnap?.exists() ? userSnap.data() : {};
+    const merged = { ...existing, ...updatedData, uid: userId };
+
+    const batch = writeBatch(db);
+    batch.set(userRef, {
       ...updatedData,
-      updatedAt: new Date().toISOString()
+      updatedAt: nowIso
     }, { merge: true });
+    batch.set(doc(db, 'publicProfiles', userId), buildPublicProfilePayload(merged), { merge: true });
+    await batch.commit();
   } catch (error) {
     console.error('Admin update user profile error:', error);
     throw error;
@@ -1273,13 +1496,13 @@ export const adminUpdateUserProfile = async (
 
 
 // ==========================================
-// CLOUD QUIZ STORAGE VAULT (Limit: 50 Quizzes)
+// CLOUD QUIZ STORAGE VAULT (Limit: 10 Quizzes)
 // ==========================================
 
 export const fetchUserSavedQuizzes = async (userId: string): Promise<SavedQuizRecord[]> => {
   try {
     const savedCol = collection(db, 'users', userId, 'savedQuizzes');
-    const q = query(savedCol, orderBy('timestamp', 'desc'), limit(20));
+    const q = query(savedCol, orderBy('timestamp', 'desc'), limit(MAX_CLOUD_QUIZZES_LIMIT));
     const snapshot = await fastGetDocs(q, `saved_${userId}`);
     
     const list: SavedQuizRecord[] = [];
@@ -1304,10 +1527,10 @@ export const subscribeToUserSavedQuizzes = (
   try {
     const cached = getCachedSavedQuizzes(userId);
     if (cached.length > 0) {
-      callback(cached);
+      callback(cached.slice(0, MAX_CLOUD_QUIZZES_LIMIT));
     }
     const savedCol = collection(db, 'users', userId, 'savedQuizzes');
-    const q = query(savedCol, orderBy('timestamp', 'desc'), limit(20));
+    const q = query(savedCol, orderBy('timestamp', 'desc'), limit(MAX_CLOUD_QUIZZES_LIMIT));
     return onSnapshot(q, (snapshot) => {
       const list: SavedQuizRecord[] = [];
       snapshot.forEach(docSnap => {
@@ -1326,6 +1549,17 @@ export const subscribeToUserSavedQuizzes = (
   }
 };
 
+export const getUserSavedQuizzesCount = async (userId: string): Promise<number> => {
+  try {
+    const savedCol = collection(db, 'users', userId, 'savedQuizzes');
+    const agg = await getCountFromServer(savedCol);
+    return agg.data().count;
+  } catch {
+    const fallback = getCachedSavedQuizzes(userId);
+    return fallback.length;
+  }
+};
+
 export const saveQuizToCloudBank = async (
   userId: string,
   title: string,
@@ -1335,35 +1569,36 @@ export const saveQuizToCloudBank = async (
   isPreSaved: boolean = false
 ): Promise<SavedQuizRecord> => {
   try {
-    const existing = await fetchUserSavedQuizzes(userId);
-    if (existing.length >= MAX_CLOUD_QUIZZES_LIMIT) {
+    const currentCount = await getUserSavedQuizzesCount(userId);
+    if (currentCount >= MAX_CLOUD_QUIZZES_LIMIT) {
       throw new Error(`Cloud Storage Quota Reached: You have reached the maximum limit of ${MAX_CLOUD_QUIZZES_LIMIT} saved quizzes. Please delete some quizzes to free up slots.`);
     }
 
     const { safeConfig, safeQuestions } = stripHeavyImagesForFirestore(config, questions);
     const quizId = 'saved_' + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
+    const nowIso = new Date().toISOString();
     const newRecord: SavedQuizRecord = {
       id: quizId,
       userId,
       title: title.trim() || `${config.class} ${config.subject} Assessment`,
       description: description?.trim() || `${config.topics.slice(0, 3).join(', ')} (${questions.length} Qs, ${config.strength})`,
-      createdAt: new Date().toISOString(),
+      createdAt: nowIso,
       timestamp: Date.now(),
       config: safeConfig || config,
       questions: safeQuestions || questions,
       isPreSaved
     };
 
-    const docRef = doc(db, 'users', userId, 'savedQuizzes', quizId);
-    await setDoc(docRef, sanitizeForFirestore(newRecord));
-    writeLocalCache(`uquiz_swr_saved_${userId}`, [newRecord, ...existing]);
-
-    const userRef = doc(db, 'users', userId);
-    await setDoc(userRef, {
-      savedQuizzesCount: existing.length + 1,
-      updatedAt: new Date().toISOString()
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'users', userId, 'savedQuizzes', quizId), sanitizeForFirestore(newRecord));
+    batch.set(doc(db, 'users', userId), {
+      savedQuizzesCount: currentCount + 1,
+      updatedAt: nowIso
     }, { merge: true });
+    await batch.commit();
 
+    const cached = getCachedSavedQuizzes(userId);
+    writeLocalCache(`uquiz_swr_saved_${userId}`, [newRecord, ...cached].slice(0, MAX_CLOUD_QUIZZES_LIMIT));
     return newRecord;
   } catch (error) {
     console.error('Save to Cloud Bank Error:', error);
@@ -1373,14 +1608,14 @@ export const saveQuizToCloudBank = async (
 
 export const deleteSavedQuiz = async (userId: string, quizId: string): Promise<void> => {
   try {
-    const docRef = doc(db, 'users', userId, 'savedQuizzes', quizId);
-    await deleteDoc(docRef);
-
-    const userRef = doc(db, 'users', userId);
-    await setDoc(userRef, {
+    const nowIso = new Date().toISOString();
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'users', userId, 'savedQuizzes', quizId));
+    batch.set(doc(db, 'users', userId), {
       savedQuizzesCount: increment(-1),
-      updatedAt: new Date().toISOString()
+      updatedAt: nowIso
     }, { merge: true });
+    await batch.commit();
   } catch (error) {
     console.error('Failed to delete saved quiz:', error);
     throw error;
@@ -1391,14 +1626,17 @@ export const deleteAllSavedQuizzes = async (userId: string): Promise<void> => {
   try {
     const savedCol = collection(db, 'users', userId, 'savedQuizzes');
     const snapshot = await getDocs(savedCol);
-    const deletePromises = snapshot.docs.map(d => deleteDoc(d.ref));
-    await Promise.all(deletePromises);
-
-    const userRef = doc(db, 'users', userId);
-    await setDoc(userRef, {
-      savedQuizzesCount: 0,
-      updatedAt: new Date().toISOString()
-    }, { merge: true });
+    const ops: BatchOp[] = snapshot.docs.map((d) => ({ kind: 'delete', ref: d.ref }));
+    ops.push({
+      kind: 'set',
+      ref: doc(db, 'users', userId),
+      data: {
+        savedQuizzesCount: 0,
+        updatedAt: new Date().toISOString()
+      },
+      merge: true,
+    });
+    await commitInBatches(ops);
   } catch (error) {
     console.error('Failed to delete all saved quizzes:', error);
     throw error;
@@ -1573,27 +1811,12 @@ export const normalizeUserProfileFromDoc = (docSnap: any): UserProfile => {
   const currentStreak = extractNumericStat(data.currentStreak, 1);
   const attendanceDaysCount = extractNumericStat(data.attendanceDaysCount, 0);
 
-  // Background heal if corrupted object was found in the raw document
-  if (
-    (data.totalScore && typeof data.totalScore === 'object' && !isFirestoreFieldValue(data.totalScore)) ||
-    (data.quizzesCompleted && typeof data.quizzesCompleted === 'object' && !isFirestoreFieldValue(data.quizzesCompleted)) ||
-    (data.totalQuestionsAnswered && typeof data.totalQuestionsAnswered === 'object' && !isFirestoreFieldValue(data.totalQuestionsAnswered))
-  ) {
-    if (docSnap.ref) {
-      setDoc(docSnap.ref, {
-        totalScore,
-        quizzesCompleted,
-        totalQuestionsAnswered,
-        currentStreak,
-        attendanceDaysCount
-      }, { merge: true }).catch(() => {});
-    }
-  }
-
   return {
     uid,
     email: data.email || null,
     displayName: data.displayName || 'Scholar',
+    username: data.username || undefined,
+    usernameLower: data.usernameLower || (data.username ? String(data.username).toLowerCase() : undefined),
     photoURL: data.photoURL || null,
     createdAt: data.createdAt || data.lastLoginAt || new Date().toISOString(),
     lastLoginAt: data.lastLoginAt || data.updatedAt,
@@ -1604,19 +1827,23 @@ export const normalizeUserProfileFromDoc = (docSnap: any): UserProfile => {
     savedQuizzesCount,
     currentStreak,
     lastCheckInDate: data.lastCheckInDate,
-    attendanceDaysCount
+    attendanceDaysCount,
+    isBanned: data.isBanned || false,
+    banReason: data.banReason || '',
   };
 };
 
 /**
- * Real-time subscription to all users for Admin
+ * Real-time bounded subscription to recent users for Admin (default 100 docs)
  */
 export const subscribeToAllUsersForAdmin = (
-  callback: (users: UserProfile[]) => void
+  callback: (users: UserProfile[]) => void,
+  maxUsers: number = 100
 ): Unsubscribe => {
   try {
     const usersCol = collection(db, 'users');
-    return onSnapshot(usersCol, (snapshot) => {
+    const q = query(usersCol, limit(maxUsers));
+    return onSnapshot(q, (snapshot) => {
       const users: UserProfile[] = [];
       snapshot.forEach(docSnap => {
         users.push(normalizeUserProfileFromDoc(docSnap));
@@ -1633,10 +1860,10 @@ export const subscribeToAllUsersForAdmin = (
   }
 };
 
-export const fetchAllUsersForAdmin = async (): Promise<UserProfile[]> => {
+export const fetchAllUsersForAdmin = async (maxUsers: number = 150): Promise<UserProfile[]> => {
   try {
     const usersCol = collection(db, 'users');
-    const snapshot = await fastGetDocs(query(usersCol, limit(300)), 'admin_users');
+    const snapshot = await fastGetDocs(query(usersCol, limit(maxUsers)), `admin_users_${maxUsers}`);
     const users: UserProfile[] = [];
     snapshot.forEach(docSnap => {
       users.push(normalizeUserProfileFromDoc(docSnap));
@@ -1660,12 +1887,12 @@ export const fetchUserSavedQuizzesForAdmin = async (userId: string): Promise<Sav
  * Real-time subscription to all assessments across all scholars (for Admin panel)
  */
 export const subscribeToAllQuizzesForAdmin = (
-  callback: (quizzes: AdminUserQuizEntry[]) => void
+  callback: (quizzes: AdminUserQuizEntry[]) => void,
+  limitCount: number = 100
 ): Unsubscribe => {
   try {
-    // Listen to top-level quizAssessments mirror collection
     const assessmentsCol = collection(db, 'quizAssessments');
-    const q = query(assessmentsCol, limit(500));
+    const q = query(assessmentsCol, orderBy('timestamp', 'desc'), limit(limitCount));
 
     return onSnapshot(q, (snapshot) => {
       const records: AdminUserQuizEntry[] = [];
@@ -1688,19 +1915,7 @@ export const subscribeToAllQuizzesForAdmin = (
         });
       });
 
-      records.sort((a, b) => {
-        const tA = a.timestamp || (a.date ? new Date(a.date).getTime() : 0);
-        const tB = b.timestamp || (b.date ? new Date(b.date).getTime() : 0);
-        return tB - tA;
-      });
-
       callback(records);
-
-      if (records.length === 0) {
-        fetchAllQuizzesAcrossUsersForAdmin().then(res => {
-          if (res && res.length > 0) callback(res);
-        }).catch(console.warn);
-      }
     }, (error) => {
       console.warn('subscribeToAllQuizzesForAdmin notice:', error);
       fetchAllQuizzesAcrossUsersForAdmin().then(callback).catch(() => callback([]));
@@ -1713,19 +1928,19 @@ export const subscribeToAllQuizzesForAdmin = (
 };
 
 /**
- * Fetch all quizzes/assessments completed by all scholars (Multi-tiered resilient fetcher with auto-mirroring)
+ * Fetch recent quizzes/assessments across scholars (read-only, ordered & bounded)
  */
-export const fetchAllQuizzesAcrossUsersForAdmin = async (): Promise<AdminUserQuizEntry[]> => {
+export const fetchAllQuizzesAcrossUsersForAdmin = async (
+  limitCount: number = 100
+): Promise<AdminUserQuizEntry[]> => {
   const resultMap = new Map<string, AdminUserQuizEntry>();
 
-  // 1 & 2 Parallel Tiers: Top-level quizAssessments + CollectionGroup quizHistory
-  const [tier1Result, tier2Result] = await Promise.allSettled([
-    fastGetDocs(query(collection(db, 'quizAssessments'), limit(500)), 'admin_assessments'),
-    fastGetDocs(query(collectionGroup(db, 'quizHistory'), limit(500)), 'admin_cg_history'),
-  ]);
-
-  if (tier1Result.status === 'fulfilled') {
-    tier1Result.value.forEach(docSnap => {
+  try {
+    const snap = await fastGetDocs(
+      query(collection(db, 'quizAssessments'), orderBy('timestamp', 'desc'), limit(limitCount)),
+      `admin_assessments_${limitCount}`
+    );
+    snap.forEach(docSnap => {
       const data = docSnap.data() as QuizResultRecord;
       const parentUserId = (data as any).userId || docSnap.id.split('_')[0] || 'anonymous';
       const key = `${parentUserId}_${data.id || docSnap.id}`;
@@ -1744,90 +1959,55 @@ export const fetchAllQuizzesAcrossUsersForAdmin = async (): Promise<AdminUserQui
         timeIST: data.timeIST || (data.timestamp ? getISTTimeString(new Date(data.timestamp)) : '')
       });
     });
+  } catch (err) {
+    console.warn('quizAssessments read notice:', err);
   }
 
-  if (tier2Result.status === 'fulfilled') {
-    tier2Result.value.forEach(docSnap => {
-      const data = docSnap.data() as QuizResultRecord;
-      const parentUserId = docSnap.ref.parent.parent?.id || (data as any).userId || 'anonymous';
-      const key = `${parentUserId}_${data.id || docSnap.id}`;
-      if (!resultMap.has(key)) {
-        const entry: AdminUserQuizEntry = {
-          ...data,
-          id: data.id || docSnap.id,
-          userId: parentUserId,
-          subject: data.subject || data.config?.subject || 'Assessment',
-          class: data.class || data.config?.class || 'NCERT',
-          topics: data.topics || data.config?.topics || [],
-          strength: data.strength || data.config?.strength || 'Medium',
-          userDisplayName: (data as any).userDisplayName || (data as any).userName || undefined,
-          userEmail: (data as any).userEmail || undefined,
-          userPhoto: (data as any).userPhoto || undefined,
-          date: data.date || getISTDateString(),
-          timeIST: data.timeIST || (data.timestamp ? getISTTimeString(new Date(data.timestamp)) : '')
-        };
-        resultMap.set(key, entry);
-        setDoc(doc(db, 'quizAssessments', key), sanitizeForFirestore(entry), { merge: true }).catch(() => {});
-      }
-    });
-  }
-
-  // 3. Third Tier ONLY if fast indexed tiers returned empty (avoids N+1 reads on populated DB)
+  // Read-only collectionGroup fallback ONLY when quizAssessments mirror is empty
   if (resultMap.size === 0) {
     try {
-      const usersCol = collection(db, 'users');
-      const usersSnap = await fastGetDocs(query(usersCol, limit(100)), 'admin_users_fallback');
-      const promises = usersSnap.docs.map(async (userDoc) => {
-        const userData = userDoc.data();
-        const userId = userDoc.id;
-        try {
-          const historyCol = collection(db, 'users', userId, 'quizHistory');
-          const hSnap = await fastGetDocs(query(historyCol, limit(40)), `hist_fb_${userId}`);
-          hSnap.forEach(hDoc => {
-            const d = hDoc.data() as QuizResultRecord;
-            const key = `${userId}_${d.id || hDoc.id}`;
-            if (!resultMap.has(key)) {
-              const entry: AdminUserQuizEntry = {
-                ...d,
-                id: d.id || hDoc.id,
-                userId,
-                subject: d.subject || d.config?.subject || 'Assessment',
-                class: d.class || d.config?.class || 'NCERT',
-                topics: d.topics || d.config?.topics || [],
-                strength: d.strength || d.config?.strength || 'Medium',
-                userDisplayName: userData.displayName || d.userName || undefined,
-                userEmail: userData.email || undefined,
-                userPhoto: userData.photoURL || undefined,
-                date: d.date || getISTDateString(),
-                timeIST: d.timeIST || (d.timestamp ? getISTTimeString(new Date(d.timestamp)) : '')
-              };
-              resultMap.set(key, entry);
-              setDoc(doc(db, 'quizAssessments', key), sanitizeForFirestore(entry), { merge: true }).catch(() => {});
-            }
+      const cgSnap = await fastGetDocs(
+        query(collectionGroup(db, 'quizHistory'), limit(limitCount)),
+        `admin_cg_history_${limitCount}`
+      );
+      cgSnap.forEach(docSnap => {
+        const data = docSnap.data() as QuizResultRecord;
+        const parentUserId = docSnap.ref.parent.parent?.id || (data as any).userId || 'anonymous';
+        const key = `${parentUserId}_${data.id || docSnap.id}`;
+        if (!resultMap.has(key)) {
+          resultMap.set(key, {
+            ...data,
+            id: data.id || docSnap.id,
+            userId: parentUserId,
+            subject: data.subject || data.config?.subject || 'Assessment',
+            class: data.class || data.config?.class || 'NCERT',
+            topics: data.topics || data.config?.topics || [],
+            strength: data.strength || data.config?.strength || 'Medium',
+            userDisplayName: (data as any).userDisplayName || (data as any).userName || undefined,
+            userEmail: (data as any).userEmail || undefined,
+            userPhoto: (data as any).userPhoto || undefined,
+            date: data.date || getISTDateString(),
+            timeIST: data.timeIST || (data.timestamp ? getISTTimeString(new Date(data.timestamp)) : '')
           });
-        } catch {
-          // Ignored for individual user doc
         }
       });
-
-      await Promise.allSettled(promises);
-    } catch (usersErr) {
-      console.warn('Tier 3 users subcollection fetch notice:', usersErr);
+    } catch (cgErr) {
+      console.warn('CollectionGroup history fallback notice:', cgErr);
     }
   }
 
-  // 4. Fourth Tier: Local browser history recovery (if running in browser)
-  if (typeof window !== 'undefined') {
+  // Local browser history check using unified storage key (read-only)
+  if (resultMap.size === 0 && typeof window !== 'undefined') {
     try {
-      const rawLocal = localStorage.getItem('uquiz_history');
+      const rawLocal = localStorage.getItem('uquiz_ncert_history_v1');
       if (rawLocal) {
         const localList: QuizResultRecord[] = JSON.parse(rawLocal);
         if (Array.isArray(localList)) {
           localList.forEach(rec => {
             const userId = 'guest_local';
             const key = `${userId}_${rec.id}`;
-            if (!resultMap.has(key) && !resultMap.has(`anonymous_${rec.id}`)) {
-              const entry: AdminUserQuizEntry = {
+            if (!resultMap.has(key)) {
+              resultMap.set(key, {
                 ...rec,
                 id: rec.id,
                 userId,
@@ -1838,14 +2018,12 @@ export const fetchAllQuizzesAcrossUsersForAdmin = async (): Promise<AdminUserQui
                 userDisplayName: rec.userName || 'Scholar (Local Session)',
                 date: rec.date || getISTDateString(),
                 timeIST: rec.timeIST || (rec.timestamp ? getISTTimeString(new Date(rec.timestamp)) : '')
-              };
-              resultMap.set(key, entry);
-              setDoc(doc(db, 'quizAssessments', key), sanitizeForFirestore(entry), { merge: true }).catch(() => {});
+              });
             }
           });
         }
       }
-    } catch (localErr) {
+    } catch {
       // Ignored
     }
   }
@@ -1974,105 +2152,86 @@ export interface LeaderboardResult {
   lastUpdated: string;
 }
 
-const processLeaderboardSnapshot = (
-  snapshotDocs: any[],
-  currentUserId?: string | null,
-  sortBy: 'score' | 'quizzes' | 'accuracy' = 'score'
-): LeaderboardResult => {
-  const userList: LeaderboardUser[] = [];
+const getLeaderboardSortField = (sortBy: 'score' | 'quizzes' | 'accuracy') => {
+  if (sortBy === 'quizzes') return 'quizzesCompleted';
+  if (sortBy === 'accuracy') return 'accuracy';
+  return 'totalScore';
+};
 
-  snapshotDocs.forEach((docSnap) => {
-    const data = typeof docSnap.data === 'function' ? docSnap.data() : docSnap;
-    const uid = docSnap.id || data.uid;
-    const quizzesCompleted = extractNumericStat(data.quizzesCompleted ?? data.quizCount ?? data.quizzes, 0);
-    const totalScore = extractNumericStat(data.totalScore ?? data.score ?? data.points, 0);
-    const totalQuestionsAnswered = extractNumericStat(data.totalQuestionsAnswered ?? data.totalQuestions ?? (quizzesCompleted > 0 ? quizzesCompleted * 5 : 0), 0);
-
-    let accuracy = 0;
-    if (totalQuestionsAnswered > 0 && totalScore > 0) {
-      accuracy = Math.min(100, Math.round((totalScore / totalQuestionsAnswered) * 100));
-    } else if (quizzesCompleted > 0 && totalScore > 0) {
-      accuracy = Math.min(100, Math.round((totalScore / (quizzesCompleted * 5)) * 100));
-    }
-
-    // Self-heal corrupted objects in background
-    if (
-      (data.totalScore && typeof data.totalScore === 'object' && !isFirestoreFieldValue(data.totalScore)) ||
-      (data.quizzesCompleted && typeof data.quizzesCompleted === 'object' && !isFirestoreFieldValue(data.quizzesCompleted)) ||
-      (data.totalQuestionsAnswered && typeof data.totalQuestionsAnswered === 'object' && !isFirestoreFieldValue(data.totalQuestionsAnswered))
-    ) {
-      if (docSnap.ref) {
-        setDoc(docSnap.ref, {
-          totalScore,
-          quizzesCompleted,
-          totalQuestionsAnswered
-        }, { merge: true }).catch(() => {});
-      }
-    }
-
-    let displayName = data.displayName || '';
-    if (!displayName && data.email) {
-      const [local, domain] = data.email.split('@');
-      if (local.length > 2) {
-        displayName = `${local[0]}***${local[local.length - 1]}@${domain || 'domain'}`;
-      } else {
-        displayName = `${local}***@${domain || 'domain'}`;
-      }
-    }
-    if (!displayName) {
-      displayName = `Scholar ${uid ? uid.substring(0, 4) : 'User'}`;
-    }
-
-    userList.push({
-      rank: 0,
-      uid,
-      displayName,
-      email: data.email || null,
-      photoURL: data.photoURL || null,
-      totalScore,
-      quizzesCompleted,
-      totalQuestionsAnswered,
-      accuracy,
-      lastActive: data.lastQuizAt || data.updatedAt || data.lastLoginAt || data.createdAt,
-      isCurrentUser: currentUserId ? uid === currentUserId : false
-    });
-  });
-
-  userList.sort((a, b) => {
-    if (sortBy === 'quizzes') {
-      if (b.quizzesCompleted !== a.quizzesCompleted) return b.quizzesCompleted - a.quizzesCompleted;
-      if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
-      return b.accuracy - a.accuracy;
-    }
-    if (sortBy === 'accuracy') {
-      if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
-      if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
-      return b.quizzesCompleted - a.quizzesCompleted;
-    }
-    if (b.totalScore !== a.totalScore) return b.totalScore - a.totalScore;
-    if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
-    return b.quizzesCompleted - a.quizzesCompleted;
-  });
-
-  userList.forEach((user, index) => {
-    user.rank = index + 1;
-  });
-
-  const topUsers = userList.slice(0, 5);
-  const currentUserRank = currentUserId 
-    ? userList.find((u) => u.uid === currentUserId) || null 
-    : null;
+const mapPublicProfileToLeaderboardUser = (
+  docSnap: any,
+  rank: number,
+  currentUserId?: string | null
+): LeaderboardUser => {
+  const data = typeof docSnap.data === 'function' ? docSnap.data() : docSnap;
+  const uid = docSnap.id || data.uid || '';
+  const quizzesCompleted = extractNumericStat(data.quizzesCompleted, 0);
+  const totalScore = extractNumericStat(data.totalScore, 0);
+  const totalQuestionsAnswered = extractNumericStat(data.totalQuestionsAnswered, 0);
+  const accuracy =
+    typeof data.accuracy === 'number'
+      ? Math.min(100, Math.max(0, Math.round(data.accuracy)))
+      : computeAccuracyPercent(totalScore, totalQuestionsAnswered, quizzesCompleted);
 
   return {
-    topUsers,
-    currentUserRank,
-    totalParticipants: userList.length,
-    lastUpdated: getISTTimeString()
+    rank,
+    uid,
+    displayName: data.displayName || `Scholar ${uid ? uid.substring(0, 4) : 'User'}`,
+    email: null, // Strictly omit PII from public leaderboard
+    photoURL: data.photoURL || null,
+    totalScore,
+    quizzesCompleted,
+    totalQuestionsAnswered,
+    accuracy,
+    lastActive: data.lastQuizAt || data.updatedAt,
+    isCurrentUser: currentUserId ? uid === currentUserId : false,
   };
 };
 
 /**
- * Real-time subscription to Leaderboard rankings
+ * Fetches exact server-side participant count and current user rank via Firestore aggregations.
+ */
+const fetchLeaderboardMeta = async (
+  topUsers: LeaderboardUser[],
+  currentUserId: string | null | undefined,
+  sortBy: 'score' | 'quizzes' | 'accuracy'
+): Promise<{ totalParticipants: number; currentUserRank: LeaderboardUser | null }> => {
+  const pubCol = collection(db, 'publicProfiles');
+  let totalParticipants = topUsers.length;
+  try {
+    const countSnap = await getCountFromServer(pubCol);
+    totalParticipants = countSnap.data().count;
+  } catch {
+    // keep fallback count
+  }
+
+  let currentUserRank: LeaderboardUser | null = currentUserId
+    ? topUsers.find((u) => u.uid === currentUserId) || null
+    : null;
+
+  if (currentUserId && !currentUserRank) {
+    try {
+      const meSnap = await getDoc(doc(db, 'publicProfiles', currentUserId));
+      if (meSnap.exists()) {
+        const sortField = getLeaderboardSortField(sortBy);
+        const meData = meSnap.data();
+        const myVal = extractNumericStat(meData[sortField], 0);
+        const higherCountSnap = await getCountFromServer(
+          query(pubCol, where(sortField, '>', myVal))
+        );
+        const computedRank = higherCountSnap.data().count + 1;
+        currentUserRank = mapPublicProfileToLeaderboardUser(meSnap, computedRank, currentUserId);
+      }
+    } catch {
+      // non-fatal rank lookup
+    }
+  }
+
+  return { totalParticipants, currentUserRank };
+};
+
+/**
+ * Real-time subscription to top 5 scholars from non-PII publicProfiles (indexed orderBy + limit)
  */
 export const subscribeToLeaderboard = (
   currentUserId: string | null | undefined,
@@ -2084,14 +2243,35 @@ export const subscribeToLeaderboard = (
     if (cached) {
       callback(cached);
     }
-    const usersCol = collection(db, 'users');
-    const lbQuery = query(usersCol, limit(200));
+    const sortField = getLeaderboardSortField(sortBy);
+    const pubCol = collection(db, 'publicProfiles');
+    const lbQuery = query(pubCol, orderBy(sortField, 'desc'), limit(5));
+
     return onSnapshot(lbQuery, (snapshot) => {
-      const result = processLeaderboardSnapshot(snapshot.docs, currentUserId, sortBy);
-      writeLocalCache(`uquiz_swr_lb_${sortBy}`, result);
-      callback(result);
+      const topUsers = snapshot.docs.map((docSnap, idx) =>
+        mapPublicProfileToLeaderboardUser(docSnap, idx + 1, currentUserId)
+      );
+      fetchLeaderboardMeta(topUsers, currentUserId, sortBy)
+        .then(({ totalParticipants, currentUserRank }) => {
+          const result: LeaderboardResult = {
+            topUsers,
+            currentUserRank,
+            totalParticipants,
+            lastUpdated: getISTTimeString(),
+          };
+          writeLocalCache(`uquiz_swr_lb_${sortBy}`, result);
+          callback(result);
+        })
+        .catch(() => {
+          callback({
+            topUsers,
+            currentUserRank: currentUserId ? topUsers.find((u) => u.uid === currentUserId) || null : null,
+            totalParticipants: topUsers.length,
+            lastUpdated: getISTTimeString(),
+          });
+        });
     }, (error) => {
-      handleFirestoreError(error, OperationType.LIST, 'users');
+      handleFirestoreError(error, OperationType.LIST, 'publicProfiles');
       fetchLeaderboardTopUsers(currentUserId, sortBy).then(callback);
     });
   } catch (error) {
@@ -2106,13 +2286,30 @@ export const fetchLeaderboardTopUsers = async (
   sortBy: 'score' | 'quizzes' | 'accuracy' = 'score'
 ): Promise<LeaderboardResult> => {
   try {
-    const usersCol = collection(db, 'users');
-    const snapshot = await fastGetDocs(query(usersCol, limit(200)), `lb_${sortBy}`);
-    const result = processLeaderboardSnapshot(snapshot.docs, currentUserId, sortBy);
+    const sortField = getLeaderboardSortField(sortBy);
+    const pubCol = collection(db, 'publicProfiles');
+    const snapshot = await fastGetDocs(
+      query(pubCol, orderBy(sortField, 'desc'), limit(5)),
+      `lb_pub_${sortBy}`
+    );
+    const topUsers = snapshot.docs.map((docSnap, idx) =>
+      mapPublicProfileToLeaderboardUser(docSnap, idx + 1, currentUserId)
+    );
+    const { totalParticipants, currentUserRank } = await fetchLeaderboardMeta(
+      topUsers,
+      currentUserId,
+      sortBy
+    );
+    const result: LeaderboardResult = {
+      topUsers,
+      currentUserRank,
+      totalParticipants,
+      lastUpdated: getISTTimeString(),
+    };
     writeLocalCache(`uquiz_swr_lb_${sortBy}`, result);
     return result;
   } catch (error) {
-    handleFirestoreError(error, OperationType.LIST, 'users');
+    handleFirestoreError(error, OperationType.LIST, 'publicProfiles');
     return (
       getCachedLeaderboard(sortBy) || {
         topUsers: [],
@@ -2362,24 +2559,24 @@ export const sendP2PMessage = async (params: {
     read: false
   };
 
-  // Save message in subcollection
-  const msgRef = doc(db, 'p2pConversations', conversationId, 'messages', messageId);
-  await setDoc(msgRef, sanitizeForFirestore(messageData));
-
-  // Update conversation parent metadata
-  const convRef = doc(db, 'p2pConversations', conversationId);
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
   const preview = imageUrl ? (trimmed ? `📷 ${trimmed}` : '📷 Image Attachment') : trimmed;
-  await setDoc(convRef, {
+
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'p2pConversations', conversationId, 'messages', messageId), sanitizeForFirestore(messageData));
+  batch.set(doc(db, 'p2pConversations', conversationId), {
     id: conversationId,
     participantIds: [currentUser.uid, peerUser.uid],
     lastMessage: preview.slice(0, 100),
     lastMessageSenderId: currentUser.uid,
-    lastMessageTimestamp: Date.now(),
-    updatedAt: new Date().toISOString(),
+    lastMessageTimestamp: nowMs,
+    updatedAt: nowIso,
     unreadCounts: {
       [peerUser.uid]: increment(1)
     }
   }, { merge: true });
+  await batch.commit();
 
   // Record chat interaction attendance
   recordAttendance(currentUser, 'chat_interaction', {
@@ -2398,6 +2595,7 @@ export const listenToP2PConversations = (
     const q = query(
       colRef,
       where('participantIds', 'array-contains', userId),
+      orderBy('lastMessageTimestamp', 'desc'),
       limit(50)
     );
 
@@ -2406,8 +2604,6 @@ export const listenToP2PConversations = (
       snap.forEach((d) => {
         list.push({ ...d.data(), id: d.id } as P2PConversation);
       });
-      // Sort client-side by lastMessageTimestamp descending
-      list.sort((a, b) => (b.lastMessageTimestamp || 0) - (a.lastMessageTimestamp || 0));
       callback(list);
     }, (err) => {
       console.warn('P2P Conversations listener error:', err);
@@ -2563,38 +2759,47 @@ export const searchScholars = async (
     const results: UserProfile[] = [];
     const seenUids = new Set<string>([currentUserId]);
 
-    // Search users by usernameLower
-    const usersCol = collection(db, 'users');
+    // Search non-PII publicProfiles by usernameLower prefix
+    const pubCol = collection(db, 'publicProfiles');
     const q1 = query(
-      usersCol,
+      pubCol,
       where('usernameLower', '>=', term),
       where('usernameLower', '<=', term + '\uf8ff'),
-      limit(10)
+      limit(12)
     );
     const snap1 = await getDocs(q1);
     snap1.forEach((d) => {
       if (!seenUids.has(d.id)) {
         seenUids.add(d.id);
-        results.push({ ...d.data(), uid: d.id } as UserProfile);
+        const data = d.data();
+        results.push({
+          uid: d.id,
+          displayName: data.displayName || 'Scholar',
+          username: data.username || undefined,
+          usernameLower: data.usernameLower || undefined,
+          photoURL: data.photoURL || null,
+          currentStreak: extractNumericStat(data.currentStreak, 1),
+          email: null
+        });
       }
     });
 
-    // Also check attendance recent check-ins if few results
+    // Fallback: match display name prefix among top recent public profiles
     if (results.length < 8) {
-      const attCol = collection(db, 'attendance');
-      const q2 = query(attCol, orderBy('timestamp', 'desc'), limit(30));
-      const snap2 = await getDocs(q2);
+      const q2 = query(pubCol, orderBy('updatedAt', 'desc'), limit(30));
+      const snap2 = await fastGetDocs(q2, 'recent_pub_profiles');
       snap2.forEach((d) => {
-        const att = d.data();
-        if (att.userId && !seenUids.has(att.userId)) {
-          const matchName = (att.displayName || '').toLowerCase().includes(term);
+        if (!seenUids.has(d.id)) {
+          const data = d.data();
+          const matchName = (data.displayName || '').toLowerCase().includes(term);
           if (matchName) {
-            seenUids.add(att.userId);
+            seenUids.add(d.id);
             results.push({
-              uid: att.userId,
-              displayName: att.displayName,
-              photoURL: att.photoURL,
-              currentStreak: att.currentStreak,
+              uid: d.id,
+              displayName: data.displayName || 'Scholar',
+              username: data.username || undefined,
+              photoURL: data.photoURL || null,
+              currentStreak: extractNumericStat(data.currentStreak, 1),
               email: null
             });
           }
@@ -2614,47 +2819,26 @@ export const getRecentActiveScholars = async (
   limitCount: number = 15
 ): Promise<UserProfile[]> => {
   try {
-    const attCol = collection(db, 'attendance');
-    const q = query(attCol, orderBy('timestamp', 'desc'), limit(35));
-    const snap = await fastGetDocs(q, 'recent_scholars');
+    const pubCol = collection(db, 'publicProfiles');
+    const q = query(pubCol, orderBy('totalScore', 'desc'), limit(limitCount + 5));
+    const snap = await fastGetDocs(q, 'recent_scholars_pub');
     const scholars: UserProfile[] = [];
-    const seenUids = new Set<string>([currentUserId]);
-
     for (const d of snap.docs) {
+      if (d.id === currentUserId) continue;
       const data = d.data();
-      if (data.userId && !seenUids.has(data.userId)) {
-        seenUids.add(data.userId);
-        scholars.push({
-          uid: data.userId,
-          displayName: data.displayName || 'Scholar',
-          photoURL: data.photoURL || null,
-          currentStreak: data.currentStreak || 1,
-          email: null
-        });
-        if (scholars.length >= limitCount) break;
-      }
+      scholars.push({
+        uid: d.id,
+        displayName: data.displayName || 'Scholar',
+        username: data.username || undefined,
+        photoURL: data.photoURL || null,
+        currentStreak: extractNumericStat(data.currentStreak, 1),
+        email: null
+      });
+      if (scholars.length >= limitCount) break;
     }
-
-    // Parallelize username enrichment (eliminates N+1 sequential latency)
-    await Promise.all(
-      scholars.map(async (s) => {
-        try {
-          const uSnap = await fastGetDoc(doc(db, 'users', s.uid));
-          if (uSnap.exists()) {
-            const uData = uSnap.data();
-            if (uData.username) {
-              s.username = uData.username;
-            }
-          }
-        } catch {
-          // continue
-        }
-      })
-    );
-
     return scholars;
   } catch (err) {
-    handleFirestoreError(err, OperationType.LIST, 'attendance');
+    handleFirestoreError(err, OperationType.LIST, 'publicProfiles');
     return [];
   }
 };
@@ -2763,17 +2947,13 @@ export const bulkUpdateFeatureMaintenanceMode = async (
  */
 export const adminDeleteUser = async (userId: string): Promise<void> => {
   try {
-    // Delete user doc
-    const userRef = doc(db, 'users', userId);
-    await deleteDoc(userRef);
-
-    // Delete attendance records for this user
-    const attCol = collection(db, 'attendance');
-    const q = query(attCol, where('userId', '==', userId));
-    const attSnap = await getDocs(q);
-    const batch = writeBatch(db);
-    attSnap.forEach(d => batch.delete(d.ref));
-    await batch.commit();
+    const ops: BatchOp[] = [
+      { kind: 'delete', ref: doc(db, 'users', userId) },
+      { kind: 'delete', ref: doc(db, 'publicProfiles', userId) },
+    ];
+    const attSnap = await getDocs(query(collection(db, 'attendance'), where('userId', '==', userId)));
+    attSnap.forEach((d) => ops.push({ kind: 'delete', ref: d.ref }));
+    await commitInBatches(ops);
   } catch (error) {
     console.error('Admin delete user error:', error);
     throw error;
@@ -2781,22 +2961,18 @@ export const adminDeleteUser = async (userId: string): Promise<void> => {
 };
 
 /**
- * Admin: Delete ALL users across the platform
+ * Admin: Delete ALL users and their public profiles in chunked batches
  */
 export const adminDeleteAllUsers = async (): Promise<number> => {
   try {
-    const usersCol = collection(db, 'users');
-    const snap = await getDocs(usersCol);
-    const batch = writeBatch(db);
-    let count = 0;
-    snap.forEach(d => {
-      batch.delete(d.ref);
-      count++;
+    const snap = await getDocs(collection(db, 'users'));
+    const ops: BatchOp[] = [];
+    snap.forEach((d) => {
+      ops.push({ kind: 'delete', ref: d.ref });
+      ops.push({ kind: 'delete', ref: doc(db, 'publicProfiles', d.id) });
     });
-    if (count > 0) {
-      await batch.commit();
-    }
-    return count;
+    await commitInBatches(ops);
+    return snap.size;
   } catch (error) {
     console.error('Admin delete all users error:', error);
     throw error;
@@ -2817,22 +2993,14 @@ export const adminDeleteAttendanceRecord = async (recordId: string): Promise<voi
 };
 
 /**
- * Admin: Delete ALL attendance records
+ * Admin: Delete ALL attendance records in chunked batches
  */
 export const adminDeleteAllAttendanceRecords = async (): Promise<number> => {
   try {
-    const col = collection(db, 'attendance');
-    const snap = await getDocs(col);
-    const batch = writeBatch(db);
-    let count = 0;
-    snap.forEach(d => {
-      batch.delete(d.ref);
-      count++;
-    });
-    if (count > 0) {
-      await batch.commit();
-    }
-    return count;
+    const snap = await getDocs(collection(db, 'attendance'));
+    const ops: BatchOp[] = snap.docs.map((d) => ({ kind: 'delete', ref: d.ref }));
+    await commitInBatches(ops);
+    return ops.length;
   } catch (error) {
     console.error('Admin delete all attendance error:', error);
     throw error;
@@ -2853,22 +3021,14 @@ export const adminDeleteSharedQuiz = async (quizId: string): Promise<void> => {
 };
 
 /**
- * Admin: Delete ALL shared challenge quizzes
+ * Admin: Delete ALL shared challenge quizzes in chunked batches
  */
 export const adminDeleteAllSharedQuizzes = async (): Promise<number> => {
   try {
-    const col = collection(db, 'sharedQuizzes');
-    const snap = await getDocs(col);
-    const batch = writeBatch(db);
-    let count = 0;
-    snap.forEach(d => {
-      batch.delete(d.ref);
-      count++;
-    });
-    if (count > 0) {
-      await batch.commit();
-    }
-    return count;
+    const snap = await getDocs(collection(db, 'sharedQuizzes'));
+    const ops: BatchOp[] = snap.docs.map((d) => ({ kind: 'delete', ref: d.ref }));
+    await commitInBatches(ops);
+    return ops.length;
   } catch (error) {
     console.error('Admin delete all shared quizzes error:', error);
     throw error;
@@ -2876,22 +3036,14 @@ export const adminDeleteAllSharedQuizzes = async (): Promise<number> => {
 };
 
 /**
- * Admin: Delete ALL public chat messages
+ * Admin: Delete ALL public chat messages in chunked batches
  */
 export const adminDeleteAllPublicChatMessages = async (): Promise<number> => {
   try {
-    const col = collection(db, 'publicChat');
-    const snap = await getDocs(col);
-    const batch = writeBatch(db);
-    let count = 0;
-    snap.forEach(d => {
-      batch.delete(d.ref);
-      count++;
-    });
-    if (count > 0) {
-      await batch.commit();
-    }
-    return count;
+    const snap = await getDocs(collection(db, 'publicChat'));
+    const ops: BatchOp[] = snap.docs.map((d) => ({ kind: 'delete', ref: d.ref }));
+    await commitInBatches(ops);
+    return ops.length;
   } catch (error) {
     console.error('Admin delete all public chat error:', error);
     throw error;
@@ -2899,27 +3051,43 @@ export const adminDeleteAllPublicChatMessages = async (): Promise<number> => {
 };
 
 /**
- * Admin: Reset all scholar statistics and leaderboard scores
+ * Admin: Reset all scholar statistics and leaderboard scores across users & publicProfiles
  */
 export const adminResetAllLeaderboards = async (): Promise<number> => {
   try {
-    const usersCol = collection(db, 'users');
-    const snap = await getDocs(usersCol);
-    const batch = writeBatch(db);
-    let count = 0;
-    snap.forEach(d => {
-      batch.update(d.ref, {
-        totalScore: 0,
-        quizzesCompleted: 0,
-        totalQuestionsAnswered: 0,
-        currentStreak: 0
+    const snap = await getDocs(collection(db, 'users'));
+    const ops: BatchOp[] = [];
+    const nowIso = new Date().toISOString();
+    snap.forEach((d) => {
+      ops.push({
+        kind: 'set',
+        ref: d.ref,
+        data: {
+          totalScore: 0,
+          quizzesCompleted: 0,
+          totalQuestionsAnswered: 0,
+          currentStreak: 0,
+          updatedAt: nowIso
+        },
+        merge: true,
       });
-      count++;
+      ops.push({
+        kind: 'set',
+        ref: doc(db, 'publicProfiles', d.id),
+        data: {
+          uid: d.id,
+          totalScore: 0,
+          quizzesCompleted: 0,
+          totalQuestionsAnswered: 0,
+          accuracy: 0,
+          currentStreak: 0,
+          updatedAt: nowIso
+        },
+        merge: true,
+      });
     });
-    if (count > 0) {
-      await batch.commit();
-    }
-    return count;
+    await commitInBatches(ops);
+    return snap.size;
   } catch (error) {
     console.error('Admin reset leaderboards error:', error);
     throw error;
@@ -3054,17 +3222,17 @@ export const listenToUserFeedbacks = (
  * Admin: Real-time listener for ALL submitted feedbacks & bug reports
  */
 export const listenToAllFeedbacksForAdmin = (
-  callback: (feedbacks: UserFeedback[]) => void
+  callback: (feedbacks: UserFeedback[]) => void,
+  limitCount: number = 100
 ): Unsubscribe => {
   try {
     const colRef = collection(db, 'feedbacks');
-    return onSnapshot(query(colRef, limit(200)), (snapshot) => {
+    return onSnapshot(query(colRef, orderBy('timestamp', 'desc'), limit(limitCount)), (snapshot) => {
       const list: UserFeedback[] = [];
       snapshot.forEach(d => {
         const data = d.data() as UserFeedback;
         list.push({ ...data, id: data.id || d.id });
       });
-      list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
       callback(list);
     }, (err) => {
       handleFirestoreError(err, OperationType.LIST, 'feedbacks');
@@ -3078,18 +3246,18 @@ export const listenToAllFeedbacksForAdmin = (
 };
 
 /**
- * Admin: Fetch all submitted feedbacks
+ * Admin: Fetch recent submitted feedbacks
  */
-export const fetchAllFeedbacksForAdmin = async (): Promise<UserFeedback[]> => {
+export const fetchAllFeedbacksForAdmin = async (limitCount: number = 100): Promise<UserFeedback[]> => {
   try {
     const colRef = collection(db, 'feedbacks');
-    const snapshot = await fastGetDocs(query(colRef, limit(200)), 'admin_feedbacks');
+    const snapshot = await fastGetDocs(query(colRef, orderBy('timestamp', 'desc'), limit(limitCount)), `admin_feedbacks_${limitCount}`);
     const list: UserFeedback[] = [];
     snapshot.forEach(d => {
       const data = d.data() as UserFeedback;
       list.push({ ...data, id: data.id || d.id });
     });
-    return list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+    return list;
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, 'feedbacks');
     return [];
@@ -3142,18 +3310,10 @@ export const adminDeleteFeedback = async (feedbackId: string): Promise<void> => 
  */
 export const adminDeleteAllFeedbacks = async (): Promise<number> => {
   try {
-    const colRef = collection(db, 'feedbacks');
-    const snap = await getDocs(colRef);
-    const batch = writeBatch(db);
-    let count = 0;
-    snap.forEach(d => {
-      batch.delete(d.ref);
-      count++;
-    });
-    if (count > 0) {
-      await batch.commit();
-    }
-    return count;
+    const snap = await getDocs(collection(db, 'feedbacks'));
+    const ops: BatchOp[] = snap.docs.map((d) => ({ kind: 'delete', ref: d.ref }));
+    await commitInBatches(ops);
+    return ops.length;
   } catch (error) {
     console.error('Failed to delete all feedbacks:', error);
     throw error;
@@ -3161,25 +3321,15 @@ export const adminDeleteAllFeedbacks = async (): Promise<number> => {
 };
 
 /**
- * Admin: Purge only resolved / closed feedback records
+ * Admin: Purge only resolved / closed feedback records via filtered query
  */
 export const adminPurgeResolvedFeedbacks = async (): Promise<number> => {
   try {
     const colRef = collection(db, 'feedbacks');
-    const snap = await getDocs(colRef);
-    const batch = writeBatch(db);
-    let count = 0;
-    snap.forEach(d => {
-      const data = d.data() as UserFeedback;
-      if (data.status === 'resolved' || data.status === 'closed') {
-        batch.delete(d.ref);
-        count++;
-      }
-    });
-    if (count > 0) {
-      await batch.commit();
-    }
-    return count;
+    const snap = await getDocs(query(colRef, where('status', 'in', ['resolved', 'closed'])));
+    const ops: BatchOp[] = snap.docs.map((d) => ({ kind: 'delete', ref: d.ref }));
+    await commitInBatches(ops);
+    return ops.length;
   } catch (error) {
     console.error('Failed to purge resolved feedbacks:', error);
     throw error;
@@ -3234,17 +3384,17 @@ export const reportSecurityIncident = async (
  * Admin: Real-time listener for all security incidents & anti-tamper alerts
  */
 export const listenToSecurityAlertsForAdmin = (
-  callback: (incidents: SecurityIncident[]) => void
+  callback: (incidents: SecurityIncident[]) => void,
+  limitCount: number = 100
 ): Unsubscribe => {
   try {
     const colRef = collection(db, 'securityAlerts');
-    return onSnapshot(query(colRef, limit(200)), (snapshot) => {
+    return onSnapshot(query(colRef, orderBy('timestamp', 'desc'), limit(limitCount)), (snapshot) => {
       const list: SecurityIncident[] = [];
       snapshot.forEach(d => {
         const data = d.data() as SecurityIncident;
         list.push({ ...data, id: data.id || d.id });
       });
-      list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
       callback(list);
     }, (err) => {
       console.warn('listenToSecurityAlertsForAdmin snapshot notice:', err);
@@ -3260,18 +3410,17 @@ export const listenToSecurityAlertsForAdmin = (
 export const listenToSecurityAlerts = listenToSecurityAlertsForAdmin;
 
 /**
- * Admin: Fetch all security alerts
+ * Admin: Fetch recent security alerts
  */
-export const fetchAllSecurityAlertsForAdmin = async (): Promise<SecurityIncident[]> => {
+export const fetchAllSecurityAlertsForAdmin = async (limitCount: number = 100): Promise<SecurityIncident[]> => {
   try {
     const colRef = collection(db, 'securityAlerts');
-    const snapshot = await fastGetDocs(query(colRef, limit(200)), 'admin_security_alerts');
+    const snapshot = await fastGetDocs(query(colRef, orderBy('timestamp', 'desc'), limit(limitCount)), `admin_sec_${limitCount}`);
     const list: SecurityIncident[] = [];
     snapshot.forEach(d => {
       const data = d.data() as SecurityIncident;
       list.push({ ...data, id: data.id || d.id });
     });
-    list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     return list;
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, 'securityAlerts');
@@ -3328,18 +3477,10 @@ export const adminDeleteSecurityAlert = async (alertId: string): Promise<void> =
  */
 export const adminDeleteAllSecurityAlerts = async (): Promise<number> => {
   try {
-    const colRef = collection(db, 'securityAlerts');
-    const snap = await getDocs(colRef);
-    const batch = writeBatch(db);
-    let count = 0;
-    snap.forEach(d => {
-      batch.delete(d.ref);
-      count++;
-    });
-    if (count > 0) {
-      await batch.commit();
-    }
-    return count;
+    const snap = await getDocs(collection(db, 'securityAlerts'));
+    const ops: BatchOp[] = snap.docs.map((d) => ({ kind: 'delete', ref: d.ref }));
+    await commitInBatches(ops);
+    return ops.length;
   } catch (error) {
     console.error('Failed to delete all security alerts:', error);
     throw error;
@@ -3347,25 +3488,15 @@ export const adminDeleteAllSecurityAlerts = async (): Promise<number> => {
 };
 
 /**
- * Admin: Purge resolved or dismissed security alerts
+ * Admin: Purge resolved or dismissed security alerts via filtered query
  */
 export const adminPurgeResolvedSecurityAlerts = async (): Promise<number> => {
   try {
     const colRef = collection(db, 'securityAlerts');
-    const snap = await getDocs(colRef);
-    const batch = writeBatch(db);
-    let count = 0;
-    snap.forEach(d => {
-      const data = d.data() as SecurityIncident;
-      if (data.status === 'resolved' || data.status === 'dismissed') {
-        batch.delete(d.ref);
-        count++;
-      }
-    });
-    if (count > 0) {
-      await batch.commit();
-    }
-    return count;
+    const snap = await getDocs(query(colRef, where('status', 'in', ['resolved', 'dismissed'])));
+    const ops: BatchOp[] = snap.docs.map((d) => ({ kind: 'delete', ref: d.ref }));
+    await commitInBatches(ops);
+    return ops.length;
   } catch (error) {
     console.error('Failed to purge resolved security alerts:', error);
     throw error;

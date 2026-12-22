@@ -1,5 +1,5 @@
-import { runCatalogSyncPipeline } from './_catalogSyncEngine';
-import { isRateLimitError } from './_geminiModels';
+import { runCatalogSyncPipeline } from './_catalogSyncEngine.js';
+import { isRateLimitError } from './_geminiModels.js';
 
 export const config = {
   api: {

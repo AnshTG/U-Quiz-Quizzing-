@@ -1,5 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
-import { scrapeWebpageFull } from './_webpageScraper';
+import { scrapeWebpageFull } from './_webpageScraper.js';
 
 export const config = {
   api: {

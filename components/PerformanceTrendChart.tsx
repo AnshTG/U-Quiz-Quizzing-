@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import {
   ResponsiveContainer,
   AreaChart,
@@ -10,9 +10,11 @@ import {
   ReferenceLine
 } from 'recharts';
 import { QuizResultRecord, UserProfile } from '../types';
-import { getCachedUserHistory, subscribeToUserQuizHistory } from '../services/firebase';
+import { getCachedUserHistory } from '../services/firebase';
 import { useAppTheme } from '../services/theme';
-import { TrendingUp, Award, Clock, Sparkles, Activity, History } from 'lucide-react';
+import { TrendingUp, Clock } from 'lucide-react';
+
+const LOCAL_HISTORY_KEY = 'uquiz_ncert_history_v1';
 
 interface PerformanceTrendChartProps {
   currentSession?: {
@@ -34,49 +36,29 @@ export const PerformanceTrendChart: React.FC<PerformanceTrendChartProps> = ({
   history: propHistory = []
 }) => {
   const { isDark } = useAppTheme();
-  const [sessions, setSessions] = useState<QuizResultRecord[]>(() => {
-    if (propHistory.length > 0) return propHistory;
-    return user?.uid ? getCachedUserHistory(user.uid) : [];
-  });
-  const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  // Load and subscribe in real-time to past quiz history
-  useEffect(() => {
+  // Reuse history passed down from App state without creating a duplicate Firestore listener
+  const sessions = useMemo<QuizResultRecord[]>(() => {
+    if (propHistory.length > 0) return propHistory;
     if (user?.uid) {
       const cached = getCachedUserHistory(user.uid);
-      if (cached.length > 0) {
-        setSessions(cached);
-        setIsLoading(false);
-      } else {
-        setIsLoading(true);
-      }
-      const unsubscribe = subscribeToUserQuizHistory(user.uid, (cloudHistory) => {
-        setSessions(cloudHistory);
-        setIsLoading(false);
-      });
-      return () => unsubscribe();
-    } else {
-      // Local fallback from localStorage
-      try {
-        const stored = localStorage.getItem('uquiz_assessment_history');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed)) {
-            setSessions(parsed);
-          }
-        }
-      } catch (e) {
-        console.warn('Could not read local history:', e);
-      }
+      if (cached.length > 0) return cached;
     }
-  }, [user?.uid]);
+    try {
+      const stored = localStorage.getItem(LOCAL_HISTORY_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+    return [];
+  }, [propHistory, user?.uid]);
 
-  // Combine and sort up to 10 most recent sessions
   let allRecords: QuizResultRecord[] = [...sessions];
 
-  // If current session is provided and not yet in the list, synthesize/prepend it
   if (currentSession && (allRecords.length === 0 || allRecords[0]?.score !== currentSession.score || allRecords[0]?.total !== currentSession.total)) {
-    // Only include if not duplicate of first record
     const isAlreadyFirst = allRecords[0] && Math.abs(new Date(allRecords[0].date).getTime() - currentSession.timestamp) < 5000;
     if (!isAlreadyFirst) {
       allRecords = [{
@@ -98,34 +80,28 @@ export const PerformanceTrendChart: React.FC<PerformanceTrendChartProps> = ({
     }
   }
 
-  // Take last 10 quiz sessions in chronological order (oldest to newest for trendline)
   const recentSessions = allRecords.slice(0, 10).reverse();
 
   if (recentSessions.length === 0) {
     return null;
   }
 
-  // Format data points for Recharts
   const chartData = recentSessions.map((session, index) => {
     const accuracy = session.total > 0 ? Math.round((session.score / session.total) * 100) : 0;
     const dateObj = new Date(session.date);
     const dateFormatted = dateObj.toLocaleDateString([], { month: 'short', day: 'numeric' });
-    const timeFormatted = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const isLast = index === recentSessions.length - 1;
 
     return {
       sessionNumber: index + 1,
-      name: isLast ? 'Current' : `Quiz #${index + 1}`,
-      shortLabel: `#${index + 1}`,
+      name: isLast ? 'Current' : `#${index + 1}`,
       date: dateFormatted,
-      time: timeFormatted,
       subject: session.config?.subject || 'General Assessment',
       grade: session.config?.class || '',
       score: session.score,
       total: session.total,
       accuracy,
       timeSpentSeconds: session.timeSpentSeconds || 0,
-      topics: session.config?.topics?.join(', ') || 'All topics',
       isCurrent: isLast
     };
   });
@@ -144,29 +120,29 @@ export const PerformanceTrendChart: React.FC<PerformanceTrendChartProps> = ({
     if (active && payload && payload.length) {
       const data = payload[0].payload;
       return (
-        <div className="p-3 bg-white dark:bg-slate-950/95 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl backdrop-blur-md text-xs space-y-1.5 min-w-[180px] z-50 animate-in fade-in zoom-in-95 duration-100">
+        <div className="p-3 bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg text-xs space-y-1.5 min-w-[175px]">
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-1.5">
             <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-              <span className={`w-2 h-2 rounded-full ${data.isCurrent ? 'bg-amber-400' : 'bg-emerald-500 dark:bg-emerald-400'}`} />
+              <span className={`w-2 h-2 rounded-full ${data.isCurrent ? 'bg-emerald-500' : 'bg-slate-400 dark:bg-slate-500'}`} />
               {data.name}
             </span>
             <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{data.date}</span>
           </div>
-          <div className="text-slate-700 dark:text-slate-300 font-semibold truncate">
+          <div className="text-slate-700 dark:text-slate-300 font-medium truncate">
             {data.grade} {data.subject}
           </div>
-          <div className="flex items-center justify-between pt-1">
-            <span className="text-slate-500 dark:text-slate-400">Score Achieved:</span>
-            <span className="font-mono font-bold text-amber-600 dark:text-amber-400">{data.score}/{data.total}</span>
+          <div className="flex items-center justify-between pt-0.5 tabular-nums">
+            <span className="text-slate-500 dark:text-slate-400">Score</span>
+            <span className="font-mono font-bold text-slate-900 dark:text-white">{data.score}/{data.total}</span>
           </div>
-          <div className="flex items-center justify-between">
-            <span className="text-slate-500 dark:text-slate-400">Accuracy Rate:</span>
-            <span className="font-mono font-black text-emerald-600 dark:text-emerald-400 text-sm">{data.accuracy}%</span>
+          <div className="flex items-center justify-between tabular-nums">
+            <span className="text-slate-500 dark:text-slate-400">Accuracy</span>
+            <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">{data.accuracy}%</span>
           </div>
           {data.timeSpentSeconds > 0 && (
-            <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-0.5 border-t border-slate-200 dark:border-slate-800/60">
-              <span className="flex items-center gap-1"><Clock className="w-3 h-3 text-cyan-600 dark:text-cyan-400" /> Time:</span>
-              <span className="font-mono text-cyan-700 dark:text-cyan-300">{Math.floor(data.timeSpentSeconds / 60)}m {data.timeSpentSeconds % 60}s</span>
+            <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1 border-t border-slate-200 dark:border-slate-800 tabular-nums">
+              <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> Time</span>
+              <span className="font-mono">{Math.floor(data.timeSpentSeconds / 60)}m {data.timeSpentSeconds % 60}s</span>
             </div>
           )}
         </div>
@@ -176,40 +152,35 @@ export const PerformanceTrendChart: React.FC<PerformanceTrendChartProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 sm:p-7 space-y-5 shadow-sm dark:shadow-none">
+    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-5 sm:p-6 space-y-5">
       {/* Chart Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
-              <TrendingUp className="w-4 h-4" />
-            </div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display">
-              10-Session Performance Trajectory
+            <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <h3 className="text-base font-bold text-slate-900 dark:text-white font-display">
+              10-Session Performance Trend
             </h3>
-            <span className="text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-              &middot; Live
-            </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Real-time accuracy % progression across your last {chartData.length} completed NCERT quizzes.
+            Accuracy progression across your last {chartData.length} completed NCERT assessments.
           </p>
         </div>
 
-        {/* Highlight Stats Strip */}
-        <div className="flex items-center gap-2.5 bg-slate-50 dark:bg-[#111722] p-1.5 px-3 rounded-lg border border-slate-200 dark:border-slate-800 w-fit tabular-nums">
-          <div className="text-center px-2">
+        {/* Flat Stats Strip */}
+        <div className="flex items-center gap-3 bg-slate-50 dark:bg-[#111722] px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 w-fit tabular-nums">
+          <div className="text-center px-1.5">
             <span className="text-[10px] text-slate-500 block uppercase font-mono">Average</span>
-            <span className="text-xs font-bold text-slate-800 dark:text-slate-200 font-mono">{averageAccuracy}%</span>
+            <span className="text-xs font-bold text-slate-900 dark:text-white font-mono">{averageAccuracy}%</span>
           </div>
-          <div className="w-px h-6 bg-slate-200 dark:bg-slate-800" />
-          <div className="text-center px-2">
+          <div className="w-px h-6 bg-slate-200 dark:bg-slate-700" />
+          <div className="text-center px-1.5">
             <span className="text-[10px] text-slate-500 block uppercase font-mono">Peak</span>
-            <span className="text-xs font-black text-amber-600 dark:text-amber-400 font-mono">{highestAccuracy}%</span>
+            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 font-mono">{highestAccuracy}%</span>
           </div>
-          <div className="w-px h-6 bg-slate-200 dark:bg-slate-800" />
-          <div className="text-center px-2">
-            <span className="text-[10px] text-slate-500 block uppercase font-mono">Trajectory</span>
+          <div className="w-px h-6 bg-slate-200 dark:bg-slate-700" />
+          <div className="text-center px-1.5">
+            <span className="text-[10px] text-slate-500 block uppercase font-mono">Delta</span>
             <span className={`text-xs font-bold font-mono ${trendDiff >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
               {trendDiff >= 0 ? `+${trendDiff}%` : `${trendDiff}%`}
             </span>
@@ -218,7 +189,7 @@ export const PerformanceTrendChart: React.FC<PerformanceTrendChartProps> = ({
       </div>
 
       {/* Chart Canvas */}
-      <div className="h-56 sm:h-64 w-full pt-2">
+      <div className="h-56 sm:h-64 w-full pt-1">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={chartData}
@@ -248,13 +219,13 @@ export const PerformanceTrendChart: React.FC<PerformanceTrendChartProps> = ({
 
             <ReferenceLine
               y={averageAccuracy}
-              stroke="#eab308"
+              stroke={isDark ? '#64748b' : '#94a3b8'}
               strokeDasharray="4 4"
-              opacity={0.7}
+              opacity={0.8}
               label={{
-                value: `Avg: ${averageAccuracy}%`,
+                value: `Avg ${averageAccuracy}%`,
                 position: 'right',
-                fill: isDark ? '#eab308' : '#b45309',
+                fill: isDark ? '#94a3b8' : '#475569',
                 fontSize: 10
               }}
             />
@@ -263,20 +234,20 @@ export const PerformanceTrendChart: React.FC<PerformanceTrendChartProps> = ({
               type="monotone"
               dataKey="accuracy"
               stroke="#10b981"
-              strokeWidth={3}
-              fillOpacity={0.14}
+              strokeWidth={2.5}
+              fillOpacity={0.12}
               fill="#10b981"
               activeDot={{
-                r: 6,
+                r: 5,
                 fill: '#10b981',
-                stroke: isDark ? '#07090E' : '#FFFFFF',
-                strokeWidth: 3
+                stroke: isDark ? '#0D1117' : '#FFFFFF',
+                strokeWidth: 2
               }}
               dot={{
-                r: 3.5,
+                r: 3,
                 fill: '#10b981',
                 strokeWidth: 1,
-                stroke: isDark ? '#07090E' : '#FFFFFF'
+                stroke: isDark ? '#0D1117' : '#FFFFFF'
               }}
             />
           </AreaChart>
@@ -284,19 +255,16 @@ export const PerformanceTrendChart: React.FC<PerformanceTrendChartProps> = ({
       </div>
 
       {/* Footer Insight Note */}
-      <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800/60 text-[11px] text-slate-600 dark:text-slate-400">
-        <div className="flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-          <span>
-            {latestAccuracy >= 80 
-              ? 'Outstanding performance trajectory! Keep up the mastery.' 
-              : latestAccuracy >= 50
-              ? 'Steady progress. Reviewing missed questions will boost your mastery curve.'
-              : 'Focus on NCERT conceptual summaries to accelerate your accuracy rate.'}
-          </span>
-        </div>
-        <span className="font-mono text-slate-500 hidden sm:inline">
-          {chartData.length} of 10 Data Points Synchronized
+      <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
+        <span>
+          {latestAccuracy >= 80
+            ? 'Strong performance trend. Keep reinforcing core concepts.'
+            : latestAccuracy >= 50
+              ? 'Steady progress. Reviewing missed items will lift your accuracy.'
+              : 'Focus on chapter summaries to build conceptual accuracy.'}
+        </span>
+        <span className="font-mono text-slate-500 hidden sm:inline tabular-nums">
+          {chartData.length}/10 sessions
         </span>
       </div>
     </div>

@@ -1,19 +1,20 @@
 import type { IncomingMessage, ServerResponse } from 'http';
 import express from 'express';
 import { GoogleGenAI, Type, ThinkingLevel } from '@google/genai';
-import { scrapeWebpageFull } from './_webpageScraper';
-import { runCatalogSyncPipeline } from './_catalogSyncEngine';
-import diagramImageHandler from './diagram-image';
-import { generateContextualFollowUps } from './_chatFollowups';
+import { scrapeWebpageFull } from './_webpageScraper.js';
+import { runCatalogSyncPipeline } from './_catalogSyncEngine.js';
+import diagramImageHandler from './diagram-image.js';
+import { generateContextualFollowUps } from './_chatFollowups.js';
 import {
+  formatGeminiHttpError,
   generateQuizQuestions,
   validateQuizConfig,
-} from './_quizGenerator';
+} from './_quizGenerator.js';
 import {
   getOrderedCandidateModels,
   isTransientDemandError as sharedIsTransientDemandError,
   markModelRateLimited,
-} from './_geminiModels';
+} from './_geminiModels.js';
 
 const app = express();
 app.use(express.json({ limit: '50mb' }));
@@ -64,58 +65,6 @@ function getAIClient(): GoogleGenAI {
 }
 
 const isTransientDemandError = sharedIsTransientDemandError;
-
-function formatGeminiHttpError(err: any, fallbackMessage: string): { status: number; message: string } {
-  let rawMsg = String(err?.message || err || '').trim();
-  let code = Number(err?.status || err?.code || err?.response?.status || 0);
-
-  for (let depth = 0; depth < 3; depth++) {
-    const jsonMatch = rawMsg.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) break;
-    try {
-      const parsed = JSON.parse(jsonMatch[0]);
-      if (parsed?.error) {
-        if (parsed.error.code && !code) code = Number(parsed.error.code);
-        if (typeof parsed.error.message === 'string' && parsed.error.message.trim()) {
-          rawMsg = parsed.error.message.trim();
-          continue;
-        }
-      } else if (typeof parsed?.message === 'string' && parsed.message.trim()) {
-        if (parsed.code && !code) code = Number(parsed.code);
-        rawMsg = parsed.message.trim();
-        continue;
-      }
-    } catch {
-      break;
-    }
-    break;
-  }
-
-  const lower = rawMsg.toLowerCase();
-  if (
-    code === 503 ||
-    lower.includes('503') ||
-    lower.includes('high demand') ||
-    lower.includes('unavailable') ||
-    lower.includes('overloaded') ||
-    lower.includes('spikes in demand')
-  ) {
-    return {
-      status: 503,
-      message: 'Error 503 (High Demand): Service is experiencing temporary high demand. Please retry in a few seconds.',
-    };
-  }
-  if (code === 429 || lower.includes('429') || lower.includes('resource_exhausted') || lower.includes('quota')) {
-    return {
-      status: 429,
-      message: 'Rate limit reached (Error 429). Please wait a moment and try again.',
-    };
-  }
-  return {
-    status: code >= 400 && code < 600 ? code : 500,
-    message: rawMsg || fallbackMessage,
-  };
-}
 
 // Health check endpoint (handles both /api/health and /health)
 app.get(['/api/health', '/health'], (_req, res) => {

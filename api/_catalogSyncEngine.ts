@@ -5,7 +5,7 @@ import {
   getOrderedCandidateModels,
   isTransientDemandError,
   markModelRateLimited,
-} from './_geminiModels';
+} from './_geminiModels.js';
 
 export const SOURCE_CATALOG_URL = 'https://ncert-books.vercel.app';
 const TMP_CACHE_FILE = '/tmp/uquiz_senior_catalogue_sync_cache.json';

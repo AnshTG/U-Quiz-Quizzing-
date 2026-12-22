@@ -3,7 +3,7 @@ import {
   getOrderedCandidateModels,
   isTransientDemandError as sharedIsTransientDemandError,
   markModelRateLimited,
-} from './_geminiModels';
+} from './_geminiModels.js';
 
 export const config = {
   api: {

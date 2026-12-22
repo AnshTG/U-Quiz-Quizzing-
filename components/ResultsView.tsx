@@ -517,13 +517,13 @@ export const ResultsView: React.FC<ResultsViewProps> = ({
             <span>Save Solution Rationale Image</span>
           </button>
 
-          {/* Store Quiz to Cloud Vault (50 limit) */}
+          {/* Store Quiz to Cloud Vault (10 limit) */}
           <button
             onClick={() => setIsSaveQuizModalOpen(true)}
             className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-slate-50 dark:bg-[#111722] hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-colors cursor-pointer whitespace-nowrap"
           >
-            <Database className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-            <span>Store Quiz to Cloud Vault (Max 50)</span>
+            <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span>Store Quiz to Cloud Vault (Max 10)</span>
           </button>
 
           {/* Share Quiz Challenge Link for friends to play */}

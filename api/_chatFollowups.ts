@@ -1,5 +1,5 @@
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
-import { getOrderedCandidateModels, markModelRateLimited } from './_geminiModels';
+import { getOrderedCandidateModels, markModelRateLimited } from './_geminiModels.js';
 
 export interface ChatFollowUpItem {
   label: string;

@@ -69,20 +69,20 @@ export const SaveQuizModal: React.FC<SaveQuizModalProps> = ({
 
         {/* Modal Header */}
         <div className="flex items-center gap-3">
-          <div className="p-3 rounded-2xl bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-400 border border-purple-500/30">
-            <Database className="w-6 h-6" />
+          <div className="p-2.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25">
+            <Database className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-lg font-bold font-display text-slate-900 dark:text-white">
-                Store Quiz to Cloud Vault
+                Save to Cloud Vault
               </h3>
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/15 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300">
-                Max 50 Slots
+              <span className="text-[11px] font-mono font-semibold text-emerald-600 dark:text-emerald-400">
+                Max {MAX_CLOUD_QUIZZES_LIMIT}
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Save this {questions.length}-question assessment to your personal cloud repository.
+              Save this {questions.length}-question assessment to your personal cloud vault.
             </p>
           </div>
         </div>
@@ -127,7 +127,7 @@ export const SaveQuizModal: React.FC<SaveQuizModalProps> = ({
                 onChange={(e) => setTitle(e.target.value)}
                 required
                 maxLength={100}
-                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-purple-500 dark:focus:border-purple-400 transition-colors"
+                className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 transition-colors"
               />
             </div>
 
@@ -140,18 +140,17 @@ export const SaveQuizModal: React.FC<SaveQuizModalProps> = ({
                 onChange={(e) => setDescription(e.target.value)}
                 rows={2}
                 maxLength={200}
-                className="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-purple-500 dark:focus:border-purple-400 transition-colors resize-none"
+                className="w-full px-3.5 py-2 bg-slate-50 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 rounded-lg text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:border-emerald-500 transition-colors resize-none"
               />
             </div>
 
-            {/* Parameter Preview Pill */}
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-[11px] flex flex-wrap gap-2 text-slate-600 dark:text-slate-400 font-mono">
+            <div className="p-3 rounded-lg bg-slate-50 dark:bg-[#111722] border border-slate-200 dark:border-slate-800 text-[11px] flex flex-wrap gap-2 text-slate-600 dark:text-slate-400 font-mono">
               <span>{config.class}</span>
-              <span>•</span>
+              <span>&middot;</span>
               <span>{config.subject}</span>
-              <span>•</span>
+              <span>&middot;</span>
               <span>{questions.length} Questions</span>
-              <span>•</span>
+              <span>&middot;</span>
               <span>{config.strength}</span>
             </div>
 
@@ -159,14 +158,14 @@ export const SaveQuizModal: React.FC<SaveQuizModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs transition-colors"
+                className="flex-1 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-[#111722] dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSaving}
-                className="flex-1 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 dark:bg-purple-500 dark:hover:bg-purple-400 text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                className="flex-1 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 disabled:opacity-60 cursor-pointer whitespace-nowrap"
               >
                 {isSaving ? (
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

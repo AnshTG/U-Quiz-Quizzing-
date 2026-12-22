@@ -4,8 +4,8 @@ import {
   isDailyQuotaError,
   isTransientDemandError as sharedIsTransientDemandError,
   markModelRateLimited,
-} from './_geminiModels';
-import { generateInternetImageQuestionsFirst } from './_webImageQuiz';
+} from './_geminiModels.js';
+import { generateInternetImageQuestionsFirst } from './_webImageQuiz.js';
 
 export interface QuizQuestionOutput {
   question: string;
@@ -165,9 +165,9 @@ export function cleanMathString(raw: string): string {
     .replace(/\u000c\s*rac\{/g, '\\frac{')
     .replace(/\u000c\s*orall\b/g, '\\forall')
     .replace(/\u000c/g, '')
-    .replace(/\u0009(ext|imes|heta|au|an|o|riangle|herefore|op)\b/g, '\\t$1')
+    .replace(/\u0009(ext|imes|heta|au|riangle|herefore)\b/g, '\\t$1')
     .replace(/\u000d(ho|ight|ightarrow|angle)\b/g, '\\r$1')
-    .replace(/\u0008(eta|egin|ar|oxed|ullet|f|ig)\b/g, '\\b$1')
+    .replace(/\u0008(eta|egin|ar|oxed|ullet)\b/g, '\\b$1')
     .replace(/\\f\s*\\frac\{/g, '\\frac{')
     .replace(/\/frac\{([^{}]+)\}\{([^{}]+)\}/gi, '\\frac{$1}{$2}')
     .replace(/\/f\{([^{}]+)\}\{([^{}]+)\}/gi, '\\frac{$1}{$2}')
@@ -498,6 +498,105 @@ function buildInteractionInput(config: any, prompt: string): any {
   ];
 }
 
+function deduplicateQuestions(items: QuizQuestionOutput[]): QuizQuestionOutput[] {
+  const seen = new Set<string>();
+  const unique: QuizQuestionOutput[] = [];
+  for (const item of items) {
+    const key = item.question.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    unique.push(item);
+  }
+  return unique;
+}
+
+async function generateTextBatch(
+  ai: GoogleGenAI,
+  config: any,
+  batchCount: number,
+  retryIncorrectItems: any[],
+  startedAt: number,
+  overallDeadlineMs: number,
+  batchLabel?: string
+): Promise<QuizQuestionOutput[]> {
+  const basePrompt = buildQuizPrompt(config, batchCount, retryIncorrectItems);
+  const prompt = batchLabel ? `${basePrompt}\n\nBATCH DIVERSITY NOTE: ${batchLabel}` : basePrompt;
+  const input = buildInteractionInput(config, prompt);
+
+  // Prioritize fast, reliable free-tier models with automatic cooldown-aware fallback
+  const candidateModels = getOrderedCandidateModels([
+    'gemini-3.5-flash-lite',
+    'gemini-helium',
+    'gemini-4-hydrogen',
+  ]);
+
+  let lastErr: any = null;
+
+  for (const model of candidateModels) {
+    const remainingBudget = overallDeadlineMs - (Date.now() - startedAt);
+    if (remainingBudget < 5000) break;
+
+    const baseTimeout = model === 'gemini-3.5-flash-lite' ? 22000 : 18000;
+    const perModelTimeout = Math.min(baseTimeout, remainingBudget);
+
+    const requestPayload: any = {
+      model,
+      input,
+      store: false,
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: QUIZ_RESPONSE_SCHEMA,
+      },
+    };
+
+    if (model === 'gemini-4-hydrogen' || model === 'gemini-helium') {
+      requestPayload.generation_config = { thinking_level: 'low' };
+    }
+
+    try {
+      const controller = new AbortController();
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
+      const interaction: any = await Promise.race([
+        ai.interactions.create(requestPayload, { signal: controller.signal } as any),
+        new Promise<never>((_, reject) => {
+          timeoutId = setTimeout(() => {
+            try {
+              controller.abort();
+            } catch {
+              // ignore abort error
+            }
+            reject(
+              new Error(`Timeout after ${Math.round(perModelTimeout / 1000)}s on ${model}`)
+            );
+          }, perModelTimeout);
+        }),
+      ]).finally(() => {
+        if (timeoutId !== undefined) clearTimeout(timeoutId);
+      });
+
+      const text = typeof interaction?.output_text === 'string' ? interaction.output_text.trim() : '';
+      if (!text) {
+        throw new Error(`Empty response from ${model}`);
+      }
+
+      const parsedRaw = parseQuizJsonRobust(text);
+      const normalized = normalizeQuizQuestions(parsedRaw);
+      if (normalized.length === 0) {
+        throw new Error(`No valid questions parsed from ${model}`);
+      }
+
+      return normalized;
+    } catch (err: any) {
+      lastErr = err;
+      markModelRateLimited(model, err);
+      console.warn(`[quiz-gen] Model ${model} failed:`, err?.message || err);
+    }
+  }
+
+  throw lastErr || new Error('Failed to generate assessment questions. Please retry.');
+}
+
 export async function generateQuizQuestions(
   ai: GoogleGenAI,
   config: any
@@ -521,83 +620,68 @@ export async function generateQuizQuestions(
   const OVERALL_DEADLINE_MS = 52000;
 
   const targetWebImageCount = includeWebImages ? (quantity >= 8 ? 2 : 1) : 0;
+  let webTimeoutId: ReturnType<typeof setTimeout> | undefined;
   const webImagePromise: Promise<any[]> = includeWebImages
     ? Promise.race([
         generateInternetImageQuestionsFirst(ai, config, targetWebImageCount).catch(() => []),
-        new Promise<any[]>((resolve) => setTimeout(() => resolve([]), 14000)),
-      ])
+        new Promise<any[]>((resolve) => {
+          webTimeoutId = setTimeout(() => resolve([]), 14000);
+        }),
+      ]).finally(() => {
+        if (webTimeoutId !== undefined) clearTimeout(webTimeoutId);
+      })
     : Promise.resolve([]);
 
-  // Generate text questions concurrently so image lookup never delays or starves the main quiz
-  const prompt = buildQuizPrompt(config, quantity, retryIncorrectItems);
-  const input = buildInteractionInput(config, prompt);
-
-  // Prioritize fast, reliable free-tier models with automatic cooldown-aware fallback
-  const candidateModels = getOrderedCandidateModels([
-    'gemini-3.5-flash-lite',
-    'gemini-helium',
-    'gemini-4-hydrogen',
-  ]);
-
-  let lastErr: any = null;
   let textQuestions: QuizQuestionOutput[] = [];
+  let lastErr: any = null;
 
-  for (const model of candidateModels) {
-    const remainingBudget = OVERALL_DEADLINE_MS - (Date.now() - startedAt);
-    if (remainingBudget < 5000) break;
+  if (!hasRetryIncorrect && quantity >= 15) {
+    // Split large assessments into two concurrent balanced batches to prevent timeouts
+    const firstBatchCount = Math.ceil(quantity / 2);
+    const secondBatchCount = quantity - firstBatchCount;
+    const settled = await Promise.allSettled([
+      generateTextBatch(
+        ai,
+        config,
+        firstBatchCount,
+        retryIncorrectItems,
+        startedAt,
+        OVERALL_DEADLINE_MS,
+        'Focus on core definitions, foundational laws, and direct calculations (Set A).'
+      ),
+      generateTextBatch(
+        ai,
+        config,
+        secondBatchCount,
+        retryIncorrectItems,
+        startedAt,
+        OVERALL_DEADLINE_MS,
+        'Focus on conceptual reasoning, multi-step applications, and contrasting scenarios (Set B). Do not repeat basic definitions from Set A.'
+      ),
+    ]);
 
-    const baseTimeout =
-      model === 'gemini-3.5-flash-lite'
-        ? (quantity >= 20 ? 28000 : quantity >= 12 ? 24000 : 20000)
-        : 18000;
-    const perModelTimeout = Math.min(baseTimeout, remainingBudget);
-
-    const requestPayload: any = {
-      model,
-      input,
-      store: false,
-      response_format: {
-        type: 'text',
-        mime_type: 'application/json',
-        schema: QUIZ_RESPONSE_SCHEMA,
-      },
-    };
-
-    if (model === 'gemini-4-hydrogen' || model === 'gemini-helium') {
-      requestPayload.generation_config = { thinking_level: 'low' };
+    const combined: QuizQuestionOutput[] = [];
+    for (const outcome of settled) {
+      if (outcome.status === 'fulfilled') {
+        combined.push(...outcome.value);
+      } else {
+        lastErr = outcome.reason;
+      }
     }
-
+    textQuestions = deduplicateQuestions(combined);
+  } else {
     try {
-      const interaction: any = await Promise.race([
-        ai.interactions.create(requestPayload),
-        new Promise<never>((_, reject) =>
-          setTimeout(
-            () =>
-              reject(
-                new Error(`Timeout after ${Math.round(perModelTimeout / 1000)}s on ${model}`)
-              ),
-            perModelTimeout
-          )
-        ),
-      ]);
-
-      const text = typeof interaction?.output_text === 'string' ? interaction.output_text.trim() : '';
-      if (!text) {
-        throw new Error(`Empty response from ${model}`);
-      }
-
-      const parsedRaw = parseQuizJsonRobust(text);
-      const normalized = normalizeQuizQuestions(parsedRaw);
-      if (normalized.length === 0) {
-        throw new Error(`No valid questions parsed from ${model}`);
-      }
-
-      textQuestions = normalized;
-      break;
+      const batch = await generateTextBatch(
+        ai,
+        config,
+        quantity,
+        retryIncorrectItems,
+        startedAt,
+        OVERALL_DEADLINE_MS
+      );
+      textQuestions = deduplicateQuestions(batch);
     } catch (err: any) {
       lastErr = err;
-      markModelRateLimited(model, err);
-      console.warn(`[quiz-gen] Model ${model} failed:`, err?.message || err);
     }
   }
 
