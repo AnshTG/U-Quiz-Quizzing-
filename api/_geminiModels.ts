@@ -90,6 +90,19 @@ export function isTransientDemandError(err: any): boolean {
   );
 }
 
+export function isOverloadError(err: any): boolean {
+  const status = Number(err?.status || err?.code || err?.response?.status || 0);
+  if (status === 503) return true;
+  const msg = String(err?.message || err || '').toLowerCase();
+  return (
+    msg.includes('503') ||
+    msg.includes('high demand') ||
+    msg.includes('unavailable') ||
+    msg.includes('overloaded') ||
+    msg.includes('spikes in demand')
+  );
+}
+
 function parseCooldownMs(err: any): number {
   const msg = String(err?.message || err || '');
   const secondsMatch = msg.match(/"retryDelay"\s*:\s*"(\d+)s"/i);
@@ -105,11 +118,14 @@ function parseCooldownMs(err: any): number {
   if (isRateLimitError(err)) {
     return 60 * 1000; // 60s cooldown on short RPM rate limits
   }
+  if (isOverloadError(err)) {
+    return 90 * 1000; // 90s cooldown on 503 high-demand / overload errors
+  }
   return 0;
 }
 
 export function markModelRateLimited(modelName: string, err: any): void {
-  if (!isRateLimitError(err)) return;
+  if (!isRateLimitError(err) && !isOverloadError(err)) return;
   const cooldownMs = parseCooldownMs(err);
   if (cooldownMs <= 0) return;
   const until = Date.now() + cooldownMs;
@@ -133,8 +149,7 @@ export function isModelInCooldown(modelName: string): boolean {
 
 /**
  * Returns candidate models prioritizing models that are NOT currently in quota cooldown.
- * If all models are in cooldown, moves the one with the earliest expiry first so errors
- * still surface naturally when quotas are genuinely exhausted across all models.
+ * If all models are in cooldown, orders them by earliest expiry so fallback models are still tried.
  */
 export function getOrderedCandidateModels(preferredModels: readonly string[]): string[] {
   loadCooldownsFromDisk();
@@ -152,13 +167,10 @@ export function getOrderedCandidateModels(preferredModels: readonly string[]): s
     }
   }
 
+  cooledDown.sort((a, b) => a.until - b.until);
   if (available.length > 0) {
-    // Also append cooledDown fallback at the end only if needed? Better: only try available first,
-    // and only fall back to earliest-expiry cooled model if nothing in `available` worked.
-    cooledDown.sort((a, b) => a.until - b.until);
     return [...available, ...cooledDown.map((c) => c.model)];
   }
 
-  cooledDown.sort((a, b) => a.until - b.until);
-  return cooledDown.length > 0 ? [cooledDown[0].model] : [...preferredModels];
+  return cooledDown.length > 0 ? cooledDown.map((c) => c.model) : [...preferredModels];
 }

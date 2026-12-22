@@ -393,7 +393,7 @@ export const SetupView: React.FC<SetupViewProps> = ({
         }
       }
 
-      if (!hasContent && customSourceData.sourceType === 'notes' && /^https?:\/\/[^\s]+$/i.test(customSourceData.sourceContent.trim())) {
+      if (!customSourceData.sourceFileBase64 && customSourceData.sourceType === 'notes' && /^https?:\/\/[^\s]+$/i.test(customSourceData.sourceContent.trim())) {
         const rawUrl = customSourceData.sourceContent.trim();
         try {
           setIsAutoFetching(true);
