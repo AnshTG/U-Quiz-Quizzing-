@@ -25,7 +25,8 @@
         "lastCheckInDate": { "type": "string", "maxLength": 20 },
         "attendanceDaysCount": { "type": "number" },
         "isBanned": { "type": "boolean" },
-        "banReason": { "type": "string", "maxLength": 500 }
+        "banReason": { "type": "string", "maxLength": 500 },
+        "unlimitedQuizVault": { "type": "boolean" }
       },
       "required": ["uid"]
     },
@@ -83,7 +84,7 @@
     },
     "SavedQuiz": {
       "title": "SavedQuiz",
-      "description": "Custom or pre-saved quiz stored in user Cloud Vault (max 10 quizzes per account)",
+      "description": "Custom or pre-saved quiz stored in user vault (default 50 quizzes per account; admin can waive limit)",
       "type": "object",
       "properties": {
         "id": { "type": "string", "maxLength": 128 },

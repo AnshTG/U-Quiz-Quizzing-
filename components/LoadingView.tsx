@@ -7,7 +7,6 @@ import {
   XCircle,
   Clock,
   Globe,
-  ShieldCheck,
   BookOpen
 } from 'lucide-react';
 import { InfiniteGridGame } from './InfiniteGridGame';

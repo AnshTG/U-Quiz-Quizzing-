@@ -29,6 +29,7 @@ import {
 import { PWAInstallButton } from './PWAInstallButton';
 import { ThemeSwitch } from './ThemeSwitch';
 import { NotchedFloatingDock } from './NotchedFloatingDock';
+import { BrandWordmark } from './BrandMark';
 
 type MenuGroup = 'study' | 'practice' | 'social' | 'profile' | null;
 
@@ -218,22 +219,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={() => handleSafeNavigate(AppState.HOME)}
-              className="flex items-center gap-2.5 cursor-pointer group select-none shrink-0"
+              className="flex items-center cursor-pointer group select-none shrink-0"
+              aria-label="U Quiz Home"
             >
-              <img
-                src="/uquiz-logo.jpg"
-                alt="U Quiz"
-                referrerPolicy="no-referrer"
-                className="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
-              />
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-base font-bold font-display tracking-tight text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors whitespace-nowrap">
-                  U Quiz
-                </span>
-                <span className="text-[10px] font-semibold font-mono tracking-wider text-emerald-600 dark:text-emerald-400 uppercase hidden sm:inline">
-                  NCERT
-                </span>
-              </div>
+              <BrandWordmark size="md" />
             </button>
           </div>
 
@@ -257,7 +246,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {openMenu === 'study' && (
                   <div
                     role="menu"
-                    className="anim-menu-in absolute left-0 mt-2 w-60 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-1.5 shadow-lg z-50 space-y-0.5"
+                    className="anim-menu-in-left absolute left-0 mt-2 w-60 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-1.5 shadow-lg z-50 space-y-0.5"
                   >
                     <button
                       type="button"
@@ -333,7 +322,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {openMenu === 'practice' && (
                   <div
                     role="menu"
-                    className="anim-menu-in absolute left-0 mt-2 w-60 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-1.5 shadow-lg z-50 space-y-0.5"
+                    className="anim-menu-in-left absolute left-0 mt-2 w-60 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-1.5 shadow-lg z-50 space-y-0.5"
                   >
                     <button
                       type="button"
@@ -427,7 +416,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {openMenu === 'social' && (
                   <div
                     role="menu"
-                    className="anim-menu-in absolute left-0 mt-2 w-60 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-1.5 shadow-lg z-50 space-y-0.5"
+                    className="anim-menu-in-left absolute left-0 mt-2 w-60 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-1.5 shadow-lg z-50 space-y-0.5"
                   >
                     <button
                       type="button"

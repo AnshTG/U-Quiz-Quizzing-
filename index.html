@@ -2,44 +2,44 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>U Quiz - NCERT Curriculum Assessment & CBSE Practice (2026-27)</title>
-  <meta name="description" content="Dedicated NCERT assessment platform aligned with the 2026-27 NCF-SE and CBSE curriculum for Classes 1 to 12. Dynamic question generation, KaTeX mathematical formula rendering, step-by-step solutions, OCR notes scanning, and attendance streaks.">
-  <meta name="keywords" content="NCERT Quiz, CBSE Class 10 Science, CBSE Class 10 Maths, NCF-SE 2026, NCERT Assessment, KaTeX formulas, CBSE Mock Tests">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>U Quiz — NCERT Practice &amp; Quizzes</title>
+  <meta name="description" content="U Quiz offers chapter quizzes, note and PDF quizzes, step-by-step solutions, and shareable quiz codes for NCERT Classes 1 to 12.">
+  <meta name="keywords" content="U Quiz, NCERT Quiz, CBSE Class 10, CBSE Class 12, Science Quiz, Maths Quiz, NCERT Practice">
   <link rel="canonical" href="https://uquizzes.vercel.app/">
   <meta name="theme-color" content="#07090E">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="U Quiz">
-  <link rel="icon" type="image/png" href="/pwa-192x192.png">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   
   <!-- Open Graph / Social Meta -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="U Quiz - NCERT Curriculum Assessment & CBSE Practice (2026-27)">
-  <meta property="og:description" content="NCERT assessment workspace based on the 2026-27 rationalized CBSE curriculum for Classes 1-12 with KaTeX formulas, OCR notes extraction, and step explanations.">
+  <meta property="og:site_name" content="U Quiz">
+  <meta property="og:title" content="U Quiz — NCERT Practice &amp; Quizzes">
+  <meta property="og:description" content="Chapter quizzes, notes &amp; PDF quizzes, clear solutions, and shareable codes for Classes 1 to 12.">
   <meta property="og:url" content="https://uquizzes.vercel.app/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="U Quiz - NCERT Curriculum Assessment">
-  <meta name="twitter:description" content="Dedicated NCERT assessment platform for CBSE Classes 1 to 12.">
+  <meta name="twitter:title" content="U Quiz — NCERT Practice &amp; Quizzes">
+  <meta name="twitter:description" content="Focused NCERT quizzes for Classes 1 to 12.">
 
-  <!-- Schema.org JSON-LD Structured Data for Crawlers -->
+  <!-- Schema.org JSON-LD Structured Data -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "EducationalApplication",
-    "name": "U Quiz - NCERT Curriculum Assessment",
+    "name": "U Quiz",
+    "url": "https://uquizzes.vercel.app/",
     "applicationCategory": "EducationalApplication",
     "operatingSystem": "All",
-    "description": "NCERT quizzing platform aligned with the 2026-27 CBSE curriculum for Classes 1-12.",
+    "description": "Chapter quizzes, note and PDF quizzes, step-by-step solutions, and shareable quiz codes for NCERT Classes 1 to 12.",
     "offers": {
       "@type": "Offer",
       "price": "0",
       "priceCurrency": "USD"
-    },
-    "educationalLevel": ["Grade 9", "Grade 10", "Secondary School"],
-    "hasCredential": "CBSE NCF-SE Aligned"
+    }
   }
   </script>
 
@@ -66,11 +66,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   
-  <!-- Formula typesetting engine -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js"></script>
+  <!-- Formula typesetting engine (matched to package.json katex 0.16.21) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/mhchem.min.js"></script>
 
   <style>
     :root {
@@ -328,6 +328,11 @@
 
     .anim-menu-in {
       transform-origin: top right;
+      animation: menuBloom 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .anim-menu-in-left {
+      transform-origin: top left;
       animation: menuBloom 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 

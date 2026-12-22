@@ -23,25 +23,15 @@ export const ThemeSwitch: React.FC<ThemeSwitchProps> = ({
           triggerHaptic('selection');
           toggleTheme();
         }}
-        className={`min-h-[40px] px-2.5 rounded-full border flex items-center gap-1.5 text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
+        className={`w-9 h-9 rounded-lg border flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
           isDark
-            ? 'bg-[#161920] hover:bg-[#1E232D] border-slate-700 text-white'
-            : 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-900'
+            ? 'bg-[#111722] hover:bg-slate-800 border-slate-800 text-slate-200'
+            : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-800'
         } ${className}`}
-        title={isDark ? 'Switch to White Theme' : 'Switch to Black Theme'}
-        aria-label={isDark ? 'Switch to White Theme' : 'Switch to Black Theme'}
+        title={isDark ? 'Switch to Light theme' : 'Switch to Dark theme'}
+        aria-label={isDark ? 'Switch to Light theme' : 'Switch to Dark theme'}
       >
-        {isDark ? (
-          <>
-            <Moon className="w-3.5 h-3.5 text-white" />
-            <span className="hidden xs:inline">Black</span>
-          </>
-        ) : (
-          <>
-            <Sun className="w-3.5 h-3.5 text-slate-900" />
-            <span className="hidden xs:inline">White</span>
-          </>
-        )}
+        {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
       </button>
     );
   }
@@ -50,10 +40,10 @@ export const ThemeSwitch: React.FC<ThemeSwitchProps> = ({
     <div
       role="group"
       aria-label="Theme Switch"
-      className={`inline-flex items-center p-0.5 rounded-full border shrink-0 ${
+      className={`inline-flex items-center p-0.5 rounded-lg border shrink-0 ${
         isDark
-          ? 'bg-[#0D1117] border-slate-800'
-          : 'bg-slate-100 border-slate-300'
+          ? 'bg-[#07090E] border-slate-800'
+          : 'bg-slate-100 border-slate-200'
       } ${className}`}
     >
       <button
@@ -63,15 +53,15 @@ export const ThemeSwitch: React.FC<ThemeSwitchProps> = ({
           setTheme('light');
         }}
         aria-pressed={!isDark}
-        className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
           !isDark
-            ? 'bg-white text-slate-950 shadow-sm border border-slate-200'
+            ? 'bg-white text-slate-900 border border-slate-200'
             : 'text-slate-400 hover:text-white'
         }`}
-        title="White Theme"
+        title="Light theme"
       >
-        <Sun className="w-3 h-3 shrink-0" />
-        <span>White</span>
+        <Sun className="w-3.5 h-3.5 shrink-0" />
+        <span>Light</span>
       </button>
       <button
         type="button"
@@ -80,15 +70,15 @@ export const ThemeSwitch: React.FC<ThemeSwitchProps> = ({
           setTheme('dark');
         }}
         aria-pressed={isDark}
-        className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap ${
+        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
           isDark
-            ? 'bg-slate-800 text-white shadow-sm border border-slate-700'
-            : 'text-slate-600 hover:text-slate-950'
+            ? 'bg-[#111722] text-white border border-slate-700'
+            : 'text-slate-600 hover:text-slate-900'
         }`}
-        title="Black Theme"
+        title="Dark theme"
       >
-        <Moon className="w-3 h-3 shrink-0" />
-        <span>Black</span>
+        <Moon className="w-3.5 h-3.5 shrink-0" />
+        <span>Dark</span>
       </button>
     </div>
   );

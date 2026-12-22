@@ -3,8 +3,7 @@ import { UserProfile, AttendanceRecord } from '../types';
 import { 
   fetchUserAttendance, 
   recordAttendance, 
-  getISTDateString, 
-  getISTTimeString 
+  getISTDateString
 } from '../services/firebase';
 import { 
   CalendarCheck, 
@@ -13,10 +12,7 @@ import {
   Clock, 
   CheckCircle2, 
   X, 
-  Sparkles,
-  Zap,
-  Activity,
-  ShieldCheck
+  Zap
 } from 'lucide-react';
 
 interface AttendanceModalProps {

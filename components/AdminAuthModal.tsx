@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Lock, KeyRound, AlertCircle, X, Check, ShieldAlert, Clock } from 'lucide-react';
+import { Lock, KeyRound, AlertCircle, X, Check, Clock } from 'lucide-react';
 import { verifyAdminPassword } from '../services/firebase';
 import { checkAdminPasscodeSafety, recordFailedAdminAttempt } from '../services/securityService';
 import { UserProfile } from '../types';

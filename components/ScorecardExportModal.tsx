@@ -1,19 +1,15 @@
 import React, { useRef, useState } from 'react';
 import { toPng } from 'html-to-image';
 import { QuizConfig, Question, UserProfile } from '../types';
-import { MathText } from './MathText';
 import { 
   Download, 
   Share2, 
   X, 
-  Award, 
-  Clock, 
   CheckCircle2, 
-  Sparkles, 
-  BookOpen, 
   Loader2, 
   Check 
 } from 'lucide-react';
+import { BrandMark } from './BrandMark';
 import { CopyErrorButton } from './CopyErrorButton';
 import { copyTextToClipboard } from '../services/clipboard';
 import { ModalPortal } from './ModalPortal';
@@ -190,20 +186,12 @@ export const ScorecardExportModal: React.FC<ScorecardExportModalProps> = ({
             {/* Header: Brand & Badge */}
             <div className="flex items-center justify-between relative z-10">
               <div className="flex items-center gap-2.5">
-                <img
-                  src="/uquiz-logo.jpg"
-                  alt="U Quiz Official Logo"
-                  referrerPolicy="no-referrer"
-                  className="w-9 h-9 rounded-lg object-cover border border-emerald-500/40 shrink-0"
-                />
+                <BrandMark size={36} />
                 <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-bold text-sm text-white tracking-tight">U Quiz</span>
-                    <span className="text-[10px] font-mono text-emerald-400 font-bold uppercase">
-                      NCERT
-                    </span>
-                  </div>
-                  <span className="text-[10px] text-slate-400 font-medium">Official Assessment Report</span>
+                  <span className="font-extrabold font-display text-sm text-white tracking-tight block leading-tight">
+                    U <span className="text-emerald-400">Quiz</span>
+                  </span>
+                  <span className="text-[10px] font-mono text-slate-400">uquizzes.vercel.app</span>
                 </div>
               </div>
 

@@ -61,7 +61,7 @@ service cloud.firestore {
         'photoURL', 'createdAt', 'lastLoginAt', 'lastActive', 'lastQuizAt', 'updatedAt',
         'quizzesCompleted', 'totalQuestionsAnswered', 'totalScore', 'savedQuizzesCount',
         'currentStreak', 'lastCheckInDate', 'attendanceDaysCount', 'isBanned', 'banReason',
-        'bannedAt', 'preferredClass', 'preferredSyllabusYear'
+        'bannedAt', 'preferredClass', 'preferredSyllabusYear', 'unlimitedQuizVault'
       ]) &&
       isOptionalString(data, 'uid', 128) &&
       isOptionalString(data, 'email', 254) &&
@@ -86,7 +86,8 @@ service cloud.firestore {
       isOptionalNumber(data, 'savedQuizzesCount') &&
       isOptionalNumber(data, 'currentStreak') &&
       isOptionalNumber(data, 'attendanceDaysCount') &&
-      isOptionalBool(data, 'isBanned');
+      isOptionalBool(data, 'isBanned') &&
+      isOptionalBool(data, 'unlimitedQuizVault');
     }
 
     function isValidPublicProfile(data, userId) {
@@ -257,14 +258,17 @@ service cloud.firestore {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
       allow list: if isAdmin();
       allow create: if isValidId(userId) && isVerifiedUser() && isValidUserProfile(incoming()) && (
-        (isOwner(userId) && (!('isBanned' in incoming()) || incoming().isBanned == false) && (!('uid' in incoming()) || incoming().uid == userId)) ||
+        (isOwner(userId) &&
+          (!('isBanned' in incoming()) || incoming().isBanned == false) &&
+          (!('unlimitedQuizVault' in incoming()) || incoming().unlimitedQuizVault == false) &&
+          (!('uid' in incoming()) || incoming().uid == userId)) ||
         isAdmin()
       );
       allow update: if isValidId(userId) && isValidUserProfile(incoming()) && (
         isAdmin() ||
         (isOwner(userId) && isVerifiedUser() &&
           (!('uid' in existing()) || incoming().uid == existing().uid) &&
-          !incoming().diff(existing()).affectedKeys().hasAny(['isBanned', 'banReason', 'bannedAt']))
+          !incoming().diff(existing()).affectedKeys().hasAny(['isBanned', 'banReason', 'bannedAt', 'unlimitedQuizVault']))
       );
       allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
 

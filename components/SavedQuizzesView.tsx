@@ -86,13 +86,17 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
     }
     setError(null);
 
-    const unsubscribe = subscribeToUserSavedQuizzes(user.uid, (list) => {
-      setCloudQuizzes(list);
-      setIsLoading(false);
-    });
+    const unsubscribe = subscribeToUserSavedQuizzes(
+      user.uid,
+      (list) => {
+        setCloudQuizzes(list);
+        setIsLoading(false);
+      },
+      Boolean(user.unlimitedQuizVault)
+    );
 
     return () => unsubscribe();
-  }, [user?.uid]);
+  }, [user?.uid, user?.unlimitedQuizVault]);
 
   const handleDeleteCloudQuiz = async (quizId: string, title: string) => {
     if (!user?.uid) return;
@@ -146,7 +150,7 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
       return;
     }
 
-    if (cloudQuizzes.length >= MAX_CLOUD_QUIZZES_LIMIT) {
+    if (!user.unlimitedQuizVault && cloudQuizzes.length >= MAX_CLOUD_QUIZZES_LIMIT) {
       setError('Could not save quiz. Delete an older quiz and try again.');
       return;
     }
@@ -168,10 +172,6 @@ export const SavedQuizzesView: React.FC<SavedQuizzesViewProps> = ({
       setError(err.message || 'Could not save quiz.');
     }
   };
-
-  const usedSlots = cloudQuizzes.length;
-  const remainingSlots = Math.max(0, MAX_CLOUD_QUIZZES_LIMIT - usedSlots);
-  const quotaPercentage = Math.round((usedSlots / MAX_CLOUD_QUIZZES_LIMIT) * 100);
 
   let displayList: (SavedQuizRecord | (Omit<SavedQuizRecord, 'userId'> & { isPreSavedOnly?: boolean }))[] = [];
   if (filterType === 'all') {

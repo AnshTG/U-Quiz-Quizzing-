@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { AppState, QuizConfig, Question, QuizResultRecord, SyllabusYear, UserProfile, MaintenanceConfig, FeatureKey, RetryIncorrectQuestion, QuestionDiscussionContext } from './types';
 import { generateQuestions } from './services/geminiService';
 import { 
@@ -18,6 +18,7 @@ import {
 import { ensureMonthlyCatalogueAutoSync } from './services/seniorCatalogue';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { BrandMark } from './components/BrandMark';
 import { HomeView } from './components/HomeView';
 import { SetupView } from './components/SetupView';
 import { LoadingView } from './components/LoadingView';
@@ -226,7 +227,7 @@ export default function App() {
 
         try {
           const [list, cloudHistory] = await Promise.all([
-            fetchUserSavedQuizzes(profile.uid),
+            fetchUserSavedQuizzes(profile.uid, Boolean(profile.unlimitedQuizVault)),
             fetchUserQuizHistory(profile.uid),
           ]);
           setSavedQuizzesCount(list.length);
@@ -558,7 +559,7 @@ export default function App() {
       }
       setUser(profile);
       if (profile.uid) {
-        const list = await fetchUserSavedQuizzes(profile.uid);
+        const list = await fetchUserSavedQuizzes(profile.uid, Boolean(profile.unlimitedQuizVault));
         setSavedQuizzesCount(list.length);
       }
       // If user does not have a custom username yet, prompt them to pick one
@@ -963,15 +964,12 @@ export default function App() {
   if (isMaintenanceChecking) {
     return (
       <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#07090E] text-slate-900 dark:text-slate-100 flex flex-col items-center justify-center space-y-4 px-4 font-sans selection:bg-emerald-500/20 selection:text-emerald-700 dark:selection:text-emerald-400">
-        <img
-          src="/uquiz-logo.jpg"
-          alt="U Quiz Official Logo"
-          referrerPolicy="no-referrer"
-          className="w-14 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700"
-        />
+        <BrandMark size={52} />
         <div className="text-center space-y-1">
-          <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-wide">U Quiz NCERT</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Initializing assessment workspace...</p>
+          <h3 className="text-lg font-extrabold font-display tracking-tight text-slate-900 dark:text-white">
+            U <span className="text-emerald-600 dark:text-emerald-400">Quiz</span>
+          </h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Loading...</p>
         </div>
       </div>
     );
@@ -1125,15 +1123,12 @@ export default function App() {
               />
             ) : isAuthChecking ? (
               <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#07090E] flex flex-col items-center justify-center space-y-4 px-4">
-                <img
-                  src="/uquiz-logo.jpg"
-                  alt="U Quiz Official Logo"
-                  referrerPolicy="no-referrer"
-                  className="w-14 h-14 rounded-xl object-cover border border-slate-200 dark:border-slate-700"
-                />
+                <BrandMark size={52} />
                 <div className="text-center space-y-1">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-wide">Authenticating Account</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Securing NCERT assessment workspace...</p>
+                  <h3 className="text-lg font-extrabold font-display tracking-tight text-slate-900 dark:text-white">
+                    U <span className="text-emerald-600 dark:text-emerald-400">Quiz</span>
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Signing in...</p>
                 </div>
               </div>
             ) : !user && !isAdminUnlocked ? (

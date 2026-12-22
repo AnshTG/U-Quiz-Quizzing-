@@ -69,8 +69,6 @@ import {
   FeedbackSeverity,
   FeedbackStatus,
   SecurityIncident,
-  SecurityIncidentType,
-  SecuritySeverity,
   SecurityStatus
 } from '../types';
 
@@ -406,7 +404,8 @@ googleProvider.setCustomParameters({
   prompt: 'select_account'
 });
 
-export const MAX_CLOUD_QUIZZES_LIMIT = 10;
+export const MAX_CLOUD_QUIZZES_LIMIT = 50;
+const UNLIMITED_VAULT_QUERY_CAP = 500;
 
 // Helper to detect Firestore FieldValue transforms (increment, serverTimestamp, etc.)
 export const isFirestoreFieldValue = (val: any): boolean => {
@@ -824,6 +823,7 @@ export const listenToAuthChanges = (callback: (user: UserProfile | null) => void
     attendanceDaysCount: extractNumericStat(data.attendanceDaysCount, 1),
     isBanned: data.isBanned || false,
     banReason: data.banReason || '',
+    unlimitedQuizVault: Boolean(data.unlimitedQuizVault),
   });
 
   const unsubAuth = onAuthStateChanged(auth, (user: User | null) => {
@@ -1496,13 +1496,17 @@ export const adminUpdateUserProfile = async (
 
 
 // ==========================================
-// CLOUD QUIZ STORAGE VAULT (Limit: 10 Quizzes)
+// QUIZ VAULT (Default Limit: 50 Quizzes; Admin Can Waive)
 // ==========================================
 
-export const fetchUserSavedQuizzes = async (userId: string): Promise<SavedQuizRecord[]> => {
+export const fetchUserSavedQuizzes = async (
+  userId: string,
+  unlimited: boolean = false
+): Promise<SavedQuizRecord[]> => {
   try {
+    const queryCap = unlimited ? UNLIMITED_VAULT_QUERY_CAP : MAX_CLOUD_QUIZZES_LIMIT;
     const savedCol = collection(db, 'users', userId, 'savedQuizzes');
-    const q = query(savedCol, orderBy('timestamp', 'desc'), limit(MAX_CLOUD_QUIZZES_LIMIT));
+    const q = query(savedCol, orderBy('timestamp', 'desc'), limit(queryCap));
     const snapshot = await fastGetDocs(q, `saved_${userId}`);
     
     const list: SavedQuizRecord[] = [];
@@ -1518,19 +1522,21 @@ export const fetchUserSavedQuizzes = async (userId: string): Promise<SavedQuizRe
 };
 
 /**
- * Real-time subscription to saved quizzes in cloud vault
+ * Real-time subscription to saved quizzes in vault
  */
 export const subscribeToUserSavedQuizzes = (
   userId: string,
-  callback: (quizzes: SavedQuizRecord[]) => void
+  callback: (quizzes: SavedQuizRecord[]) => void,
+  unlimited: boolean = false
 ): Unsubscribe => {
   try {
+    const queryCap = unlimited ? UNLIMITED_VAULT_QUERY_CAP : MAX_CLOUD_QUIZZES_LIMIT;
     const cached = getCachedSavedQuizzes(userId);
     if (cached.length > 0) {
-      callback(cached.slice(0, MAX_CLOUD_QUIZZES_LIMIT));
+      callback(cached.slice(0, queryCap));
     }
     const savedCol = collection(db, 'users', userId, 'savedQuizzes');
-    const q = query(savedCol, orderBy('timestamp', 'desc'), limit(MAX_CLOUD_QUIZZES_LIMIT));
+    const q = query(savedCol, orderBy('timestamp', 'desc'), limit(queryCap));
     return onSnapshot(q, (snapshot) => {
       const list: SavedQuizRecord[] = [];
       snapshot.forEach(docSnap => {
@@ -1540,7 +1546,7 @@ export const subscribeToUserSavedQuizzes = (
       callback(list);
     }, (error) => {
       handleFirestoreError(error, OperationType.LIST, `users/${userId}/savedQuizzes`);
-      fetchUserSavedQuizzes(userId).then(callback).catch(() => callback(cached));
+      fetchUserSavedQuizzes(userId, unlimited).then(callback).catch(() => callback(cached));
     });
   } catch (error) {
     console.error('Failed to subscribe to saved quizzes:', error);
@@ -1569,9 +1575,14 @@ export const saveQuizToCloudBank = async (
   isPreSaved: boolean = false
 ): Promise<SavedQuizRecord> => {
   try {
-    const currentCount = await getUserSavedQuizzesCount(userId);
-    if (currentCount >= MAX_CLOUD_QUIZZES_LIMIT) {
-      throw new Error(`Cloud Storage Quota Reached: You have reached the maximum limit of ${MAX_CLOUD_QUIZZES_LIMIT} saved quizzes. Please delete some quizzes to free up slots.`);
+    const [currentCount, userSnap] = await Promise.all([
+      getUserSavedQuizzesCount(userId),
+      getDoc(doc(db, 'users', userId)).catch(() => null),
+    ]);
+    const hasUnlimitedVault = Boolean(userSnap?.exists() && userSnap.data()?.unlimitedQuizVault);
+
+    if (!hasUnlimitedVault && currentCount >= MAX_CLOUD_QUIZZES_LIMIT) {
+      throw new Error('Could not save quiz. Delete an older quiz and try again.');
     }
 
     const { safeConfig, safeQuestions } = stripHeavyImagesForFirestore(config, questions);
@@ -1598,7 +1609,8 @@ export const saveQuizToCloudBank = async (
     await batch.commit();
 
     const cached = getCachedSavedQuizzes(userId);
-    writeLocalCache(`uquiz_swr_saved_${userId}`, [newRecord, ...cached].slice(0, MAX_CLOUD_QUIZZES_LIMIT));
+    const cacheCap = hasUnlimitedVault ? UNLIMITED_VAULT_QUERY_CAP : MAX_CLOUD_QUIZZES_LIMIT;
+    writeLocalCache(`uquiz_swr_saved_${userId}`, [newRecord, ...cached].slice(0, cacheCap));
     return newRecord;
   } catch (error) {
     console.error('Save to Cloud Bank Error:', error);
@@ -1830,6 +1842,7 @@ export const normalizeUserProfileFromDoc = (docSnap: any): UserProfile => {
     attendanceDaysCount,
     isBanned: data.isBanned || false,
     banReason: data.banReason || '',
+    unlimitedQuizVault: Boolean(data.unlimitedQuizVault),
   };
 };
 
@@ -3112,6 +3125,25 @@ export const adminBanUser = async (
     }, { merge: true });
   } catch (error) {
     console.error('Admin ban user error:', error);
+    throw error;
+  }
+};
+
+/**
+ * Admin: Remove or restore the 50 saved-quiz vault limit for a specific user
+ */
+export const adminToggleUnlimitedQuizVault = async (
+  userId: string,
+  unlimitedQuizVault: boolean
+): Promise<void> => {
+  try {
+    const userRef = doc(db, 'users', userId);
+    await setDoc(userRef, {
+      unlimitedQuizVault,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, `users/${userId}`);
     throw error;
   }
 };

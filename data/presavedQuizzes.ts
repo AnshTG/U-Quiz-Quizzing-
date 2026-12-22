@@ -1,4 +1,4 @@
-import { SavedQuizRecord, Question } from '../types';
+import { SavedQuizRecord } from '../types';
 
 export const PRE_SAVED_BENCHMARK_QUIZZES: Omit<SavedQuizRecord, 'userId'>[] = [
   {

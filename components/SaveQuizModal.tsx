@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { QuizConfig, Question, UserProfile, SavedQuizRecord } from '../types';
 import { saveQuizToCloudBank } from '../services/firebase';
-import { Database, CheckCircle2, AlertCircle, X, Bookmark, Sparkles } from 'lucide-react';
+import { Database, AlertCircle, X, Bookmark } from 'lucide-react';
 import { CopyErrorButton } from './CopyErrorButton';
 import { ModalPortal } from './ModalPortal';
 

@@ -46,7 +46,6 @@ import {
   Check,
   CheckCheck,
   ArrowLeft,
-  ChevronRight,
   RotateCcw,
   Smile,
   Paperclip,
@@ -1502,7 +1501,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                         {user.displayName ? user.displayName[0].toUpperCase() : 'S'}
                       </div>
                     )}
-                    <span className="text-[11px] font-mono text-slate-700 dark:text-slate-200 font-semibold hidden xs:inline max-w-[90px] truncate">
+                    <span className="text-[11px] font-mono text-slate-700 dark:text-slate-200 font-semibold hidden sm:inline max-w-[90px] truncate">
                       @{user.username || 'scholar'}
                     </span>
                     {onOpenEditUsername && (

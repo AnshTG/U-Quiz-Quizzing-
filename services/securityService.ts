@@ -1,4 +1,4 @@
-import { UserProfile, SecurityIncident, SecurityIncidentType, SecuritySeverity } from '../types';
+import { UserProfile } from '../types';
 import { reportSecurityIncident } from './firebase';
 
 // Helper to gather client diagnostic fingerprint

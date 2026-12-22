@@ -1,6 +1,7 @@
 import React from 'react';
 import { Mail, AtSign, ExternalLink, Globe } from 'lucide-react';
 import { AppState } from '../types';
+import { BrandWordmark } from './BrandMark';
 
 interface FooterProps {
   onNavigate: (view: AppState) => void;
@@ -15,17 +16,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onOpenCustomQuiz }) 
 
           {/* Col 1: Brand & Mission */}
           <div className="md:col-span-2 space-y-3">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/uquiz-logo.jpg"
-                alt="U Quiz Official Logo"
-                referrerPolicy="no-referrer"
-                className="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0"
-              />
-              <span className="text-base font-bold font-display text-slate-900 dark:text-white tracking-tight">
-                U Quiz <span className="text-emerald-600 dark:text-emerald-400 font-mono text-[11px] font-semibold uppercase ml-1">NCERT</span>
-              </span>
-            </div>
+            <BrandWordmark size="md" showDomain />
             <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed max-w-md">
               Classes 1–12 NCERT quiz workspace.
             </p>

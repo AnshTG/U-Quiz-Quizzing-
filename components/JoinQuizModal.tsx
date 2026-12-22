@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, ArrowRight, X, QrCode, Search } from 'lucide-react';
+import { ArrowRight, X, QrCode } from 'lucide-react';
 import { CopyErrorButton } from './CopyErrorButton';
 
 interface JoinQuizModalProps {

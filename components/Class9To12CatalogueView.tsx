@@ -3,7 +3,6 @@ import { QuizConfig } from '../types';
 import {
   ArrowLeft,
   ArrowRight,
-  BookMarked,
   BookOpen,
   Check,
   CheckSquare,
@@ -16,7 +15,6 @@ import {
   RefreshCw,
   Search,
   Square,
-  AlertTriangle,
   X,
 } from 'lucide-react';
 import { CopyErrorButton } from './CopyErrorButton';
@@ -56,7 +54,6 @@ export const Class9To12CatalogueView: React.FC<Class9To12CatalogueViewProps> = (
   const [selectedBookIndex, setSelectedBookIndex] = useState<number>(0);
   const [chapterSearch, setChapterSearch] = useState<string>('');
   const [globalSearch, setGlobalSearch] = useState<string>('');
-  const [showNotesPanel, setShowNotesPanel] = useState<boolean>(false);
 
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [quizStrength, setQuizStrength] = useState<'Easy' | 'Medium' | 'Hard'>('Medium');
@@ -176,11 +173,6 @@ export const Class9To12CatalogueView: React.FC<Class9To12CatalogueViewProps> = (
     }
     return matches.slice(0, 60);
   }, [catalogue, globalSearch]);
-
-  const classCoverageGaps = useMemo(() => {
-    if (!catalogue?.coverageGaps) return [];
-    return catalogue.coverageGaps.filter((g) => g.class === selectedClass);
-  }, [catalogue, selectedClass]);
 
   const formatChapterTopic = (book: CatalogueBook, ch: CatalogueChapter) => {
     const partLabel = getBookPartLabel(book, ch.number);

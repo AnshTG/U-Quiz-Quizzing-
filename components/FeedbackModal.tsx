@@ -9,12 +9,9 @@ import {
   AlertTriangle, 
   CheckCircle2, 
   Clock, 
-  HelpCircle, 
-  ExternalLink,
   ShieldCheck,
   Check,
-  RotateCw,
-  Info
+  RotateCw
 } from 'lucide-react';
 import { 
   UserProfile, 
@@ -167,13 +164,6 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
       color: 'text-emerald-700 dark:text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
       desc: 'Other feedback'
     }
-  ];
-
-  const severities: { id: FeedbackSeverity; label: string; color: string }[] = [
-    { id: 'low', label: 'Low (Cosmetic / Suggestion)', color: 'border-slate-300 dark:border-slate-700 hover:border-slate-400 dark:hover:border-slate-500' },
-    { id: 'medium', label: 'Medium (Noticeable Issue)', color: 'border-amber-500/40 text-amber-700 dark:text-amber-300' },
-    { id: 'high', label: 'High (Affects Quizzing/Score)', color: 'border-orange-500/50 text-orange-700 dark:text-orange-400' },
-    { id: 'critical', label: 'Critical (Crashes / Blockers)', color: 'border-rose-500/60 text-rose-700 dark:text-rose-400' }
   ];
 
   return (

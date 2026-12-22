@@ -75,7 +75,8 @@ const FAQ_ITEMS = [
 
 export const DocumentationModal: React.FC<DocumentationModalProps> = ({
   isOpen,
-  onClose
+  onClose,
+  isAdmin = false
 }) => {
   const [activeSection, setActiveSection] = useState<DocSection>('overview');
 
@@ -159,7 +160,7 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   U Quiz
                 </h3>
                 <p>
-                  Practice NCERT chapters from Classes 1 to 12, review step-by-step solutions, save quizzes, share them with classmates, and track progress.
+                  Practice NCERT chapters from Classes 1 to 12, try a sample question right from the home screen, review step-by-step solutions, save quizzes, share them with classmates, and track progress.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -273,6 +274,14 @@ export const DocumentationModal: React.FC<DocumentationModalProps> = ({
                   <li>Send quiz reminders via WhatsApp, Telegram, or copy the message with the link to https://uquizzes.vercel.app.</li>
                   <li>Use Join Quiz to open a shared quiz using its code or link.</li>
                 </ul>
+                {isAdmin && (
+                  <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-emerald-500/30 space-y-1">
+                    <div className="font-semibold text-slate-900 dark:text-white">Admin: Vault Access</div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                      Under Users in the Admin console, toggle Unlimited Vault to remove or restore the 50-quiz saved vault limit for any individual user.
+                    </p>
+                  </div>
+                )}
               </div>
             )}
 

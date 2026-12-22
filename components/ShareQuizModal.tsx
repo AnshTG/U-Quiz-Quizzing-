@@ -10,8 +10,6 @@ import {
   Copy, 
   Check, 
   X, 
-  Sparkles, 
-  ExternalLink, 
   QrCode, 
   Loader2, 
   Globe, 

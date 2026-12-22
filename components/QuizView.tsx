@@ -11,12 +11,8 @@ import {
   AlertTriangle, 
   Grid, 
   X, 
-  RotateCcw, 
-  Sparkles,
-  HelpCircle,
   ArrowLeft,
-  ShieldAlert,
-  EyeOff
+  ShieldAlert
 } from 'lucide-react';
 import { reportExamTabSwitchAnomaly } from '../services/securityService';
 import { triggerHaptic } from '../services/haptics';

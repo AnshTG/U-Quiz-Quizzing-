@@ -118,6 +118,7 @@ export interface UserProfile {
   isBanned?: boolean;
   banReason?: string;
   bannedAt?: string;
+  unlimitedQuizVault?: boolean;
   isAdmin?: boolean;
 }
 

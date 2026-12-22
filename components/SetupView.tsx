@@ -14,7 +14,6 @@ import {
   ArrowLeft,
   AlertCircle,
   Bell,
-  ShieldCheck,
   Sliders,
   Layers,
   Library,
@@ -93,7 +92,6 @@ export const SetupView: React.FC<SetupViewProps> = ({
   const [catalogBookIndex, setCatalogBookIndex] = useState<number>(0);
   const [catalogTopics, setCatalogTopics] = useState<string[]>([]);
   const [catalogTopicSearch, setCatalogTopicSearch] = useState<string>('');
-  const [showCatalogScopeInfo, setShowCatalogScopeInfo] = useState<boolean>(false);
 
   const [strength, setStrength] = useState<'Easy' | 'Medium' | 'Hard' | null>(
     initialConfig?.strength || null

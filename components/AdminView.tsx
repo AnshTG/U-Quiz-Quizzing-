@@ -2,10 +2,8 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { 
   UserProfile, 
   QuizResultRecord, 
-  SavedQuizRecord, 
   SharedQuiz,
   AttendanceRecord,
-  AppState,
   MaintenanceConfig,
   ChatMessage,
   AdminUserQuizEntry,
@@ -15,11 +13,8 @@ import {
   FeedbackStatus,
   FeatureKey,
   PLATFORM_FEATURES,
-  FeatureMetadata,
   SecurityIncident,
-  SecuritySeverity,
   SecurityStatus,
-  SecurityIncidentType,
   P2PConversation,
   P2PMessage
 } from '../types';
@@ -27,8 +22,6 @@ import { ModalPortal } from './ModalPortal';
 import { 
   fetchAllUsersForAdmin, 
   fetchUserHistoryForAdmin, 
-  fetchUserSavedQuizzesForAdmin, 
-  fetchAllSharedQuizzesForAdmin,
   fetchAllQuizzesAcrossUsersForAdmin,
   subscribeToAllQuizzesForAdmin,
   adminDeleteUserQuizAttempt,
@@ -49,6 +42,7 @@ import {
   adminDeleteAllPublicChatMessages,
   adminResetAllLeaderboards,
   adminBanUser,
+  adminToggleUnlimitedQuizVault,
   listenToPublicChat,
   deletePublicChatMessage,
   listenToAllP2PConversationsForAdmin,
@@ -70,7 +64,6 @@ import {
   adminDeleteAllSecurityAlerts,
   adminPurgeResolvedSecurityAlerts,
   getISTDateString,
-  getISTTimeString,
   extractNumericStat,
   adminBackfillAllPublicProfiles
 } from '../services/firebase';
@@ -99,7 +92,6 @@ const safeFormatDate = (val: any, fallback = 'Recent'): string => {
 };
 import { 
   Users, 
-  TrendingUp, 
   Award, 
   BookOpen, 
   ShieldCheck, 
@@ -109,36 +101,22 @@ import {
   Clock, 
   Database, 
   CheckCircle2, 
-  XCircle, 
-  ChevronRight, 
   Eye, 
   Trash2, 
   Sparkles, 
-  Lock,
-  ArrowLeft,
-  Calendar,
-  Layers,
-  BarChart3,
-  Flame,
-  UserCheck,
   CalendarCheck,
-  Radio,
   Filter,
   Edit3,
   Save,
   Check,
   AlertTriangle,
   Power,
-  Server,
   MessageSquare,
   Mail,
   ShieldAlert,
   Sliders,
   X,
-  Plus,
   Bug,
-  HelpCircle,
-  LifeBuoy,
   RotateCw,
   Globe,
   ExternalLink,
@@ -146,8 +124,7 @@ import {
   Link2,
   Wrench,
   ToggleLeft,
-  ToggleRight,
-  Camera
+  ToggleRight
 } from 'lucide-react';
 
 interface AdminViewProps {
@@ -199,7 +176,6 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
   // Selected user for deep dive modal
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   const [selectedUserHistory, setSelectedUserHistory] = useState<QuizResultRecord[]>([]);
-  const [selectedUserSavedQuizzes, setSelectedUserSavedQuizzes] = useState<SavedQuizRecord[]>([]);
   const [isLoadingUserDetails, setIsLoadingUserDetails] = useState<boolean>(false);
 
   // Selected quiz attempt for detail inspection
@@ -213,7 +189,6 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
   // User stats editing state
   const [isEditingUserStats, setIsEditingUserStats] = useState<boolean>(false);
   const [editUserName, setEditUserName] = useState<string>('');
-  const [editUserEmail, setEditUserEmail] = useState<string>('');
   const [editTotalScore, setEditTotalScore] = useState<number>(0);
   const [editQuizzesCount, setEditQuizzesCount] = useState<number>(0);
   const [editQuestionsCount, setEditQuestionsCount] = useState<number>(0);
@@ -692,19 +667,14 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
     setEditingResult(null);
     setIsEditingUserStats(false);
     setEditUserName(u.displayName || '');
-    setEditUserEmail(u.email || '');
     setEditTotalScore(safeNum(u.totalScore, 0));
     setEditQuizzesCount(safeNum(u.quizzesCompleted, 0));
     setEditQuestionsCount(safeNum(u.totalQuestionsAnswered, 0));
     setEditStreak(safeNum(u.currentStreak, 1));
 
     try {
-      const [history, savedQuizzes] = await Promise.all([
-        fetchUserHistoryForAdmin(u.uid),
-        fetchUserSavedQuizzesForAdmin(u.uid)
-      ]);
+      const history = await fetchUserHistoryForAdmin(u.uid);
       setSelectedUserHistory(history);
-      setSelectedUserSavedQuizzes(savedQuizzes);
     } catch (e) {
       console.error('Failed to fetch user details:', e);
     } finally {
@@ -777,6 +747,43 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
       }
     } catch (e) {
       alert('Failed to update ban status.');
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  // Remove or restore 50-quiz vault limit for a specific user
+  const handleUnlimitedVaultToggle = async (
+    userId: string,
+    currentlyUnlimited: boolean,
+    userName: string
+  ) => {
+    const nextValue = !currentlyUnlimited;
+    const message = nextValue
+      ? `Remove the 50-quiz vault limit for "${userName}"?`
+      : `Restore the 50-quiz vault limit for "${userName}"?`;
+    if (!window.confirm(message)) return;
+
+    setActionLoading(`vault_${userId}`);
+    try {
+      await adminToggleUnlimitedQuizVault(userId, nextValue);
+      setUsers((prev) =>
+        prev.map((item) =>
+          item.uid === userId ? { ...item, unlimitedQuizVault: nextValue } : item
+        )
+      );
+      if (selectedUser?.uid === userId) {
+        setSelectedUser((prev) =>
+          prev ? { ...prev, unlimitedQuizVault: nextValue } : null
+        );
+      }
+      showToast(
+        nextValue
+          ? `Removed 50-quiz vault limit for "${userName}".`
+          : `Restored 50-quiz vault limit for "${userName}".`
+      );
+    } catch {
+      alert('Failed to update vault limit.');
     } finally {
       setActionLoading(null);
     }
@@ -1783,6 +1790,11 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                                       BANNED
                                     </span>
                                   )}
+                                  {u.unlimitedQuizVault && (
+                                    <span className="text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                                      &middot; Unlimited Vault
+                                    </span>
+                                  )}
                                 </div>
                                 <span className="text-[10px] text-slate-500 font-mono">UID: {String(u.uid || '').substring(0, 8)}...</span>
                               </div>
@@ -1831,6 +1843,24 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                               title={u.isBanned ? 'Lift Ban' : 'Ban User'}
                             >
                               {u.isBanned ? 'Unban' : 'Ban'}
+                            </button>
+
+                            {/* Vault Limit Toggle */}
+                            <button
+                              onClick={() => handleUnlimitedVaultToggle(u.uid, !!u.unlimitedQuizVault, u.displayName || 'Scholar')}
+                              disabled={actionLoading === `vault_${u.uid}`}
+                              className={`px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+                                u.unlimitedQuizVault
+                                  ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border-emerald-500/40'
+                                  : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                              }`}
+                              title={u.unlimitedQuizVault ? 'Restore 50-quiz vault limit' : 'Remove 50-quiz vault limit'}
+                            >
+                              {actionLoading === `vault_${u.uid}`
+                                ? 'Saving...'
+                                : u.unlimitedQuizVault
+                                  ? 'Unlimited Vault'
+                                  : 'Remove 50 Limit'}
                             </button>
 
                             <button
@@ -3572,11 +3602,34 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
 
             {/* Editable Stats Card */}
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Edit3 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                  <span>God-Mode Scholar Stats Editor</span>
+                  <span>Stats &amp; Access</span>
                 </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleUnlimitedVaultToggle(
+                        selectedUser.uid,
+                        !!selectedUser.unlimitedQuizVault,
+                        selectedUser.displayName || 'Scholar'
+                      )
+                    }
+                    disabled={actionLoading === `vault_${selectedUser.uid}`}
+                    className={`px-3 py-1 rounded-lg border text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+                      selectedUser.unlimitedQuizVault
+                        ? 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-400 border-emerald-500/40'
+                        : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                    }`}
+                  >
+                    {actionLoading === `vault_${selectedUser.uid}`
+                      ? 'Saving...'
+                      : selectedUser.unlimitedQuizVault
+                        ? 'Unlimited Vault (Restore 50)'
+                        : 'Remove 50-Quiz Limit'}
+                  </button>
                 {!isEditingUserStats ? (
                   <button
                     onClick={() => setIsEditingUserStats(true)}
@@ -3600,6 +3653,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ onExitAdmin, onEnterMainWe
                     </button>
                   </div>
                 )}
+                </div>
               </div>
 
               {isEditingUserStats ? (

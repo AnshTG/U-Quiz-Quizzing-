@@ -5,16 +5,9 @@ import {
 } from '../constants';
 import { QuizConfig } from '../types';
 import { 
-  BookOpen, 
   Search, 
   Sparkles, 
   ArrowRight, 
-  Layers, 
-  CheckCircle,
-  GraduationCap,
-  Info,
-  CheckCircle2,
-  Bookmark,
   BookMarked,
   ArrowLeft,
   Library

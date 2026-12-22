@@ -4,21 +4,16 @@ import { CLASSES, NCERT_DATA } from '../constants';
 import {
   BookOpen,
   ArrowRight,
-  Zap,
-  CheckCircle2,
   ChevronDown,
-  Layers,
   Award,
   Flame,
-  Compass,
   BookMarked,
   Trophy,
-  MessageSquare,
   ScanLine,
-  Target,
   Library,
   Gamepad2
 } from 'lucide-react';
+import { BrandMark } from './BrandMark';
 
 interface HomeViewProps {
   onStartQuizConfig: (config: QuizConfig) => void;
@@ -158,13 +153,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
     <div className="space-y-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
       {/* Asymmetric Workspace Hero */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-6 sm:p-10 lg:p-12 shadow-sm dark:shadow-none">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-          {/* Left Hero Copy & Actions (7 cols) */}
-          <div className="lg:col-span-7 space-y-5">
-            <div className="text-[11px] font-mono font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-              Classes 1–12
+        {/* Left Hero Copy & Actions (7 cols) */}
+        <div className="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-7 sm:p-10 flex flex-col justify-between gap-6">
+          <div className="space-y-5">
+            <div className="inline-flex items-center gap-2.5">
+              <BrandMark size={30} />
+              <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400">
+                U Quiz &middot; Classes 1–12
+              </span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight font-display text-slate-900 dark:text-white leading-[1.08]">
@@ -172,9 +170,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <span className="text-emerald-600 dark:text-emerald-400">NCERT Syllabus</span>
             </h1>
 
-            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
+            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-xl">
               Build chapter quizzes, turn notes into tests, and review solutions.
             </p>
+          </div>
 
             {/* Focused Primary & Secondary Actions */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -202,12 +201,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <span>Curriculum</span>
               </button>
             </div>
-          </div>
+        </div>
 
-          {/* Right Quick Links Panel (5 cols) */}
-          <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#07090E] p-5 space-y-4">
+        {/* Right Quick Links Panel (5 cols) */}
+        <div className="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] p-5 sm:p-6 space-y-3.5">
             <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
-              <span className="text-[11px] font-mono font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Quick Access
               </span>
             </div>
@@ -297,8 +296,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <ArrowRight className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-emerald-500 dark:group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" />
               </button>
             </div>
-          </div>
-
         </div>
       </section>
 

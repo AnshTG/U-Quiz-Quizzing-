@@ -6,6 +6,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { CopyErrorButton } from './CopyErrorButton';
+import { BrandMark } from './BrandMark';
 
 interface LoginViewProps {
   onSignIn: () => Promise<void>;
@@ -54,16 +55,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
           </div>
         )}
 
-        <div className="text-center space-y-2.5">
-          <img
-            src="/uquiz-logo.jpg"
-            alt="U Quiz"
-            referrerPolicy="no-referrer"
-            className="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 mx-auto"
-          />
-          <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-slate-900 dark:text-white">
-            U Quiz
-          </h1>
+        <div className="text-center space-y-3">
+          <div className="flex justify-center">
+            <BrandMark size={56} />
+          </div>
+          <div className="space-y-1">
+            <h1 className="text-3xl font-black font-display tracking-tight text-slate-900 dark:text-white">
+              U <span className="text-emerald-600 dark:text-emerald-400">Quiz</span>
+            </h1>
+            <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
+              uquizzes.vercel.app
+            </p>
+          </div>
         </div>
 
         <div className="p-6 sm:p-7 rounded-xl bg-white dark:bg-[#0D1117] border border-slate-200 dark:border-slate-800 space-y-5 shadow-sm dark:shadow-none">

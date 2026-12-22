@@ -4,21 +4,11 @@ import { fetchSharedQuiz, incrementQuizPlays } from '../services/firebase';
 import { 
   Play, 
   Sparkles, 
-  Users, 
-  Award, 
-  Clock, 
   BookOpen, 
   ArrowLeft, 
   Loader2, 
-  CheckCircle2, 
   AlertCircle,
-  Flame,
-  Calendar,
-  Lock,
   ArrowRight,
-  ShieldCheck,
-  Check,
-  Trophy,
   GraduationCap
 } from 'lucide-react';
 import { CopyErrorButton } from './CopyErrorButton';

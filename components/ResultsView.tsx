@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { QuizConfig, Question, AppState, UserProfile, SavedQuizRecord, QuizResultRecord, MaintenanceConfig, RetryIncorrectQuestion, QuestionDiscussionContext } from '../types';
+import { QuizConfig, Question, UserProfile, QuizResultRecord, MaintenanceConfig, RetryIncorrectQuestion, QuestionDiscussionContext } from '../types';
 import { MathText } from './MathText';
 import { WebImageViewer } from './WebImageViewer';
 import { ScorecardExportModal } from './ScorecardExportModal';
@@ -13,30 +13,20 @@ import { copyTextToClipboard } from '../services/clipboard';
 import { triggerHaptic } from '../services/haptics';
 import { 
   Trophy, 
-  Award, 
   CheckCircle2, 
   XCircle, 
   AlertCircle, 
-  Clock, 
   RotateCcw, 
   Sparkles, 
   ArrowRight, 
   BookOpen, 
   Printer, 
   Share2, 
-  Filter, 
-  Flame, 
   Image, 
   Globe, 
-  CloudCheck, 
-  Cloud, 
   Database, 
-  Bookmark, 
   ArrowLeft,
-  Bell,
-  Play,
-  FastForward,
-  MessageSquare
+  Bell
 } from 'lucide-react';
 
 interface ResultsViewProps {

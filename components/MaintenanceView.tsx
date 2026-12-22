@@ -1,18 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { MaintenanceConfig } from '../types';
-import { getISTTimeString, getISTDateString } from '../services/firebase';
-import { 
-  ShieldAlert, 
-  Clock, 
-  Sparkles, 
-  Lock, 
-  RefreshCw, 
-  Server, 
-  CheckCircle2, 
-  GraduationCap,
-  Activity,
-  AlertTriangle
+import { getISTTimeString } from '../services/firebase';
+import {
+  Clock,
+  Lock,
+  RefreshCw,
+  AlertTriangle,
+  Server,
+  Activity
 } from 'lucide-react';
+import { BrandWordmark } from './BrandMark';
 
 interface MaintenanceViewProps {
   config?: MaintenanceConfig;
@@ -24,13 +21,11 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
   onOpenAdminAuth
 }) => {
   const [currentISTTime, setCurrentISTTime] = useState<string>(getISTTimeString());
-  const [currentISTDate, setCurrentISTDate] = useState<string>(getISTDateString());
   const [isChecking, setIsChecking] = useState<boolean>(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentISTTime(getISTTimeString());
-      setCurrentISTDate(getISTDateString());
     }, 1000);
     return () => clearInterval(timer);
   }, []);
@@ -47,16 +42,7 @@ export const MaintenanceView: React.FC<MaintenanceViewProps> = ({
     <div className="min-h-screen bg-slate-50 dark:bg-[#07090E] text-slate-900 dark:text-slate-100 flex flex-col justify-between selection:bg-amber-500/20 selection:text-amber-700 dark:selection:text-amber-300 relative overflow-hidden font-sans">
       {/* Top Simple Header */}
       <header className="relative z-10 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1117] px-4 sm:px-8 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-amber-500 flex items-center justify-center text-slate-950 font-black">
-            <GraduationCap className="w-5 h-5" />
-          </div>
-          <div>
-            <span className="font-extrabold text-base sm:text-lg tracking-tight text-amber-600 dark:text-amber-400">
-              U Quiz
-            </span>
-          </div>
-        </div>
+        <BrandWordmark size="md" />
 
         {/* Live IST Status Indicator */}
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-amber-500/10 dark:bg-[#111722] border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-mono tabular-nums">
